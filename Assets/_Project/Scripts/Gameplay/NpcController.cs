@@ -1,0 +1,266 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using CorporateMeltdown.Core;
+
+namespace CorporateMeltdown.Gameplay
+{
+    public enum NpcState
+    {
+        Patrol,
+        Waiting,
+        Alerted,
+        Stunned
+    }
+
+    /// <summary>
+    /// Охранник: ходит по точкам патруля через NavMesh, ждёт на каждой точке,
+    /// видит игрока в конусе (угол, дальность, стены не мешают линии взгляда).
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent))]
+    public class NpcController : MonoBehaviour
+    {
+        [System.Serializable]
+        public struct PatrolStep
+        {
+            public Transform point;
+            public float waitSeconds;
+        }
+
+        [SerializeField] private List<PatrolStep> route = new List<PatrolStep>();
+        [SerializeField] private Transform target;
+        [SerializeField] private VisionConeMesh cone;
+        [SerializeField] private float viewDistance = 6f;
+        [SerializeField] private float viewAngle = 70f;
+        [SerializeField] private float eyeHeight = 1.4f;
+        [SerializeField] private float targetHeight = 1f;
+        [SerializeField] private LayerMask sightBlockers = ~0;
+        [SerializeField] private float arriveDistance = 0.3f;
+        [SerializeField] private float turnSpeed = 360f;
+
+        public static readonly List<NpcController> All = new List<NpcController>();
+
+        private NavMeshAgent agent;
+        [Header("Fall animation")]
+        [SerializeField] private float fallDuration = 0.35f;
+        [SerializeField] private float getUpDuration = 0.8f;
+        [SerializeField] private float lieAngle = 85f;
+
+        private Transform visual;
+        private float stunStart;
+        private float stunTotal;
+        private float stunUntil;
+        private int index;
+        private float waitUntil;
+        private bool ready;
+
+        public NpcState State { get; private set; } = NpcState.Patrol;
+
+        public void Configure(List<PatrolStep> steps, Transform player, VisionConeMesh visionCone, LayerMask blockers)
+        {
+            route = steps;
+            target = player;
+            cone = visionCone;
+            sightBlockers = blockers;
+        }
+
+        private void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+
+            // Всю графику переносим в дочерний объект: его можно наклонять и подбрасывать,
+            // не трогая сам объект с NavMeshAgent.
+            visual = new GameObject("Visual").transform;
+            visual.SetParent(transform, false);
+            var kids = new List<Transform>();
+            foreach (Transform child in transform)
+                if (child != visual) kids.Add(child);
+            foreach (Transform child in kids) child.SetParent(visual, true);
+        }
+
+        private void OnEnable()
+        {
+            All.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            All.Remove(this);
+        }
+
+        /// <summary>Охранник падает и теряет управление на заданное время.</summary>
+        public void Slip(float seconds)
+        {
+            if (!ready || State == NpcState.Stunned || State == NpcState.Alerted) return;
+
+            stunTotal = Mathf.Max(seconds, fallDuration + getUpDuration + 0.5f);
+            stunStart = Time.time;
+            stunUntil = stunStart + stunTotal;
+            State = NpcState.Stunned;
+            agent.isStopped = true;
+            agent.ResetPath();
+            if (cone != null) cone.SetVisible(false);
+        }
+
+        private void Start()
+        {
+            ready = AgentUtil.Activate(agent);
+            if (cone != null) cone.Initialize(sightBlockers);
+            if (ready && route.Count > 0) GoToCurrent();
+        }
+
+        private void GoToCurrent()
+        {
+            if (route.Count == 0 || route[index].point == null) return;
+            agent.isStopped = false;
+            agent.SetDestination(route[index].point.position);
+            State = NpcState.Patrol;
+        }
+
+        private void Update()
+        {
+            if (!ready) return;
+
+            bool playing = GameManager.Instance == null || GameManager.Instance.IsPlaying;
+            if (!playing)
+            {
+                agent.isStopped = true;
+                UpdateCone();
+                return;
+            }
+
+            switch (State)
+            {
+                case NpcState.Patrol:
+                    if (route.Count > 0 && !agent.pathPending && agent.remainingDistance <= arriveDistance)
+                    {
+                        waitUntil = Time.time + route[index].waitSeconds;
+                        agent.isStopped = true;
+                        State = NpcState.Waiting;
+                    }
+                    break;
+
+                case NpcState.Stunned:
+                    AnimateStun();
+                    if (Time.time >= stunUntil)
+                    {
+                        visual.localPosition = Vector3.zero;
+                        visual.localRotation = Quaternion.identity;
+                        agent.isStopped = false;
+                        if (cone != null) cone.SetVisible(true);
+                        GoToCurrent();
+                    }
+                    break;
+
+                case NpcState.Waiting:
+                    if (Time.time >= waitUntil)
+                    {
+                        index = (index + 1) % route.Count;
+                        GoToCurrent();
+                    }
+                    break;
+            }
+
+            if (State != NpcState.Alerted && State != NpcState.Stunned && CanSeeTarget())
+            {
+                State = NpcState.Alerted;
+                agent.isStopped = true;
+                if (cone != null) cone.SetAlert(true);
+                GameEvents.RaisePlayerSpotted(this);
+            }
+
+            UpdateCone();
+        }
+
+        /// <summary>
+        /// Падение: быстро назад с подскоком, лежит и слегка дрожит, потом встаёт с перелётом вперёд.
+        /// </summary>
+        private void AnimateStun()
+        {
+            float t = Time.time - stunStart;
+            float getUpStart = stunTotal - getUpDuration;
+
+            float angle;
+            float hop = 0f;
+            float wobble = 0f;
+
+            if (t < fallDuration)
+            {
+                float k = t / fallDuration;
+                angle = -lieAngle * k * k;
+                hop = Mathf.Sin(k * Mathf.PI) * 0.5f;
+            }
+            else if (t < getUpStart)
+            {
+                angle = -lieAngle;
+                wobble = Mathf.Sin(t * 14f) * 2f * Mathf.Clamp01(getUpStart - t);
+            }
+            else
+            {
+                float k = Mathf.Clamp01((t - getUpStart) / getUpDuration);
+                const float c1 = 1.70158f;
+                const float c3 = c1 + 1f;
+                float e = 1f + c3 * Mathf.Pow(k - 1f, 3f) + c1 * Mathf.Pow(k - 1f, 2f);
+                angle = -lieAngle * (1f - e);
+            }
+
+            float lift = 0.35f * Mathf.Sin(Mathf.Abs(angle) * Mathf.Deg2Rad);
+            visual.localRotation = Quaternion.Euler(angle, 0f, wobble);
+            visual.localPosition = new Vector3(0f, hop + lift, 0f);
+        }
+
+        private Vector3 Facing
+        {
+            get
+            {
+                Vector3 v = agent.velocity;
+                v.y = 0f;
+                if (v.sqrMagnitude > 0.05f) return v.normalized;
+                Vector3 f = transform.forward;
+                f.y = 0f;
+                return f.normalized;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!ready || State == NpcState.Stunned) return;
+
+            // Поворачиваем охранника по направлению движения.
+            Vector3 v = agent.velocity;
+            v.y = 0f;
+            if (v.sqrMagnitude > 0.05f)
+            {
+                Quaternion want = Quaternion.LookRotation(v.normalized, Vector3.up);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * Time.deltaTime);
+            }
+        }
+
+        private void UpdateCone()
+        {
+            if (cone != null && State != NpcState.Stunned) cone.Rebuild(transform.position, transform.forward, viewDistance, viewAngle);
+        }
+
+        private bool CanSeeTarget()
+        {
+            if (target == null) return false;
+
+            Vector3 eye = transform.position + Vector3.up * eyeHeight;
+            Vector3 aim = target.position + Vector3.up * targetHeight;
+            Vector3 flat = target.position - transform.position;
+            flat.y = 0f;
+
+            if (flat.magnitude > viewDistance) return false;
+            if (Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
+
+            return !Physics.Linecast(eye, aim, sightBlockers, QueryTriggerInteraction.Ignore);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.yellow;
+            Vector3 p = transform.position;
+            Gizmos.DrawWireSphere(p, viewDistance);
+        }
+    }
+}
