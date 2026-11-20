@@ -11,7 +11,8 @@ namespace CorporateMeltdown.Gameplay
         Waiting,
         Alerted,
         Stunned,
-        Scolding
+        Scolding,
+        Investigating
     }
 
     /// <summary>
@@ -51,6 +52,16 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private float scoldCooldown = 8f;
         [SerializeField] private float scoldDuration = 2.2f;
 
+        [Header("Chatter: random phrases when the player walks by")]
+        [SerializeField] private string[] chatterPhrases;
+        [SerializeField] private float chatterRadius = 2.6f;
+        [SerializeField] private float chatterCooldown = 14f;
+
+        [Header("Alarm (security)")]
+        [SerializeField] private bool respondsToAlarms;
+        [SerializeField] private float alarmSpeedMultiplier = 1.8f;
+        [SerializeField] private float investigateWait = 3f;
+
         [Header("Scanning while waiting (0 = off)")]
         [SerializeField] private float scanAngle;
         [SerializeField] private float scanSpeed = 1.5f;
@@ -75,6 +86,8 @@ namespace CorporateMeltdown.Gameplay
         private SpeechBubble speech;
         private float nextScoldTime;
         private float scoldUntil;
+        private float baseSpeed;
+        private float nextChatter;
         private bool ready;
 
         public NpcState State { get; private set; } = NpcState.Patrol;
@@ -108,6 +121,8 @@ namespace CorporateMeltdown.Gameplay
             agent = GetComponent<NavMeshAgent>();
             speech = GetComponent<SpeechBubble>();
             if (speech == null) speech = gameObject.AddComponent<SpeechBubble>();
+            baseSpeed = agent.speed;
+            nextChatter = Time.time + Random.Range(1f, 6f);
 
             // Всю графику переносим в дочерний объект: его можно наклонять и подбрасывать,
             // не трогая сам объект с NavMeshAgent.
@@ -124,6 +139,7 @@ namespace CorporateMeltdown.Gameplay
             All.Add(this);
             AutoDoor.Actors.Add(transform);
             GameEvents.PrankScored += OnPrankScored;
+            GameEvents.AlarmRaised += OnAlarm;
         }
 
         private void OnDisable()
@@ -131,6 +147,7 @@ namespace CorporateMeltdown.Gameplay
             All.Remove(this);
             AutoDoor.Actors.Remove(transform);
             GameEvents.PrankScored -= OnPrankScored;
+            GameEvents.AlarmRaised -= OnAlarm;
         }
 
         /// <summary>Первый пранк будит охрану: она начинает патрулировать маршрут с начала.</summary>
@@ -164,6 +181,58 @@ namespace CorporateMeltdown.Gameplay
             agent.isStopped = true;
             agent.ResetPath();
             if (cone != null) cone.SetVisible(false);
+        }
+
+        public void SetChatter(string[] phrases)
+        {
+            chatterPhrases = phrases;
+        }
+
+        public void SetRespondsToAlarms(bool value)
+        {
+            respondsToAlarms = value;
+        }
+
+        /// <summary>Сказать фразу в облачке над головой.</summary>
+        public void Say(string line, float seconds)
+        {
+            if (speech != null) speech.Say(line, seconds);
+        }
+
+        /// <summary>Тревога: охранник просыпается и бежит к месту крика, потом осматривается и возвращается к патрулю.</summary>
+        private void OnAlarm(Vector3 position)
+        {
+            if (!ready || !respondsToAlarms) return;
+            if (State == NpcState.Stunned || State == NpcState.Alerted || State == NpcState.Scolding) return;
+
+            if (dormant)
+            {
+                dormant = false;
+                if (cone != null) cone.SetVisible(true);
+            }
+
+            if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) return;
+
+            agent.speed = baseSpeed * alarmSpeedMultiplier;
+            agent.isStopped = false;
+            agent.SetDestination(hit.position);
+            State = NpcState.Investigating;
+        }
+
+        /// <summary>Если игрок рядом, иногда говорит случайную фразу.</summary>
+        private void TryChatter()
+        {
+            if (chatterPhrases == null || chatterPhrases.Length == 0 || target == null || speech == null) return;
+            if (Time.time < nextChatter) return;
+            if (State == NpcState.Stunned || State == NpcState.Alerted || State == NpcState.Scolding) return;
+            if (speech.IsSpeaking) return;
+
+            Vector3 d = target.position - transform.position;
+            d.y = 0f;
+            if (d.magnitude > chatterRadius) return;
+
+            speech.Say(chatterPhrases[Random.Range(0, chatterPhrases.Length)], 2.2f);
+            nextChatter = Time.time + Random.Range(chatterCooldown * 0.7f, chatterCooldown * 1.4f);
         }
 
         /// <summary>Вместо поимки игрока NPC останавливается и ругается одной из фраз (с паузой между репликами).</summary>
@@ -210,6 +279,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (route.Count == 0 || route[index].point == null) return;
             agent.isStopped = false;
+            agent.speed = baseSpeed;
             agent.SetDestination(route[index].point.position);
             State = NpcState.Patrol;
         }
@@ -262,6 +332,19 @@ namespace CorporateMeltdown.Gameplay
                     }
                     break;
 
+                case NpcState.Investigating:
+                    if (!agent.pathPending && agent.remainingDistance <= arriveDistance + 0.4f)
+                    {
+                        // Добежал до места крика: осматривается, потом идёт дальше по патрулю.
+                        agent.speed = baseSpeed;
+                        agent.isStopped = true;
+                        waitStart = Time.time;
+                        waitUntil = Time.time + investigateWait;
+                        scanBaseYaw = transform.eulerAngles.y;
+                        State = NpcState.Waiting;
+                    }
+                    break;
+
                 case NpcState.Scolding:
                 {
                     // Поворачивается к игроку, ругается, потом продолжает путь.
@@ -290,6 +373,8 @@ namespace CorporateMeltdown.Gameplay
                     }
                     break;
             }
+
+            TryChatter();
 
             if (canSeePlayer && !dormant && State != NpcState.Alerted && State != NpcState.Stunned && State != NpcState.Scolding && CanSeeTarget())
             {

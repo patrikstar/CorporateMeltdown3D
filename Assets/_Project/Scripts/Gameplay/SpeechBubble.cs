@@ -7,7 +7,7 @@ namespace CorporateMeltdown.Gameplay
     /// </summary>
     public class SpeechBubble : MonoBehaviour
     {
-        [SerializeField] private float headHeight = 2.3f;
+        [SerializeField] private float headHeight = 2.6f;
 
         private string text;
         private float until;
@@ -19,6 +19,8 @@ namespace CorporateMeltdown.Gameplay
             text = line;
             until = Time.time + seconds;
         }
+
+        public bool IsSpeaking => !string.IsNullOrEmpty(text) && Time.time <= until;
 
         public void Hide()
         {

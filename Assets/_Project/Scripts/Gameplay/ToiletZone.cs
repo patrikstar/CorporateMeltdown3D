@@ -1,0 +1,123 @@
+using UnityEngine;
+using CorporateMeltdown.Core;
+
+namespace CorporateMeltdown.Gameplay
+{
+    /// <summary>
+    /// Туалет. Если игрок заходит, когда внутри есть кто-то из NPC, тот начинает ругаться и запускает таймер.
+    /// Не успел выйти: NPC кричит, и охрана бежит на крик.
+    /// </summary>
+    public class ToiletZone : MonoBehaviour
+    {
+        [SerializeField] private Transform player;
+        [SerializeField] private Vector2 size = new Vector2(3.8f, 5.8f);
+        [SerializeField] private float warnSeconds = 3.5f;
+        [SerializeField] private float warnLineEvery = 1.6f;
+        [SerializeField] private string[] warnPhrases =
+        {
+            "Hey! This is the toilet!",
+            "Get out of here!",
+            "Do you mind?!",
+            "Privacy, please!"
+        };
+        [SerializeField] private string screamPhrase = "HELP! INTRUDER!";
+
+        private float timer;
+        private bool screamed;
+        private NpcController speaker;
+        private float nextLine;
+        private float alarmMessageUntil;
+        private GUIStyle style;
+
+        public void Configure(Transform playerTransform, Vector2 zoneSize)
+        {
+            player = playerTransform;
+            size = zoneSize;
+        }
+
+        private bool Inside(Vector3 position)
+        {
+            Vector3 d = position - transform.position;
+            return Mathf.Abs(d.x) <= size.x * 0.5f && Mathf.Abs(d.z) <= size.y * 0.5f;
+        }
+
+        private NpcController FindOccupant()
+        {
+            for (int i = 0; i < NpcController.All.Count; i++)
+            {
+                NpcController npc = NpcController.All[i];
+                if (npc.State == NpcState.Stunned) continue;
+                if (Inside(npc.transform.position)) return npc;
+            }
+            return null;
+        }
+
+        private void Update()
+        {
+            if (player == null) return;
+            if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
+
+            if (!Inside(player.position))
+            {
+                timer = 0f;
+                screamed = false;
+                speaker = null;
+                return;
+            }
+
+            NpcController occupant = FindOccupant();
+            if (occupant == null)
+            {
+                timer = 0f;
+                speaker = null;
+                return;
+            }
+
+            if (screamed) return;
+
+            if (speaker != occupant)
+            {
+                speaker = occupant;
+                timer = 0f;
+                nextLine = 0f;
+            }
+
+            timer += Time.deltaTime;
+
+            if (Time.time >= nextLine && warnPhrases.Length > 0)
+            {
+                occupant.Say(warnPhrases[Random.Range(0, warnPhrases.Length)], warnLineEvery + 0.2f);
+                nextLine = Time.time + warnLineEvery;
+            }
+
+            if (timer >= warnSeconds)
+            {
+                screamed = true;
+                occupant.Say(screamPhrase, 3f);
+                alarmMessageUntil = Time.unscaledTime + 3.5f;
+                GameEvents.RaiseAlarm(transform.position);
+            }
+        }
+
+        private void OnGUI()
+        {
+            bool countdown = timer > 0f && !screamed;
+            bool alarm = Time.unscaledTime < alarmMessageUntil;
+            if (!countdown && !alarm) return;
+
+            if (style == null)
+                style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            style.fontSize = Mathf.RoundToInt(Screen.height * 0.06f);
+
+            Color previous = GUI.color;
+            GUI.color = new Color(1f, 0.3f, 0.25f);
+
+            string text = countdown
+                ? "GET OUT!  " + Mathf.Max(0f, warnSeconds - timer).ToString("0.0")
+                : "ALARM! Security is coming!";
+            GUI.Label(new Rect(0f, Screen.height * 0.16f, Screen.width, style.fontSize * 1.6f), text, style);
+
+            GUI.color = previous;
+        }
+    }
+}

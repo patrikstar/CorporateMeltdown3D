@@ -63,6 +63,7 @@ namespace CorporateMeltdown.EditorTools
             Transform exit = BuildExit(new Vector3(-17.5f, 0f, -11f));
             Transform player = BuildPlayer(new Vector3(17.5f, 0f, -2.5f));
             BuildNpcs(player);
+            BuildToiletZones(player);
             BuildCameraAndLight(player);
             BuildSystems(player, exit);
 
@@ -532,7 +533,8 @@ namespace CorporateMeltdown.EditorTools
             float speed, Transform player,
             float viewDistance = 0f, float viewAngle = 0f, float scanAngle = 0f, float scanSpeed = 0f,
             bool canSee = false, bool seated = false, bool dormant = false,
-            float slipDelta = -1f, string slipLabel = "OOPS!", string[] scoldPhrases = null)
+            float slipDelta = -1f, string slipLabel = "OOPS!", string[] scoldPhrases = null,
+            bool respondsToAlarms = false)
         {
             Transform t = BuildCharacter(name, spawn, mat);
             t.rotation = Quaternion.Euler(0f, yaw, 0f);
@@ -572,6 +574,12 @@ namespace CorporateMeltdown.EditorTools
             npc.Configure(steps, player, cone, (LayerMask)(~0), viewDistance, viewAngle, scanAngle, scanSpeed);
             npc.SetProfile(canSee, slipDelta, slipLabel, dormant);
             if (scoldPhrases != null) npc.SetScolding(scoldPhrases);
+            npc.SetRespondsToAlarms(respondsToAlarms);
+
+            string[] chatter = ChatterFor(name);
+            if (chatter != null) npc.SetChatter(chatter);
+
+            t.gameObject.AddComponent<NameTag>().Configure(LabelFor(name), player);
         }
 
         private static void BuildNpcs(Transform player)
@@ -587,8 +595,8 @@ namespace CorporateMeltdown.EditorTools
                 },
                 new[] { 1.5f, 1.5f, 1.5f, 1.5f },
                 90f, guardMat, 2.2f, player,
-                viewDistance: 6f, viewAngle: 70f,
-                canSee: true, dormant: true, slipDelta: -3f, slipLabel: "GUARD DOWN!");
+                viewDistance: 6f, viewAngle: 70f, scanAngle: 35f, scanSpeed: 0.8f,
+                canSee: true, dormant: true, respondsToAlarms: true, slipDelta: -3f, slipLabel: "GUARD DOWN!");
 
             // Босс (главная цель): кабинет, коридор, кухня и обратно. Его падение сильно роняет акции.
             BuildNpc("Boss",
@@ -662,6 +670,16 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 3f, 0.3f, 0.3f, 1f, 0.3f, 0.3f },
                 0f, runnerB, 1.7f, player);
 
+            BuildNpc("Runner_Toilet2",
+                new Vector3(-12f, 0f, -6.8f),
+                new[]
+                {
+                    new Vector3(-12f, 0f, -6.8f), new Vector3(-2f, 0f, -6.8f),
+                    new Vector3(-2f, 0f, -11f), new Vector3(-2f, 0f, -6.8f)
+                },
+                new[] { 3f, 0.2f, 6f, 0.2f },
+                0f, runnerB, 1.5f, player);
+
             BuildNpc("Runner_Toilet",
                 new Vector3(-6f, 0f, -11f),
                 new[]
@@ -671,6 +689,61 @@ namespace CorporateMeltdown.EditorTools
                 },
                 new[] { 5f, 0.2f, 2f, 0.2f },
                 0f, runnerC, 1.6f, player);
+        }
+
+        private static void BuildToiletZones(Transform player)
+        {
+            foreach (float x in new[] { -6f, -2f })
+            {
+                var zone = new GameObject(x < -4f ? "Toilet_M_Zone" : "Toilet_W_Zone");
+                zone.transform.SetParent(root, false);
+                zone.transform.position = new Vector3(x, 0f, -11f);
+                zone.AddComponent<ToiletZone>().Configure(player, new Vector2(3.6f, 5.8f));
+            }
+        }
+
+        /// <summary>Подпись над головой: имя и должность.</summary>
+        private static string LabelFor(string npcName)
+        {
+            string[] workers =
+            {
+                "Ben - Accountant", "Carla - Sales", "Dmitri - Analyst", "Elena - Designer",
+                "Frank - IT Support", "Gina - Marketing", "Hugo - Legal", "Iris - HR"
+            };
+
+            switch (npcName)
+            {
+                case "Guard": return "Gus - Security";
+                case "Boss": return "Mr. Hale - BOSS";
+                case "Secretary": return "Dolores - Reception";
+                case "Runner_Coffee": return "Leo - Assistant";
+                case "Runner_Copy": return "Mia - Clerk";
+                case "Runner_Toilet": return "Omar - Sales";
+                case "Runner_Toilet2": return "Nina - Designer";
+            }
+
+            if (npcName.StartsWith("Worker") && int.TryParse(npcName.Substring(6), out int n) && n >= 1 && n <= workers.Length)
+                return workers[n - 1];
+
+            return npcName;
+        }
+
+        /// <summary>Случайные фразы, которые NPC говорит, когда игрок проходит рядом.</summary>
+        private static string[] ChatterFor(string npcName)
+        {
+            if (npcName == "Guard")
+                return new[] { "Keep it moving, intern.", "Nothing to see here.", "I'm watching you.", "Slow day..." };
+            if (npcName == "Boss")
+                return new[] { "Where is my coffee?", "Synergy, people!", "Hustle, hustle!" };
+            if (npcName == "Secretary")
+                return new[] { "Good morning!", "Please hold.", "Mr. Hale is busy." };
+
+            return new[]
+            {
+                "Hi, intern!", "Is it Friday yet?", "Don't touch my coffee.", "Mind the cables.",
+                "Have you seen my stapler?", "The printer is broken again.", "Meeting could have been an email.",
+                "Shh, deadline!", "Lunch? It's 10 a.m.", "Nice weather, if we had windows."
+            };
         }
 
         // ---------- камера, свет, системы ----------

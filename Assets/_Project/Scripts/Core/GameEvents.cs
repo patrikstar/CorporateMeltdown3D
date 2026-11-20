@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.Core
@@ -16,6 +17,14 @@ namespace CorporateMeltdown.Core
         public static void RaisePrankScored(float stockDelta, string label)
         {
             PrankScored?.Invoke(stockDelta, label);
+        }
+
+        /// <summary>Тревога: кто-то закричал в указанной точке. Охрана бежит туда.</summary>
+        public static event Action<Vector3> AlarmRaised;
+
+        public static void RaiseAlarm(Vector3 position)
+        {
+            AlarmRaised?.Invoke(position);
         }
 
         public static void RaisePlayerSpotted(NpcController by)
