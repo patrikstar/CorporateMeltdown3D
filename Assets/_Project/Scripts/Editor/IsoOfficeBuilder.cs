@@ -62,7 +62,7 @@ namespace CorporateMeltdown.EditorTools
             ColorRestroomDoors();
             BuildFurniture();
 
-            Transform exit = BuildExit(new Vector3(-17.5f, 0f, -11f));
+            Transform exit = BuildExit(new Vector3(-18.8f, 0f, -11f));
             Transform player = BuildPlayer(new Vector3(17.5f, 0f, -2.5f));
             BuildNpcs(player);
             BuildToiletZones(player);
@@ -266,7 +266,9 @@ namespace CorporateMeltdown.EditorTools
             Wall("OuterBack_Z", -HalfX, HalfZ, HalfX, HalfZ, Tall, wallMat);
             Wall("OuterBack_X", HalfX, -HalfZ, HalfX, HalfZ, Tall, wallMat);
             Wall("OuterFront_Z", -HalfX, -HalfZ, HalfX, -HalfZ, Low, lowMat);
-            Wall("OuterFront_X", -HalfX, -HalfZ, -HalfX, HalfZ, Low, lowMat);
+            // Левая стена с проёмом под главный вход (z от -12.2 до -9.8).
+            Wall("OuterFront_X_A", -HalfX, -HalfZ, -HalfX, -12.2f, Low, lowMat);
+            Wall("OuterFront_X_B", -HalfX, -9.8f, -HalfX, HalfZ, Low, lowMat);
 
             // Верхний ряд комнат, передняя линия z=4 (у каждой комнаты свой проём).
             WallX("Boss_Front", 4f, -20f, -8f, new[] { -11f }, Tall, glassMat);
@@ -335,6 +337,7 @@ namespace CorporateMeltdown.EditorTools
 
             BuildDetails();
             BuildRoomDetails();
+            BuildEntrance();
 
             BuildBanana(new Vector3(9f, 1.15f, 13.3f));
             BuildPrankItems();
@@ -1088,7 +1091,7 @@ namespace CorporateMeltdown.EditorTools
 
             var assembly = new GameObject("FireAssembly");
             assembly.transform.SetParent(root, false);
-            assembly.transform.position = new Vector3(-13f, 0f, -8.8f);
+            assembly.transform.position = new Vector3(-18f, 0f, -11f);
 
             var fire = new GameObject("FireAlarm Target");
             fire.transform.SetParent(root, false);
@@ -1097,6 +1100,30 @@ namespace CorporateMeltdown.EditorTools
             fireBox.isTrigger = true;
             fireBox.size = new Vector3(1.0f, 1.4f, 1.2f);
             fire.AddComponent<FireAlarmTarget>().Configure(assembly.transform);
+        }
+
+        /// <summary>Главный вход: стеклянные двери в левой стене лобби, табличка EXIT. Через них игрок уходит с уровня.</summary>
+        private static void BuildEntrance()
+        {
+            const float x = -20f;
+            const float zc = -11f;
+
+            foreach (float z in new[] { zc - 1.25f, zc + 1.25f })
+                Deco("EntrancePost", new Vector3(x, 1.2f, z), new Vector3(0.22f, 2.4f, 0.22f), 0x3a3f47);
+            Deco("EntranceHeader", new Vector3(x, 2.35f, zc), new Vector3(0.22f, 0.16f, 2.72f), 0x3a3f47);
+            Deco("EntranceThreshold", new Vector3(x + 0.1f, 0.02f, zc), new Vector3(0.45f, 0.04f, 2.4f), 0x23262b);
+
+            foreach (float z in new[] { zc - 0.55f, zc + 0.55f })
+            {
+                GameObject glass = Box("EntranceGlass", new Vector3(x, 1.2f, z), new Vector3(0.05f, 2.2f, 1.05f), glassMat);
+                Object.DestroyImmediate(glass.GetComponent<Collider>());
+            }
+            Deco("EntranceMidPost", new Vector3(x, 1.2f, zc), new Vector3(0.08f, 2.2f, 0.08f), 0xb8c0c8);
+            Deco("EntranceHandleA", new Vector3(x + 0.06f, 1.1f, zc - 0.14f), new Vector3(0.05f, 0.5f, 0.05f), 0xb8c0c8);
+            Deco("EntranceHandleB", new Vector3(x + 0.06f, 1.1f, zc + 0.14f), new Vector3(0.05f, 0.5f, 0.05f), 0xb8c0c8);
+
+            Deco("ExitSign", new Vector3(x + 0.35f, 2.75f, zc), new Vector3(0.15f, 0.26f, 0.95f), 0x1fa34a);
+            Deco("ExitSignGlow", new Vector3(x + 0.27f, 2.75f, zc), new Vector3(0.03f, 0.16f, 0.8f), 0xc9ffd8);
         }
 
         /// <summary>Иконка таблички: жёлтая А-образная фигура с восклицательным знаком.</summary>
