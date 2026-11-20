@@ -28,9 +28,6 @@ namespace CorporateMeltdown.Gameplay
         private bool caught;
         private float caughtAt;
 
-        private GUIStyle cardStyle;
-        private GUIStyle smallStyle;
-        private GUIStyle buttonStyle;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -204,70 +201,56 @@ namespace CorporateMeltdown.Gameplay
 
         private void OnGUI()
         {
-            if (cardStyle == null)
-            {
-                cardStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true, fontStyle = FontStyle.Bold };
-                smallStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
-                buttonStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            }
-
             if (Event.current.type != EventType.Repaint) return;
 
-            cardStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.04f);
-            smallStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.03f);
-            buttonStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.04f);
-
-            Color previous = GUI.color;
+            float H = Screen.height;
+            float W = Screen.width;
+            Color panel = new Color(0.07f, 0.08f, 0.12f, 0.9f);
+            Color rim = new Color(1f, 1f, 1f, 0.16f);
 
             if (step == Step.Done)
             {
-                DrawPanel(new Rect(Screen.width * 0.12f, Screen.height * 0.14f, Screen.width * 0.76f, Screen.height * 0.36f));
-                GUI.color = Color.white;
-                GUI.Label(new Rect(Screen.width * 0.14f, Screen.height * 0.15f, Screen.width * 0.72f, Screen.height * 0.08f),
-                    "You are ready!", cardStyle);
-                GUI.Label(new Rect(Screen.width * 0.15f, Screen.height * 0.24f, Screen.width * 0.7f, Screen.height * 0.25f),
+                var card = new Rect(W * 0.5f - H * 0.55f, H * 0.14f, H * 1.1f, H * 0.52f);
+                UiKit.PanelOutlined(card, panel, new Color(0.45f, 1f, 0.55f, 0.6f), 3f, H * 0.04f);
+                UiKit.Text(new Rect(card.x, card.y + card.height * 0.05f, card.width, card.height * 0.2f), "You are ready!",
+                    Mathf.RoundToInt(H * 0.07f), new Color(0.45f, 1f, 0.55f));
+                UiKit.Text(new Rect(card.x + card.width * 0.06f, card.y + card.height * 0.28f, card.width * 0.88f, card.height * 0.34f),
                     "Drop the stock below $90, then escape.\nMore pranks wait in the office: wet floor, salty coffee, the server rack and the fire alarm.",
-                    smallStyle);
+                    Mathf.RoundToInt(H * 0.03f), new Color(0.85f, 0.87f, 0.93f), TextAnchor.MiddleCenter, false, true);
                 DrawButton(PlayRect, "PLAY", new Color(0.2f, 0.65f, 0.35f));
                 DrawButton(ReplayRect, "REPLAY", new Color(0.3f, 0.4f, 0.6f));
-                GUI.color = previous;
                 return;
             }
 
             // Карточка с подсказкой.
-            DrawPanel(new Rect(Screen.width * 0.08f, Screen.height * 0.02f, Screen.width * 0.64f, Screen.height * 0.17f));
-            GUI.color = new Color(1f, 0.85f, 0.3f);
-            GUI.Label(new Rect(Screen.width * 0.09f, Screen.height * 0.025f, Screen.width * 0.62f, Screen.height * 0.04f),
-                "TUTORIAL  " + ((int)step + 1) + "/" + StepCount, smallStyle);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(Screen.width * 0.09f, Screen.height * 0.065f, Screen.width * 0.62f, Screen.height * 0.12f),
-                StepText(), cardStyle);
+            var hint = new Rect(W * 0.08f, H * 0.02f, W * 0.64f, H * 0.17f);
+            UiKit.PanelOutlined(hint, panel, rim, 2f, H * 0.035f);
+            UiKit.Text(new Rect(hint.x, hint.y + H * 0.008f, hint.width, H * 0.04f),
+                "TUTORIAL  " + ((int)step + 1) + "/" + StepCount, Mathf.RoundToInt(H * 0.026f), new Color(1f, 0.85f, 0.3f));
+            UiKit.Text(new Rect(hint.x + hint.width * 0.04f, hint.y + H * 0.05f, hint.width * 0.92f, H * 0.115f),
+                StepText(), Mathf.RoundToInt(H * 0.04f), Color.white, TextAnchor.MiddleCenter, true, true);
 
             DrawButton(SkipRect, "SKIP >>", new Color(0.35f, 0.37f, 0.45f));
 
             if (caught)
             {
-                DrawPanel(new Rect(Screen.width * 0.25f, Screen.height * 0.4f, Screen.width * 0.5f, Screen.height * 0.18f));
-                GUI.color = new Color(1f, 0.45f, 0.4f);
-                GUI.Label(new Rect(Screen.width * 0.25f, Screen.height * 0.4f, Screen.width * 0.5f, Screen.height * 0.18f),
-                    "CAUGHT!\nStay out of the red cone. Retrying...", cardStyle);
+                var c = new Rect(W * 0.5f - H * 0.45f, H * 0.4f, H * 0.9f, H * 0.2f);
+                UiKit.PanelOutlined(c, new Color(0.15f, 0.05f, 0.05f, 0.92f), new Color(1f, 0.4f, 0.35f, 0.7f), 3f, H * 0.04f);
+                UiKit.Text(new Rect(c.x, c.y, c.width, c.height * 0.55f), "CAUGHT!", Mathf.RoundToInt(H * 0.07f), new Color(1f, 0.45f, 0.4f));
+                UiKit.Text(new Rect(c.x, c.y + c.height * 0.55f, c.width, c.height * 0.35f), "Stay out of the red cone. Retrying...",
+                    Mathf.RoundToInt(H * 0.03f), new Color(0.9f, 0.85f, 0.85f), TextAnchor.MiddleCenter, false);
             }
-
-            GUI.color = previous;
         }
 
         private static void DrawPanel(Rect r)
         {
-            GUI.color = new Color(0.08f, 0.09f, 0.12f, 0.88f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            UiKit.Panel(r, new Color(0.08f, 0.09f, 0.12f, 0.88f));
         }
 
         private void DrawButton(Rect r, string text, Color color)
         {
-            GUI.color = color;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(r, text, buttonStyle);
+            UiKit.PanelOutlined(r, color, new Color(1f, 1f, 1f, 0.25f), 2f, r.height * 0.3f);
+            UiKit.Text(r, text, Mathf.RoundToInt(Screen.height * 0.04f), Color.white);
         }
     }
 }

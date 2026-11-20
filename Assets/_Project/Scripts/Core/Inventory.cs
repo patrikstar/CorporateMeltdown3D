@@ -23,7 +23,6 @@ namespace CorporateMeltdown.Core
 
         private readonly List<ItemKind> items = new List<ItemKind>();
         private int selected = -1;
-        private GUIStyle style;
 
         public int Count => items.Count;
         public bool HasSelection => selected >= 0 && selected < items.Count;
@@ -99,54 +98,51 @@ namespace CorporateMeltdown.Core
 
         private void OnGUI()
         {
-            if (style == null)
-                style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
-            style.fontSize = Mathf.RoundToInt(SlotSize * 0.2f);
-
-            Color previous = GUI.color;
+            if (Event.current.type != EventType.Repaint) return;
 
             for (int i = 0; i < maxSlots; i++)
             {
                 Rect r = SlotRect(i);
                 bool filled = i < items.Count;
                 bool isSelected = i == selected;
+                float radius = SlotSize * 0.18f;
 
                 if (isSelected)
-                {
-                    GUI.color = new Color(1f, 0.85f, 0.2f);
-                    float b = SlotSize * 0.06f;
-                    GUI.DrawTexture(new Rect(r.x - b, r.y - b, r.width + 2f * b, r.height + 2f * b), Texture2D.whiteTexture);
-                }
+                    UiKit.PanelOutlined(r, new Color(0.2f, 0.22f, 0.3f, 0.97f), new Color(1f, 0.85f, 0.25f), SlotSize * 0.05f, radius);
+                else if (filled)
+                    UiKit.PanelOutlined(r, new Color(0.14f, 0.16f, 0.22f, 0.93f), new Color(1f, 1f, 1f, 0.18f), 2f, radius);
+                else
+                    UiKit.PanelOutlined(r, new Color(0.08f, 0.09f, 0.12f, 0.5f), new Color(1f, 1f, 1f, 0.08f), 2f, radius);
 
-                GUI.color = filled ? new Color(0.15f, 0.17f, 0.22f, 0.95f) : new Color(0.1f, 0.1f, 0.12f, 0.6f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                if (!filled) continue;
 
-                if (filled)
+                Texture2D icon = GetIcon(items[i]);
+                if (icon != null)
                 {
+                    float pad = r.width * 0.12f;
+                    Color previous = GUI.color;
                     GUI.color = Color.white;
-                    Texture2D icon = GetIcon(items[i]);
-                    if (icon != null)
-                    {
-                        float pad = r.width * 0.12f;
-                        GUI.DrawTexture(new Rect(r.x + pad, r.y + pad, r.width - 2f * pad, r.height - 2f * pad),
-                            icon, ScaleMode.ScaleToFit, true);
-                    }
-                    else
-                    {
-                        GUI.Label(r, ItemInfo.DisplayName(items[i]), style);
-                    }
+                    GUI.DrawTexture(new Rect(r.x + pad, r.y + pad, r.width - 2f * pad, r.height - 2f * pad),
+                        icon, ScaleMode.ScaleToFit, true);
+                    GUI.color = previous;
+                }
+                else
+                {
+                    UiKit.Text(r, ItemInfo.DisplayName(items[i]), Mathf.RoundToInt(SlotSize * 0.2f), Color.white, TextAnchor.MiddleCenter, true, true);
                 }
             }
 
             if (HasSelection)
             {
-                GUI.color = Color.white;
-                style.fontSize = Mathf.RoundToInt(SlotSize * 0.22f);
-                GUI.Label(new Rect(0f, Screen.height - SlotSize * 1.9f, Screen.width, SlotSize * 0.4f),
-                    ItemInfo.UseHint(Selected), style);
+                int size = Mathf.RoundToInt(SlotSize * 0.22f);
+                string hint = ItemInfo.UseHint(Selected);
+                Vector2 m = UiKit.Measure(hint, size);
+                float w = m.x + size * 1.4f;
+                float h = size * 1.7f;
+                var pill = new Rect((Screen.width - w) * 0.5f, Screen.height - SlotSize * 1.55f - h * 0.5f, w, h);
+                UiKit.PanelOutlined(pill, new Color(0.07f, 0.08f, 0.12f, 0.85f), new Color(1f, 0.85f, 0.25f, 0.6f), 2f, h * 0.45f);
+                UiKit.Text(pill, hint, size, new Color(1f, 0.92f, 0.6f));
             }
-
-            GUI.color = previous;
         }
     }
 }

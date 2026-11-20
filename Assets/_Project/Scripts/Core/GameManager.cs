@@ -19,8 +19,6 @@ namespace CorporateMeltdown.Core
         private static int livesLeft = -1;
 
         private float stateChangedAt;
-        private GUIStyle livesStyle;
-        private GUIStyle messageStyle;
 
         public GameState State { get; private set; } = GameState.Playing;
         public bool IsPlaying => State == GameState.Playing;
@@ -99,28 +97,41 @@ namespace CorporateMeltdown.Core
 
         private void OnGUI()
         {
-            int size = Mathf.RoundToInt(Screen.height * 0.045f);
+            if (Event.current.type != EventType.Repaint) return;
 
-            if (livesStyle == null)
+            float H = Screen.height;
+
+            // Жизни: сердечки в плашке слева сверху.
+            float heart = H * 0.055f;
+            float gap = heart * 0.15f;
+            float pad = heart * 0.3f;
+            var bg = new Rect(16f, 12f, pad * 2f + startLives * heart + (startLives - 1) * gap, heart + pad * 2f);
+            UiKit.PanelOutlined(bg, new Color(0.07f, 0.08f, 0.12f, 0.85f), new Color(1f, 1f, 1f, 0.14f), 2f, bg.height * 0.4f);
+            for (int i = 0; i < startLives; i++)
             {
-                livesStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, fontStyle = FontStyle.Bold };
-                messageStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                bool alive = i < livesLeft;
+                UiKit.Heart(new Rect(bg.x + pad + i * (heart + gap), bg.y + pad, heart, heart),
+                    alive ? new Color(1f, 0.28f, 0.35f) : new Color(0.3f, 0.32f, 0.4f, 0.8f));
             }
-            livesStyle.fontSize = size;
-            messageStyle.fontSize = Mathf.RoundToInt(size * 1.4f);
 
-            GUI.Label(new Rect(20f, 10f, Screen.width * 0.5f, size * 2f), "Lives: " + livesLeft, livesStyle);
-
-            string message = null;
+            string title = null;
+            string subtitle = null;
+            Color color = Color.white;
             switch (State)
             {
-                case GameState.Caught: message = "CAUGHT!\ntap to retry"; break;
-                case GameState.GameOver: message = "GAME OVER\ntap to restart"; break;
-                case GameState.Won: message = "YOU ESCAPED!\ntap to play again"; break;
+                case GameState.Caught: title = "CAUGHT!"; subtitle = "tap to retry"; color = new Color(1f, 0.45f, 0.4f); break;
+                case GameState.GameOver: title = "GAME OVER"; subtitle = "tap to restart"; color = new Color(1f, 0.4f, 0.4f); break;
+                case GameState.Won: title = "YOU ESCAPED!"; subtitle = "tap to play again"; color = new Color(0.45f, 1f, 0.55f); break;
             }
 
-            if (message != null)
-                GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height), message, messageStyle);
+            if (title == null) return;
+
+            UiKit.Panel(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.5f), 0f);
+            var card = new Rect(Screen.width * 0.5f - H * 0.4f, H * 0.5f - H * 0.17f, H * 0.8f, H * 0.34f);
+            UiKit.PanelOutlined(card, new Color(0.08f, 0.09f, 0.13f, 0.95f), new Color(color.r, color.g, color.b, 0.6f), 3f, H * 0.04f);
+            UiKit.Text(new Rect(card.x, card.y + card.height * 0.12f, card.width, card.height * 0.48f), title, Mathf.RoundToInt(H * 0.085f), color);
+            UiKit.Text(new Rect(card.x, card.y + card.height * 0.62f, card.width, card.height * 0.22f), subtitle,
+                Mathf.RoundToInt(H * 0.035f), new Color(0.8f, 0.83f, 0.9f), TextAnchor.MiddleCenter, false);
         }
     }
 }

@@ -27,7 +27,6 @@ namespace CorporateMeltdown.Gameplay
         private NpcController speaker;
         private float nextLine;
         private float alarmMessageUntil;
-        private GUIStyle style;
 
         public void Configure(Transform playerTransform, Vector2 zoneSize)
         {
@@ -101,23 +100,23 @@ namespace CorporateMeltdown.Gameplay
 
         private void OnGUI()
         {
+            if (Event.current.type != EventType.Repaint) return;
+
             bool countdown = timer > 0f && !screamed;
             bool alarm = Time.unscaledTime < alarmMessageUntil;
             if (!countdown && !alarm) return;
 
-            if (style == null)
-                style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            style.fontSize = Mathf.RoundToInt(Screen.height * 0.06f);
-
-            Color previous = GUI.color;
-            GUI.color = new Color(1f, 0.3f, 0.25f);
-
             string text = countdown
                 ? "GET OUT!  " + Mathf.Max(0f, warnSeconds - timer).ToString("0.0")
                 : "ALARM! Security is coming!";
-            GUI.Label(new Rect(0f, Screen.height * 0.16f, Screen.width, style.fontSize * 1.6f), text, style);
 
-            GUI.color = previous;
+            int size = Mathf.RoundToInt(Screen.height * 0.06f);
+            Vector2 m = UiKit.Measure(text, size);
+            float w = m.x + size * 1.4f;
+            float h = size * 1.7f;
+            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.2f, w, h);
+            UiKit.PanelOutlined(r, new Color(0.15f, 0.05f, 0.05f, 0.85f), new Color(1f, 0.3f, 0.25f, 0.7f), 2f, h * 0.45f);
+            UiKit.Text(r, text, size, new Color(1f, 0.4f, 0.35f));
         }
     }
 }

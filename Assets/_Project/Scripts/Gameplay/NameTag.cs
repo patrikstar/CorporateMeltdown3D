@@ -1,4 +1,5 @@
 using UnityEngine;
+using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
@@ -14,7 +15,6 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private float showRadius = 7f;
 
         private Camera cam;
-        private GUIStyle style;
 
         public void Configure(string text, Transform playerTransform, float radius = 7f)
         {
@@ -41,28 +41,13 @@ namespace CorporateMeltdown.Gameplay
             if (sp.z <= 0f) return;
 
             int fontSize = Mathf.Max(8, Mathf.RoundToInt(Screen.height * 0.0125f));
-            if (style == null)
-            {
-                style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Normal, wordWrap = false, clipping = TextClipping.Overflow };
-            }
-            style.fontSize = fontSize;
+            Vector2 size = UiKit.Measure(label, fontSize, false);
+            float w = size.x + fontSize * 1.1f;
+            float h = fontSize * 1.6f;
+            var rect = new Rect(sp.x - w * 0.5f, Screen.height - sp.y - h, w, h);
 
-            var rect = new Rect(sp.x - 150f, Screen.height - sp.y - fontSize, 300f, fontSize * 1.6f);
-
-            Color previous = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, alpha);
-
-            style.normal.textColor = Color.black;
-            for (int dx = -1; dx <= 1; dx += 2)
-            {
-                for (int dy = -1; dy <= 1; dy += 2)
-                    GUI.Label(new Rect(rect.x + dx * 1f, rect.y + dy * 1f, rect.width, rect.height), label, style);
-            }
-
-            style.normal.textColor = Color.white;
-            GUI.Label(rect, label, style);
-
-            GUI.color = previous;
+            UiKit.Panel(rect, new Color(0.06f, 0.07f, 0.1f, 0.6f * alpha), h * 0.5f);
+            UiKit.Text(rect, label, fontSize, new Color(1f, 1f, 1f, alpha), TextAnchor.MiddleCenter, false, false, false);
         }
     }
 }

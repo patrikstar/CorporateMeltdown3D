@@ -17,8 +17,6 @@ namespace CorporateMeltdown.Core
         private PrankInfo[] pranks = new PrankInfo[0];
         private bool open;
         private int pinned = -1;
-        private GUIStyle rowStyle;
-        private GUIStyle hintStyle;
 
         public static bool ConsumesTap(Vector2 screenPosition)
         {
@@ -42,15 +40,15 @@ namespace CorporateMeltdown.Core
 
         // ---------- раскладка ----------
 
-        private Rect FieldRect => new Rect(20f, Screen.height * (SceneManager.GetActiveScene().name == SceneNames.Tutorial ? 0.22f : 0.12f), Screen.height * 0.4f, Screen.height * 0.07f);
+        private Rect FieldRect => new Rect(16f, Screen.height * (SceneManager.GetActiveScene().name == SceneNames.Tutorial ? 0.22f : 0.13f), Screen.height * 0.26f, Screen.height * 0.05f);
 
-        private float RowHeight => Screen.height * 0.065f;
-        private float PanelWidth => Mathf.Min(Screen.width * 0.6f, Screen.height * 1.0f);
+        private float RowHeight => Screen.height * 0.05f;
+        private float PanelWidth => Mathf.Min(Screen.width * 0.5f, Screen.height * 0.62f);
 
         private Rect RowRect(int i)
         {
             Rect f = FieldRect;
-            return new Rect(f.x, f.yMax + 3f + i * (RowHeight + 3f), PanelWidth, RowHeight);
+            return new Rect(f.x, f.yMax + 4f + i * (RowHeight + 3f), PanelWidth, RowHeight);
         }
 
         private Rect HintRect
@@ -58,7 +56,7 @@ namespace CorporateMeltdown.Core
             get
             {
                 Rect last = RowRect(Mathf.Max(0, pranks.Length - 1));
-                return new Rect(last.x, last.yMax + 6f, PanelWidth, Screen.height * 0.2f);
+                return new Rect(last.x, last.yMax + 6f, PanelWidth, Screen.height * 0.17f);
             }
         }
 
@@ -108,74 +106,67 @@ namespace CorporateMeltdown.Core
 
         // ---------- рисование ----------
 
+        private static readonly Color[] Accents =
+        {
+            new Color(1f, 0.85f, 0.25f), new Color(0.4f, 0.75f, 1f), new Color(0.95f, 0.6f, 0.35f),
+            new Color(0.6f, 0.9f, 0.5f), new Color(1f, 0.45f, 0.4f)
+        };
+
         private void OnGUI()
         {
             if (pranks.Length == 0 || Event.current.type != EventType.Repaint) return;
 
-            if (rowStyle == null)
-            {
-                rowStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold };
-                hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, wordWrap = true };
-            }
-            rowStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.035f);
-            hintStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.03f);
-
-            Color previous = GUI.color;
+            float H = Screen.height;
             Rect f = FieldRect;
+            int fontSize = Mathf.RoundToInt(H * 0.026f);
 
-            GUI.color = new Color(0.34f, 0.24f, 0.2f, 0.95f);
-            GUI.DrawTexture(f, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            rowStyle.alignment = TextAnchor.MiddleLeft;
-            GUI.Label(new Rect(f.x + f.height * 0.35f, f.y, f.width - f.height * 0.5f, f.height), "PRANKS", rowStyle);
-            rowStyle.alignment = TextAnchor.MiddleCenter;
-            GUI.Label(new Rect(f.xMax - f.height * 0.55f, f.y, f.height * 0.5f, f.height), open ? "^" : "v", rowStyle);
+            UiKit.PanelOutlined(f, new Color(0.34f, 0.2f, 0.16f, 0.92f), new Color(1f, 1f, 1f, 0.18f), 2f, f.height * 0.4f);
+            UiKit.Text(new Rect(f.x + f.height * 0.45f, f.y, f.width - f.height, f.height), "PRANKS", fontSize, Color.white, TextAnchor.MiddleLeft);
+            UiKit.Arrow(new Rect(f.xMax - f.height * 0.85f, f.y + f.height * 0.25f, f.height * 0.5f, f.height * 0.5f), !open, new Color(1f, 1f, 1f, 0.8f));
 
-            if (open)
+            if (!open) return;
+
+            int hovered = HoveredRow();
+            int shown = hovered >= 0 ? hovered : pinned;
+
+            for (int i = 0; i < pranks.Length; i++)
             {
-                int hovered = HoveredRow();
-                int shown = hovered >= 0 ? hovered : pinned;
+                Rect r = RowRect(i);
+                Color accent = Accents[i % Accents.Length];
+                bool isShown = i == shown;
 
-                for (int i = 0; i < pranks.Length; i++)
-                {
-                    Rect r = RowRect(i);
-                    GUI.color = i == shown ? new Color(0.3f, 0.34f, 0.5f, 0.97f) : new Color(0.12f, 0.14f, 0.2f, 0.97f);
-                    GUI.DrawTexture(r, Texture2D.whiteTexture);
-
-                    GUI.color = Color.white;
-                    rowStyle.alignment = TextAnchor.MiddleLeft;
-                    GUI.Label(new Rect(r.x + r.height * 0.35f, r.y, r.width - r.height * 1.4f, r.height), pranks[i].Title, rowStyle);
-                    DrawCheckBox(new Rect(r.xMax - r.height * 0.9f, r.y + r.height * 0.2f, r.height * 0.6f, r.height * 0.6f),
-                        Progress.IsPrankDone(pranks[i].Id));
-                }
-
-                Rect hint = HintRect;
-                GUI.color = new Color(0.08f, 0.09f, 0.12f, 0.95f);
-                GUI.DrawTexture(hint, Texture2D.whiteTexture);
-                GUI.color = shown >= 0 ? new Color(1f, 0.9f, 0.5f) : new Color(0.65f, 0.68f, 0.75f);
-                string text = shown >= 0 ? pranks[shown].Hint : "Tap a prank (or hover it) to see how to pull it off.";
-                GUI.Label(new Rect(hint.x + 12f, hint.y + 8f, hint.width - 24f, hint.height - 16f), text, hintStyle);
+                UiKit.PanelOutlined(r, isShown ? new Color(0.2f, 0.22f, 0.32f, 0.96f) : new Color(0.09f, 0.1f, 0.15f, 0.93f),
+                    isShown ? new Color(accent.r, accent.g, accent.b, 0.8f) : new Color(1f, 1f, 1f, 0.1f), 2f, r.height * 0.35f);
+                UiKit.Panel(new Rect(r.x + r.height * 0.28f, r.y + r.height * 0.25f, r.height * 0.12f, r.height * 0.5f), accent, r.height * 0.06f);
+                UiKit.Text(new Rect(r.x + r.height * 0.6f, r.y, r.width - r.height * 1.8f, r.height), pranks[i].Title,
+                    fontSize, Color.white, TextAnchor.MiddleLeft);
+                DrawCheckBox(new Rect(r.xMax - r.height * 0.85f, r.y + r.height * 0.22f, r.height * 0.56f, r.height * 0.56f),
+                    Progress.IsPrankDone(pranks[i].Id));
             }
 
-            GUI.color = previous;
+            Rect hint = HintRect;
+            UiKit.PanelOutlined(hint, new Color(0.07f, 0.08f, 0.12f, 0.95f), new Color(1f, 1f, 1f, 0.12f), 2f, H * 0.02f);
+            string text = shown >= 0 ? pranks[shown].Hint : "Tap a prank (or hover it) to see how to pull it off.";
+            Color tc = shown >= 0 ? new Color(1f, 0.92f, 0.6f) : new Color(0.65f, 0.68f, 0.75f);
+            UiKit.Text(new Rect(hint.x + 12f, hint.y + 8f, hint.width - 24f, hint.height - 16f), text,
+                Mathf.RoundToInt(H * 0.0235f), tc, TextAnchor.UpperLeft, false, true, false);
         }
 
         private static void DrawCheckBox(Rect b, bool done)
         {
-            GUI.color = done ? new Color(0.25f, 0.75f, 0.4f) : new Color(0.5f, 0.53f, 0.6f);
-            GUI.DrawTexture(b, Texture2D.whiteTexture);
-
             if (!done)
             {
-                GUI.color = new Color(0.12f, 0.14f, 0.2f);
-                float t = b.height * 0.1f;
-                GUI.DrawTexture(new Rect(b.x + t, b.y + t, b.width - 2f * t, b.height - 2f * t), Texture2D.whiteTexture);
+                UiKit.PanelOutlined(new Rect(b.x + 2f, b.y + 2f, b.width - 4f, b.height - 4f), new Color(0.09f, 0.1f, 0.15f),
+                    new Color(0.5f, 0.53f, 0.6f), 2f, b.height * 0.25f);
                 return;
             }
 
+            UiKit.Panel(b, new Color(0.25f, 0.75f, 0.4f), b.height * 0.28f);
+
+            Color previous = GUI.color;
             GUI.color = Color.white;
             Matrix4x4 saved = GUI.matrix;
-            float thick = b.height * 0.13f;
+            float thick = b.height * 0.14f;
 
             var p1 = new Vector2(b.x + b.width * 0.2f, b.y + b.height * 0.5f);
             GUIUtility.RotateAroundPivot(45f, p1);
@@ -186,6 +177,7 @@ namespace CorporateMeltdown.Core
             GUIUtility.RotateAroundPivot(-50f, p2);
             GUI.DrawTexture(new Rect(p2.x, p2.y, b.width * 0.55f, thick), Texture2D.whiteTexture);
             GUI.matrix = saved;
+            GUI.color = previous;
         }
     }
 }

@@ -25,7 +25,6 @@ namespace CorporateMeltdown.Gameplay
 
         private float nextUse;
         private float flashUntil;
-        private GUIStyle style;
 
         public void Configure(Transform assembly)
         {
@@ -68,11 +67,8 @@ namespace CorporateMeltdown.Gameplay
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = previous;
 
-            if (style == null)
-                style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            style.fontSize = Mathf.RoundToInt(Screen.height * 0.035f);
-            style.normal.textColor = new Color(1f, 0.25f, 0.2f, 0.6f + 0.4f * pulse);
-            GUI.Label(new Rect(0f, Screen.height * 0.12f, Screen.width, Screen.height * 0.06f), "FIRE ALARM!", style);
+            UiKit.Text(new Rect(0f, Screen.height * 0.12f, Screen.width, Screen.height * 0.07f), "FIRE ALARM!",
+                Mathf.RoundToInt(Screen.height * 0.05f), new Color(1f, 0.3f, 0.25f, 0.6f + 0.4f * pulse));
         }
     }
 }

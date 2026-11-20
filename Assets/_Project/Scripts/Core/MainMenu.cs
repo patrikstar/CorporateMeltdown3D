@@ -9,9 +9,6 @@ namespace CorporateMeltdown.Core
     /// </summary>
     public class MainMenu : MonoBehaviour
     {
-        private GUIStyle titleStyle;
-        private GUIStyle subStyle;
-        private GUIStyle buttonStyle;
         private Rect playRect;
         private Rect tutorialRect;
 
@@ -50,48 +47,34 @@ namespace CorporateMeltdown.Core
             if (Event.current.type != EventType.Repaint) return;
             Layout();
 
-            if (titleStyle == null)
-            {
-                titleStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-                subStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
-                buttonStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            }
+            float H = Screen.height;
 
-            titleStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.11f);
-            subStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.035f);
-            buttonStyle.fontSize = Mathf.RoundToInt(Screen.height * 0.06f);
+            UiKit.Panel(new Rect(0f, 0f, Screen.width, H), new Color(0.1f, 0.11f, 0.15f, 1f), 0f);
 
-            Color previous = GUI.color;
+            UiKit.Text(new Rect(0f, H * 0.08f, Screen.width, H * 0.16f), "CORPORATE", Mathf.RoundToInt(H * 0.11f),
+                new Color(0.97f, 0.82f, 0.25f), TextAnchor.MiddleCenter, true, false, true);
+            UiKit.Text(new Rect(0f, H * 0.2f, Screen.width, H * 0.16f), "MELTDOWN", Mathf.RoundToInt(H * 0.11f),
+                new Color(0.97f, 0.82f, 0.25f), TextAnchor.MiddleCenter, true, false, true);
 
-            GUI.color = new Color(0.12f, 0.13f, 0.16f, 1f);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-
-            GUI.color = new Color(0.95f, 0.8f, 0.2f);
-            GUI.Label(new Rect(0f, Screen.height * 0.08f, Screen.width, Screen.height * 0.3f), "CORPORATE\nMELTDOWN", titleStyle);
-
-            GUI.color = new Color(0.8f, 0.82f, 0.88f);
-            GUI.Label(new Rect(Screen.width * 0.1f, Screen.height * 0.4f, Screen.width * 0.8f, Screen.height * 0.08f),
-                "Prank the office. Crash the stock. Don't get caught.", subStyle);
+            UiKit.Text(new Rect(Screen.width * 0.1f, H * 0.4f, Screen.width * 0.8f, H * 0.08f),
+                "Prank the office. Crash the stock. Don't get caught.", Mathf.RoundToInt(H * 0.035f),
+                new Color(0.8f, 0.82f, 0.88f), TextAnchor.MiddleCenter, false, true);
 
             DrawButton(playRect, "PLAY", new Color(0.2f, 0.65f, 0.35f));
             DrawButton(tutorialRect, "TUTORIAL", new Color(0.3f, 0.4f, 0.6f));
 
             if (!Progress.TutorialSeen)
             {
-                GUI.color = new Color(0.7f, 0.72f, 0.8f);
-                GUI.Label(new Rect(0f, tutorialRect.yMax + 8f, Screen.width, Screen.height * 0.06f),
-                    "First time? Play starts with a short tutorial.", subStyle);
+                UiKit.Text(new Rect(0f, tutorialRect.yMax + 8f, Screen.width, H * 0.06f),
+                    "First time? Play starts with a short tutorial.", Mathf.RoundToInt(H * 0.03f),
+                    new Color(0.7f, 0.72f, 0.8f), TextAnchor.MiddleCenter, false);
             }
-
-            GUI.color = previous;
         }
 
         private void DrawButton(Rect r, string text, Color color)
         {
-            GUI.color = color;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(r, text, buttonStyle);
+            UiKit.PanelOutlined(r, color, new Color(1f, 1f, 1f, 0.25f), 2f, r.height * 0.3f);
+            UiKit.Text(r, text, Mathf.RoundToInt(Screen.height * 0.055f), Color.white);
         }
     }
 }

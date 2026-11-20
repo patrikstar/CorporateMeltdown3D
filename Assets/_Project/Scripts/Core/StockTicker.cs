@@ -17,7 +17,6 @@ namespace CorporateMeltdown.Core
         private string lastLabel;
         private float lastLabelTime = -100f;
         private float lastDelta;
-        private GUIStyle style;
         private bool securityAnnounced;
         private float securityMsgUntil;
 
@@ -61,44 +60,83 @@ namespace CorporateMeltdown.Core
 
         private void OnGUI()
         {
-            int size = Mathf.RoundToInt(Screen.height * 0.04f);
-            if (style == null)
-                style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight, fontStyle = FontStyle.Bold };
-            style.fontSize = size;
+            if (Event.current.type != EventType.Repaint) return;
 
-            Color previous = GUI.color;
+            float H = Screen.height;
+            float pw = H * 0.44f;
+            float ph = H * 0.15f;
+            float pad = ph * 0.12f;
+            var panel = new Rect(Screen.width - pw - 16f, 12f, pw, ph);
 
-            GUI.color = GoalReached ? new Color(0.4f, 1f, 0.5f) : Color.white;
-            string arrow = price < startPrice ? "  v" : "";
-            GUI.Label(new Rect(Screen.width * 0.4f, 10f, Screen.width * 0.6f - 20f, size * 1.6f),
-                "ACME  $" + price.ToString("0.0") + arrow, style);
+            UiKit.PanelOutlined(panel, new Color(0.07f, 0.08f, 0.12f, 0.88f), new Color(1f, 1f, 1f, 0.14f), 2f, ph * 0.22f);
 
-            GUI.color = Color.white;
-            string goal = GoalReached ? "Goal reached: get to the exit!" : "Prank the boss: stock below $" + targetPrice.ToString("0");
-            style.fontSize = Mathf.RoundToInt(size * 0.6f);
-            GUI.Label(new Rect(Screen.width * 0.3f, 10f + size * 1.3f, Screen.width * 0.7f - 20f, size), goal, style);
+            UiKit.Text(new Rect(panel.x + pad, panel.y + pad * 0.5f, pw * 0.5f, ph * 0.26f), "ACME CORP",
+                Mathf.RoundToInt(H * 0.022f), new Color(0.7f, 0.74f, 0.82f), TextAnchor.MiddleLeft);
 
-            if (Time.unscaledTime - lastLabelTime < 2.5f)
+            Color priceColor = GoalReached ? new Color(0.45f, 1f, 0.55f) : Color.white;
+            UiKit.Text(new Rect(panel.x + pad, panel.y + ph * 0.26f, pw * 0.62f, ph * 0.42f), "$" + price.ToString("0.0"),
+                Mathf.RoundToInt(H * 0.065f), priceColor, TextAnchor.MiddleLeft);
+
+            // Тренд: стрелка вниз (красная), вверх (зелёная) или ровная линия.
+            float change = price - startPrice;
+            bool down = change < -0.05f;
+            bool up = change > 0.05f;
+            Color trend = down ? new Color(1f, 0.35f, 0.3f) : up ? new Color(0.35f, 0.9f, 0.45f) : new Color(0.6f, 0.64f, 0.72f);
+
+            float recent = Mathf.Clamp01(1f - (Time.unscaledTime - lastLabelTime) / 1.5f);
+            float asz = ph * 0.38f * (1f + 0.35f * recent);
+            var center = new Vector2(panel.xMax - pad - ph * 0.45f, panel.y + ph * 0.34f);
+            var arrowRect = new Rect(center.x - asz * 0.5f, center.y - asz * 0.5f, asz, asz);
+
+            if (down || up)
             {
-                GUI.color = new Color(1f, 0.85f, 0.2f);
-                style.alignment = TextAnchor.MiddleCenter;
-                style.fontSize = Mathf.RoundToInt(size * 1.4f);
-                GUI.Label(new Rect(0f, Screen.height * 0.25f, Screen.width, size * 2f),
-                    lastLabel + "  " + lastDelta.ToString("+0.0;-0.0") + "$", style);
-                style.alignment = TextAnchor.UpperRight;
+                UiKit.Arrow(arrowRect, up, trend);
+            }
+            else
+            {
+                float bw = ph * 0.34f;
+                UiKit.Panel(new Rect(center.x - bw * 0.5f, center.y - ph * 0.03f, bw, ph * 0.06f), trend, ph * 0.03f);
+            }
+
+            UiKit.Text(new Rect(center.x - ph * 0.6f, panel.y + ph * 0.54f, ph * 1.2f, ph * 0.2f), change.ToString("+0.0;-0.0;0.0"),
+                Mathf.RoundToInt(H * 0.026f), trend);
+
+            // Полоса до цели.
+            float f = Mathf.Clamp01((startPrice - price) / Mathf.Max(0.01f, startPrice - targetPrice));
+            var bar = new Rect(panel.x + pad, panel.yMax - pad - ph * 0.09f, pw * 0.6f, ph * 0.09f);
+            UiKit.Panel(bar, new Color(1f, 1f, 1f, 0.12f), bar.height * 0.5f);
+            if (f > 0.01f)
+                UiKit.Panel(new Rect(bar.x, bar.y, Mathf.Max(bar.height, bar.width * f), bar.height),
+                    Color.Lerp(new Color(1f, 0.75f, 0.2f), new Color(0.35f, 0.9f, 0.45f), f), bar.height * 0.5f);
+            UiKit.Text(new Rect(bar.xMax + 6f, bar.y - ph * 0.06f, ph * 0.7f, ph * 0.2f), "$" + targetPrice.ToString("0"),
+                Mathf.RoundToInt(H * 0.022f), new Color(0.7f, 0.74f, 0.82f), TextAnchor.MiddleLeft);
+
+            // Всплывающая подпись пранка.
+            float age = Time.unscaledTime - lastLabelTime;
+            if (age < 2.5f && !string.IsNullOrEmpty(lastLabel))
+            {
+                float a = Mathf.Clamp01((2.5f - age) / 0.6f);
+                float rise = Mathf.Min(age, 0.5f) * H * 0.06f;
+                DrawPill(lastLabel + "   " + lastDelta.ToString("+0.0;-0.0") + "$", H * 0.27f - rise,
+                    Mathf.RoundToInt(H * 0.055f), new Color(1f, 0.85f, 0.25f, a), a);
             }
 
             if (Time.unscaledTime < securityMsgUntil)
             {
-                GUI.color = new Color(1f, 0.4f, 0.35f);
-                style.alignment = TextAnchor.MiddleCenter;
-                style.fontSize = Mathf.RoundToInt(size * 0.9f);
-                GUI.Label(new Rect(0f, Screen.height * 0.25f + size * 2.1f, Screen.width, size * 1.5f),
-                    "Security is now on patrol!", style);
-                style.alignment = TextAnchor.UpperRight;
+                float a = Mathf.Clamp01((securityMsgUntil - Time.unscaledTime) / 0.6f);
+                DrawPill("Security is now on patrol!", H * 0.27f + H * 0.1f,
+                    Mathf.RoundToInt(H * 0.045f), new Color(1f, 0.42f, 0.38f, a), a);
             }
+        }
 
-            GUI.color = previous;
+        private static void DrawPill(string text, float y, int fontSize, Color textColor, float alpha)
+        {
+            Vector2 size = UiKit.Measure(text, fontSize);
+            float w = size.x + fontSize * 1.4f;
+            float h = fontSize * 1.7f;
+            var r = new Rect((Screen.width - w) * 0.5f, y, w, h);
+            UiKit.PanelOutlined(r, new Color(0.07f, 0.08f, 0.12f, 0.82f * alpha), new Color(textColor.r, textColor.g, textColor.b, 0.5f * alpha), 2f, h * 0.45f);
+            UiKit.Text(r, text, fontSize, textColor);
         }
     }
 }

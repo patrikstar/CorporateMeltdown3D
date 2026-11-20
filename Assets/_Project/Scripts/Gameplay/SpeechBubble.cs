@@ -1,4 +1,5 @@
 using UnityEngine;
+using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
@@ -12,7 +13,6 @@ namespace CorporateMeltdown.Gameplay
         private string text;
         private float until;
         private Camera cam;
-        private GUIStyle style;
 
         public void Say(string line, float seconds)
         {
@@ -39,33 +39,24 @@ namespace CorporateMeltdown.Gameplay
             if (sp.z <= 0f) return;
 
             int fontSize = Mathf.Max(9, Mathf.RoundToInt(Screen.height * 0.018f));
-            if (style == null)
-            {
-                style = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    fontStyle = FontStyle.Normal,
-                    wordWrap = true
-                };
-                style.normal.textColor = Color.black;
-            }
-            style.fontSize = fontSize;
-
-            var content = new GUIContent(text);
+            float pad = fontSize * 0.7f;
             float maxWidth = Screen.width * 0.22f;
-            float width = Mathf.Min(style.CalcSize(content).x, maxWidth);
-            float height = style.CalcHeight(content, width);
-            float pad = fontSize * 0.4f;
+            float width = Mathf.Min(UiKit.Measure(text, fontSize).x, maxWidth);
+            float height = UiKit.MeasureHeight(text, fontSize, width, true);
 
-            var rect = new Rect(sp.x - width * 0.5f - pad, Screen.height - sp.y - height - pad * 2f, width + pad * 2f, height + pad * 2f);
+            float tail = fontSize * 0.7f;
+            var rect = new Rect(sp.x - width * 0.5f - pad, Screen.height - sp.y - height - pad * 2f - tail, width + pad * 2f, height + pad * 2f);
 
-            Color previous = GUI.color;
-            GUI.color = Color.black;
-            GUI.DrawTexture(new Rect(rect.x - 1f, rect.y - 1f, rect.width + 2f, rect.height + 2f), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.Label(new Rect(rect.x + pad, rect.y + pad, width, height), text, style);
-            GUI.color = previous;
+            Color ink = new Color(0.1f, 0.1f, 0.14f);
+            UiKit.PanelOutlined(rect, Color.white, ink, 2f, fontSize * 0.9f);
+
+            // Хвостик облачка.
+            var tailBig = new Rect(sp.x - tail * 0.6f, rect.yMax - 1f, tail * 1.2f, tail * 1.2f);
+            UiKit.Arrow(tailBig, false, ink);
+            var tailSmall = new Rect(sp.x - tail * 0.45f, rect.yMax - 3f, tail * 0.9f, tail * 0.9f);
+            UiKit.Arrow(tailSmall, false, Color.white);
+
+            UiKit.Text(new Rect(rect.x + pad, rect.y + pad, width, height), text, fontSize, ink, TextAnchor.UpperCenter, true, true, false);
         }
     }
 }

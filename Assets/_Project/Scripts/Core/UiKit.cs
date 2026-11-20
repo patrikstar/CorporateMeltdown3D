@@ -1,0 +1,139 @@
+using System;
+using UnityEngine;
+
+namespace CorporateMeltdown.Core
+{
+    /// <summary>
+    /// Мини-набор для красивого OnGUI: скруглённые панели, текст с тенью, сердечки и стрелки.
+    /// Все методы вызывать из OnGUI (Repaint).
+    /// </summary>
+    public static class UiKit
+    {
+        private static Texture2D heartTex;
+        private static Texture2D upTex;
+        private static Texture2D downTex;
+        private static GUIStyle textStyle;
+
+        /// <summary>Скруглённая панель. radius &lt; 0 даёт радиус по умолчанию (22% меньшей стороны).</summary>
+        public static void Panel(Rect r, Color fill, float radius = -1f)
+        {
+            float maxR = Mathf.Min(r.width, r.height) * 0.5f;
+            radius = radius < 0f ? Mathf.Min(r.width, r.height) * 0.22f : Mathf.Min(radius, maxR);
+            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, fill,
+                Vector4.zero, new Vector4(radius, radius, radius, radius));
+        }
+
+        public static void PanelOutlined(Rect r, Color fill, Color outline, float width, float radius = -1f)
+        {
+            float rad = radius < 0f ? Mathf.Min(r.width, r.height) * 0.22f : radius;
+            Panel(new Rect(r.x - width, r.y - width, r.width + 2f * width, r.height + 2f * width), outline, rad + width);
+            Panel(r, fill, rad);
+        }
+
+        private static GUIStyle Style(int fontSize, TextAnchor anchor, bool bold, bool wrap)
+        {
+            if (textStyle == null) textStyle = new GUIStyle(GUI.skin.label);
+            textStyle.fontSize = fontSize;
+            textStyle.alignment = anchor;
+            textStyle.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            textStyle.wordWrap = wrap;
+            textStyle.clipping = TextClipping.Overflow;
+            textStyle.normal.textColor = Color.white;
+            return textStyle;
+        }
+
+        public static Vector2 Measure(string text, int fontSize, bool bold = true)
+        {
+            return Style(fontSize, TextAnchor.MiddleCenter, bold, false).CalcSize(new GUIContent(text));
+        }
+
+        public static float MeasureHeight(string text, int fontSize, float width, bool bold = false)
+        {
+            return Style(fontSize, TextAnchor.UpperLeft, bold, true).CalcHeight(new GUIContent(text), width);
+        }
+
+        /// <summary>Текст с мягкой тенью. color задаёт цвет и прозрачность.</summary>
+        public static void Text(Rect r, string text, int fontSize, Color color, TextAnchor anchor = TextAnchor.MiddleCenter,
+            bool bold = true, bool wrap = false, bool shadow = true)
+        {
+            GUIStyle st = Style(fontSize, anchor, bold, wrap);
+            Color previous = GUI.color;
+
+            if (shadow)
+            {
+                float s = Mathf.Max(1f, fontSize * 0.07f);
+                GUI.color = new Color(0f, 0f, 0f, 0.65f * color.a);
+                GUI.Label(new Rect(r.x + s, r.y + s, r.width, r.height), text, st);
+            }
+
+            GUI.color = color;
+            GUI.Label(r, text, st);
+            GUI.color = previous;
+        }
+
+        public static void Heart(Rect r, Color tint)
+        {
+            if (heartTex == null) heartTex = MakeTexture(64, HeartShape);
+            Color previous = GUI.color;
+            GUI.color = tint;
+            GUI.DrawTexture(r, heartTex, ScaleMode.ScaleToFit, true);
+            GUI.color = previous;
+        }
+
+        public static void Arrow(Rect r, bool up, Color tint)
+        {
+            if (upTex == null)
+            {
+                upTex = MakeTexture(64, TriangleUp);
+                downTex = MakeTexture(64, (u, v) => TriangleUp(u, 1f - v));
+            }
+            Color previous = GUI.color;
+            GUI.color = tint;
+            GUI.DrawTexture(r, up ? upTex : downTex, ScaleMode.ScaleToFit, true);
+            GUI.color = previous;
+        }
+
+        // ---------- процедурные текстуры ----------
+
+        private static bool HeartShape(float u, float v)
+        {
+            float x = u * 2.6f - 1.3f;
+            float y = v * 2.6f - 1.25f;
+            float a = x * x + y * y - 1f;
+            return a * a * a - x * x * y * y * y <= 0f;
+        }
+
+        private static bool TriangleUp(float u, float v)
+        {
+            if (v < 0.12f || v > 0.88f) return false;
+            float half = (0.88f - v) / 0.76f * 0.42f;
+            return Mathf.Abs(u - 0.5f) <= half;
+        }
+
+        private static Texture2D MakeTexture(int size, Func<float, float, bool> inside)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+
+            const int ss = 3;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int hits = 0;
+                    for (int sy = 0; sy < ss; sy++)
+                        for (int sx = 0; sx < ss; sx++)
+                            if (inside((x + (sx + 0.5f) / ss) / size, (y + (sy + 0.5f) / ss) / size)) hits++;
+
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, hits / (float)(ss * ss)));
+                }
+            }
+            tex.Apply();
+            return tex;
+        }
+    }
+}
