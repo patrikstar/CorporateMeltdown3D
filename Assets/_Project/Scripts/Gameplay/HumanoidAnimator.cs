@@ -25,6 +25,9 @@ namespace CorporateMeltdown.Gameplay
         private float phase;
         private float blend;
         private float seed;
+        private bool homeSeated;
+        private Vector3 seatPos;
+        private float seatYaw;
 
         public void Configure(Transform hl, Transform hr, Transform kl, Transform kr, Transform al, Transform ar, bool isSeated)
         {
@@ -41,6 +44,31 @@ namespace CorporateMeltdown.Gameplay
         {
             agent = GetComponentInParent<NavMeshAgent>();
             seed = Random.value * 10f;
+            homeSeated = seated;
+            Transform body = agent != null ? agent.transform : transform.root;
+            seatPos = body.position;
+            seatYaw = body.eulerAngles.y;
+        }
+
+        /// <summary>Встать из-за стола (эвакуация). Вернётся и сядет сам, когда придёт обратно на своё место.</summary>
+        public void StandUp()
+        {
+            if (!homeSeated || !seated) return;
+            seated = false;
+            transform.localPosition = Vector3.zero;
+        }
+
+        private void SitBackIfHome()
+        {
+            if (!homeSeated || seated || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+
+            Vector3 d = agent.transform.position - seatPos;
+            d.y = 0f;
+            if (d.magnitude > 0.5f || agent.velocity.magnitude > 0.1f) return;
+
+            seated = true;
+            transform.localPosition = new Vector3(0f, -0.42f, 0f);
+            agent.transform.rotation = Quaternion.Euler(0f, seatYaw, 0f);
         }
 
         private static void Rot(Transform t, float degrees)
@@ -50,6 +78,8 @@ namespace CorporateMeltdown.Gameplay
 
         private void Update()
         {
+            SitBackIfHome();
+
             if (seated)
             {
                 // Сидит: бёдра вперёд, голени вниз, руки тянутся к клавиатуре и чуть «печатают».

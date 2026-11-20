@@ -142,7 +142,7 @@ namespace CorporateMeltdown.Core
                 GUI.color = Color.white;
                 style.fontSize = Mathf.RoundToInt(SlotSize * 0.22f);
                 GUI.Label(new Rect(0f, Screen.height - SlotSize * 1.9f, Screen.width, SlotSize * 0.4f),
-                    "Tap the floor to place it", style);
+                    ItemInfo.UseHint(Selected), style);
             }
 
             GUI.color = previous;

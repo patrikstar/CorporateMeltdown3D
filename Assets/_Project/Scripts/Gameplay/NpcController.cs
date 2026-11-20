@@ -188,6 +188,19 @@ namespace CorporateMeltdown.Gameplay
             chatterPhrases = phrases;
         }
 
+        public bool RespondsToAlarms => respondsToAlarms;
+
+        /// <summary>Эвакуация: встаёт из-за стола, бежит в точку сбора, ждёт и возвращается к своему маршруту.</summary>
+        public void Evacuate(Vector3 assemblyPoint, float waitSeconds)
+        {
+            if (!ready) return;
+            if (State == NpcState.Stunned || State == NpcState.Alerted || State == NpcState.Scolding) return;
+
+            HumanoidAnimator animator = GetComponentInChildren<HumanoidAnimator>();
+            if (animator != null) animator.StandUp();
+            CallTo(assemblyPoint, 1.7f, waitSeconds);
+        }
+
         public void SetRespondsToAlarms(bool value)
         {
             respondsToAlarms = value;
@@ -200,6 +213,8 @@ namespace CorporateMeltdown.Gameplay
         }
 
         /// <summary>Тревога: охранник просыпается и бежит к месту крика, потом осматривается и возвращается к патрулю.</summary>
+        private float arriveWait = -1f;
+
         private void OnAlarm(Vector3 position)
         {
             if (!ready || !respondsToAlarms) return;
@@ -213,7 +228,22 @@ namespace CorporateMeltdown.Gameplay
 
             if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) return;
 
+            arriveWait = -1f;
             agent.speed = baseSpeed * alarmSpeedMultiplier;
+            agent.isStopped = false;
+            agent.SetDestination(hit.position);
+            State = NpcState.Investigating;
+        }
+
+        /// <summary>Отправляет NPC проверить точку (например, пранк с сервером). Работает независимо от respondsToAlarms.</summary>
+        public void CallTo(Vector3 position, float speedMultiplier = 1.4f, float waitAfter = -1f)
+        {
+            if (!ready) return;
+            if (State == NpcState.Stunned || State == NpcState.Alerted || State == NpcState.Scolding) return;
+            if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) return;
+
+            arriveWait = waitAfter;
+            agent.speed = baseSpeed * speedMultiplier;
             agent.isStopped = false;
             agent.SetDestination(hit.position);
             State = NpcState.Investigating;
@@ -339,7 +369,8 @@ namespace CorporateMeltdown.Gameplay
                         agent.speed = baseSpeed;
                         agent.isStopped = true;
                         waitStart = Time.time;
-                        waitUntil = Time.time + investigateWait;
+                        waitUntil = Time.time + (arriveWait > 0f ? arriveWait : investigateWait);
+                        arriveWait = -1f;
                         scanBaseYaw = transform.eulerAngles.y;
                         State = NpcState.Waiting;
                     }

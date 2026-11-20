@@ -33,7 +33,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static Transform root;
         private static Material wallMat, lowMat, glassMat, floorMat, deskMat, partMat, exitMat;
-        private static Material playerMat, guardMat, bossMat, secretaryMat, bananaMat;
+        private static Material playerMat, guardMat, bossMat, secretaryMat, bananaMat, wetMat;
         private static Material doorMat, chairMat, monitorMat, keyboardMat, plantMat, potMat, coolerMat;
         private static Material workerA, workerB, workerC, runnerA, runnerB, runnerC;
         private static Material rugLobby, rugBoss, rugConf, rugBreak, rugCopy, rugToilet, rugAnnex;
@@ -91,6 +91,7 @@ namespace CorporateMeltdown.EditorTools
             bossMat = Mat("Boss", new Color(0.55f, 0.3f, 0.8f), false);
             secretaryMat = Mat("Secretary", new Color(0.95f, 0.6f, 0.2f), false);
             bananaMat = Mat("Banana", new Color(1f, 0.88f, 0.15f), false);
+            wetMat = Mat("WetPuddle", new Color(0.35f, 0.65f, 0.95f, 0.55f), true);
 
             doorMat = Mat("Door", new Color(0.45f, 0.32f, 0.22f), false);
             chairMat = Mat("Chair", new Color(0.18f, 0.19f, 0.24f), false);
@@ -336,6 +337,8 @@ namespace CorporateMeltdown.EditorTools
             BuildRoomDetails();
 
             BuildBanana(new Vector3(9f, 1.15f, 13.3f));
+            BuildPrankItems();
+            BuildPrankTargets();
         }
 
         // ---------- мелкие детали: компьютеры, стулья, растения ----------
@@ -1021,6 +1024,134 @@ namespace CorporateMeltdown.EditorTools
             Bin(new Vector3(15.2f, 0f, -12.7f), 0x4a4f57);
         }
 
+        // ---------- пранки: предметы и объекты ----------
+
+        private static void BuildPrankItems()
+        {
+            // Табличка «Wet floor» лежит у тележки на складе.
+            var sign = new GameObject("WetFloorSign Pickup");
+            sign.transform.SetParent(root, false);
+            sign.transform.position = new Vector3(18.5f, 0.7f, 6.5f);
+            Transform signVisual = new GameObject("Visual").transform;
+            signVisual.SetParent(sign.transform, false);
+            for (int i = 0; i < 2; i++)
+                Part(signVisual, PrimitiveType.Cube, new Vector3(0f, 0.05f, i == 0 ? -0.07f : 0.07f),
+                    new Vector3(0.4f, 0.6f, 0.04f), ColorMat(Col(0xf5c518)));
+            signVisual.GetChild(0).localRotation = Quaternion.Euler(12f, 0f, 0f);
+            signVisual.GetChild(1).localRotation = Quaternion.Euler(-12f, 0f, 0f);
+            Part(signVisual, PrimitiveType.Cube, new Vector3(0f, 0.1f, -0.1f), new Vector3(0.2f, 0.06f, 0.02f), ColorMat(Col(0x222222)));
+            var signTrigger = sign.AddComponent<SphereCollider>();
+            signTrigger.isTrigger = true;
+            signTrigger.radius = 0.7f;
+            sign.AddComponent<Pickup>().Configure(ItemKind.WetFloorSign, signVisual);
+
+            // Солонка стоит на обеденном столе в кухне.
+            var salt = new GameObject("SaltShaker Pickup");
+            salt.transform.SetParent(root, false);
+            salt.transform.position = new Vector3(11.4f, 1.0f, 7.6f);
+            Transform saltVisual = new GameObject("Visual").transform;
+            saltVisual.SetParent(salt.transform, false);
+            Part(saltVisual, PrimitiveType.Cylinder, new Vector3(0f, 0f, 0f), new Vector3(0.17f, 0.12f, 0.17f), ColorMat(Col(0xf4f4f0)));
+            Part(saltVisual, PrimitiveType.Cylinder, new Vector3(0f, 0.14f, 0f), new Vector3(0.18f, 0.03f, 0.18f), ColorMat(Col(0x8a9099)));
+            var saltTrigger = salt.AddComponent<SphereCollider>();
+            saltTrigger.isTrigger = true;
+            saltTrigger.radius = 0.6f;
+            salt.AddComponent<Pickup>().Configure(ItemKind.SaltShaker, saltVisual);
+        }
+
+        private static void BuildPrankTargets()
+        {
+            // Кофемашина: триггер для тапа, индикатор меняет цвет, когда в ней соль.
+            var coffee = new GameObject("CoffeeMachine Target");
+            coffee.transform.SetParent(root, false);
+            coffee.transform.position = new Vector3(6.4f, 1.25f, 13.3f);
+            var coffeeBox = coffee.AddComponent<BoxCollider>();
+            coffeeBox.isTrigger = true;
+            coffeeBox.size = new Vector3(1.1f, 1.4f, 1.1f);
+            Transform led = root.Find("CoffeeMachineRed");
+            coffee.AddComponent<CoffeeMachineTarget>().Configure(led != null ? led.GetComponent<Renderer>() : null);
+
+            // Серверная стойка: тап без предмета выдёргивает кабель.
+            var rack = new GameObject("ServerRack Target");
+            rack.transform.SetParent(root, false);
+            rack.transform.position = new Vector3(19.3f, 1.0f, -13.3f);
+            var rackBox = rack.AddComponent<BoxCollider>();
+            rackBox.isTrigger = true;
+            rackBox.size = new Vector3(1.3f, 2.2f, 1.2f);
+            rack.AddComponent<ServerRackTarget>();
+
+            // Пожарная кнопка на правой стене: красный короб, белая рукоятка, сирена сверху.
+            Deco("FireAlarmBox", new Vector3(SideX - 0.04f, 1.4f, 0.5f), new Vector3(0.1f, 0.34f, 0.24f), 0xc0392b);
+            Deco("FireAlarmPlate", new Vector3(SideX - 0.1f, 1.4f, 0.5f), new Vector3(0.03f, 0.2f, 0.14f), 0xf4f4f0);
+            Deco("FireAlarmLever", new Vector3(SideX - 0.13f, 1.42f, 0.5f), new Vector3(0.03f, 0.1f, 0.05f), 0x8e1b12);
+            Deco("FireAlarmSiren", new Vector3(SideX - 0.06f, 1.72f, 0.5f), new Vector3(0.14f, 0.12f, 0.14f), 0xff8c1a);
+
+            var assembly = new GameObject("FireAssembly");
+            assembly.transform.SetParent(root, false);
+            assembly.transform.position = new Vector3(-13f, 0f, -8.8f);
+
+            var fire = new GameObject("FireAlarm Target");
+            fire.transform.SetParent(root, false);
+            fire.transform.position = new Vector3(19.5f, 1.2f, 0.5f);
+            var fireBox = fire.AddComponent<BoxCollider>();
+            fireBox.isTrigger = true;
+            fireBox.size = new Vector3(1.0f, 1.4f, 1.2f);
+            fire.AddComponent<FireAlarmTarget>().Configure(assembly.transform);
+        }
+
+        /// <summary>Иконка таблички: жёлтая А-образная фигура с восклицательным знаком.</summary>
+        private static void DrawWetSignIcon(Texture2D tex)
+        {
+            int size = tex.width;
+            Color yellow = new Color(1f, 0.8f, 0.1f);
+            Color dark = new Color(0.25f, 0.18f, 0.02f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                    if (y < 12 || y > 116) continue;
+
+                    float halfW = 12f + (116f - y) / 104f * 36f;
+                    float dx = Mathf.Abs(x - 64f);
+                    if (dx > halfW) continue;
+
+                    Color c = (dx > halfW - 4f || y < 16 || y > 112) ? dark : yellow;
+                    if (dx < 5f && y > 52 && y < 92) c = dark;
+                    if (dx < 5f && y > 34 && y < 44) c = dark;
+                    tex.SetPixel(x, y, c);
+                }
+            }
+        }
+
+        /// <summary>Иконка солонки: белый корпус с серой крышкой и дырочками.</summary>
+        private static void DrawSaltIcon(Texture2D tex)
+        {
+            int size = tex.width;
+            Color body = new Color(0.96f, 0.96f, 0.94f);
+            Color cap = new Color(0.55f, 0.58f, 0.63f);
+            Color outline = new Color(0.2f, 0.22f, 0.26f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                    float dx = Mathf.Abs(x - 64f);
+
+                    bool inBody = y >= 12 && y <= 78 && dx <= 26f;
+                    bool inCap = y > 78 && y <= 108 && dx <= 20f - (y - 78f) * 0.25f;
+                    if (!inBody && !inCap) continue;
+
+                    Color c = inCap ? cap : body;
+                    if (inBody && (dx > 22f || y < 16)) c = outline;
+                    if (inCap && (dx > 16f - (y - 78f) * 0.25f || y > 104)) c = outline;
+                    if (inCap && y > 90 && y < 100 && (Mathf.Abs(x - 54f) < 3f || Mathf.Abs(x - 64f) < 3f || Mathf.Abs(x - 74f) < 3f)) c = outline;
+                    if (inBody && y > 40 && y < 60 && dx < 14f) c = new Color(0.8f, 0.85f, 0.95f);
+                    tex.SetPixel(x, y, c);
+                }
+            }
+        }
+
         private static void BuildBanana(Vector3 pos)
         {
             var go = new GameObject("Banana Pickup");
@@ -1257,7 +1388,7 @@ namespace CorporateMeltdown.EditorTools
         {
             Transform t = BuildCharacter("Player", pos, PlayerLook());
             t.GetComponent<NavMeshAgent>().speed = 3.5f;
-            t.gameObject.AddComponent<PlayerController>().Configure(bananaMat);
+            t.gameObject.AddComponent<PlayerController>().Configure(bananaMat, wetMat);
             return t;
         }
 
@@ -1327,7 +1458,7 @@ namespace CorporateMeltdown.EditorTools
                 new[]
                 {
                     new Vector3(-14f, 0f, 7f), new Vector3(-11f, 0f, 2.5f), new Vector3(9.5f, 0f, 2.5f),
-                    new Vector3(9.5f, 0f, 10.5f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-11f, 0f, 2.5f)
+                    new Vector3(6.6f, 0f, 12.2f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-11f, 0f, 2.5f)
                 },
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
                 0f, BossLook(), 1.6f, player,
@@ -1377,7 +1508,7 @@ namespace CorporateMeltdown.EditorTools
                 new[]
                 {
                     new Vector3(-2f, 0f, 6.5f), new Vector3(-2f, 0f, 2.5f), new Vector3(9.5f, 0f, 2.5f),
-                    new Vector3(9.5f, 0f, 6f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-2f, 0f, 2.5f)
+                    new Vector3(7.2f, 0f, 12.2f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-2f, 0f, 2.5f)
                 },
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
                 0f, RunnerLook(0), 1.6f, player);
@@ -1508,7 +1639,9 @@ namespace CorporateMeltdown.EditorTools
             var inventory = systems.AddComponent<Inventory>();
             inventory.SetIcons(new List<Inventory.ItemIconEntry>
             {
-                new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) }
+                new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.WetFloorSign, icon = EnsureIcon("wet_floor_sign", DrawWetSignIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.SaltShaker, icon = EnsureIcon("salt_shaker", DrawSaltIcon) }
             });
 
             systems.AddComponent<StockTicker>();

@@ -14,11 +14,12 @@ namespace CorporateMeltdown.Gameplay
     [RequireComponent(typeof(NavMeshAgent))]
     public class PlayerController : MonoBehaviour
     {
-        private enum Pending { None, Pickup, Place }
+        private enum Pending { None, Pickup, Place, UseTarget }
 
         [SerializeField] private float maxSampleDistance = 2f;
         [SerializeField] private float pickupReach = 1.9f;
         [SerializeField] private Material peelMaterial;
+        [SerializeField] private Material wetMaterial;
 
         private NavMeshAgent agent;
         private Camera cam;
@@ -27,10 +28,13 @@ namespace CorporateMeltdown.Gameplay
         private Pending pending;
         private Pickup pendingPickup;
         private Vector3 placePoint;
+        private ItemKind placeKind;
+        private PrankTarget pendingTarget;
 
-        public void Configure(Material peel)
+        public void Configure(Material peel, Material wet)
         {
             peelMaterial = peel;
+            wetMaterial = wet;
         }
 
         private void Awake()
@@ -94,11 +98,39 @@ namespace CorporateMeltdown.Gameplay
             {
                 if (!agent.pathPending && agent.remainingDistance <= 0.3f)
                 {
-                    BananaPeelTrap.Spawn(placePoint, peelMaterial);
+                    if (placeKind == ItemKind.WetFloorSign) WetFloorTrap.Spawn(placePoint, wetMaterial, peelMaterial);
+                    else BananaPeelTrap.Spawn(placePoint, peelMaterial);
                     if (Inventory.Instance != null) Inventory.Instance.ConsumeSelected();
 
                     agent.ResetPath();
                     pending = Pending.None;
+                }
+            }
+            else if (pending == Pending.UseTarget)
+            {
+                if (pendingTarget == null)
+                {
+                    pending = Pending.None;
+                }
+                else
+                {
+                    Vector3 d = pendingTarget.transform.position - transform.position;
+                    d.y = 0f;
+                    if (d.magnitude <= pendingTarget.Reach)
+                    {
+                        bool used = pendingTarget.TryUse();
+                        if (used && pendingTarget.NeedsItem && Inventory.Instance != null)
+                            Inventory.Instance.ConsumeSelected();
+
+                        agent.ResetPath();
+                        pending = Pending.None;
+                        pendingTarget = null;
+                    }
+                    else if (!agent.pathPending && agent.remainingDistance <= 0.3f)
+                    {
+                        pending = Pending.None;
+                        pendingTarget = null;
+                    }
                 }
             }
         }
@@ -117,15 +149,40 @@ namespace CorporateMeltdown.Gameplay
 
             Ray ray = cam.ScreenPointToRay(screenPosition);
 
-            // Предмет в руке: тап по полу кладёт его.
+            // Предмет в руке.
             if (inventory != null && inventory.HasSelection)
             {
-                if (TryFloorPoint(ray, out Vector3 floorPoint))
+                ItemKind selectedKind = inventory.Selected;
+
+                // Предмет для объекта (соль для кофемашины): тап по объекту.
+                PrankTarget itemTarget = FindTarget(ray);
+                if (itemTarget != null && itemTarget.NeedsItem && itemTarget.RequiredItem == selectedKind)
                 {
-                    placePoint = floorPoint;
-                    pending = Pending.Place;
-                    pendingPickup = null;
-                    agent.SetDestination(floorPoint);
+                    StartUse(itemTarget);
+                    return;
+                }
+
+                // Ловушки кладутся на пол.
+                if (selectedKind == ItemKind.BananaPeel || selectedKind == ItemKind.WetFloorSign)
+                {
+                    if (TryFloorPoint(ray, out Vector3 floorPoint))
+                    {
+                        placePoint = floorPoint;
+                        placeKind = selectedKind;
+                        pending = Pending.Place;
+                        pendingPickup = null;
+                        pendingTarget = null;
+                        agent.SetDestination(floorPoint);
+                    }
+                    return;
+                }
+
+                // Предмет, который кладётся не на пол: просто идём, выбор остаётся.
+                if (TryFloorPoint(ray, out Vector3 walkPoint))
+                {
+                    pending = Pending.None;
+                    pendingTarget = null;
+                    agent.SetDestination(walkPoint);
                 }
                 return;
             }
@@ -144,6 +201,14 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
+            // Тап по объекту без предмета (серверная стойка).
+            PrankTarget target = FindTarget(ray);
+            if (target != null && !target.NeedsItem)
+            {
+                StartUse(target);
+                return;
+            }
+
             // Просто идём.
             if (TryFloorPoint(ray, out Vector3 point))
             {
@@ -151,6 +216,35 @@ namespace CorporateMeltdown.Gameplay
                 pendingPickup = null;
                 agent.SetDestination(point);
             }
+        }
+
+        private void StartUse(PrankTarget target)
+        {
+            Vector3 p = target.transform.position;
+            if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 3f, NavMesh.AllAreas)) return;
+
+            pending = Pending.UseTarget;
+            pendingTarget = target;
+            pendingPickup = null;
+            agent.SetDestination(hit.position);
+        }
+
+        private static PrankTarget FindTarget(Ray ray)
+        {
+            RaycastHit[] hits = Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Collide);
+            PrankTarget best = null;
+            float bestDistance = float.MaxValue;
+
+            foreach (RaycastHit h in hits)
+            {
+                PrankTarget t = h.collider.GetComponentInParent<PrankTarget>();
+                if (t != null && h.distance < bestDistance)
+                {
+                    best = t;
+                    bestDistance = h.distance;
+                }
+            }
+            return best;
         }
 
         private bool TryFloorPoint(Ray ray, out Vector3 navPoint)
