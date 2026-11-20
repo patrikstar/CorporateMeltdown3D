@@ -69,7 +69,7 @@ namespace CorporateMeltdown.Gameplay
 
             if (pending == Pending.Pickup)
             {
-                if (pendingPickup == null)
+                if (pendingPickup == null || !pendingPickup.IsAvailable)
                 {
                     pending = Pending.None;
                 }
@@ -80,7 +80,7 @@ namespace CorporateMeltdown.Gameplay
                     if (d.magnitude <= pickupReach)
                     {
                         if (Inventory.Instance != null && Inventory.Instance.Add(pendingPickup.Kind))
-                            Destroy(pendingPickup.gameObject);
+                            pendingPickup.Collect();
 
                         agent.ResetPath();
                         pending = Pending.None;

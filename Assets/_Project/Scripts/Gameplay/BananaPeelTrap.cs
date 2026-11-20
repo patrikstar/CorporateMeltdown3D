@@ -10,7 +10,6 @@ namespace CorporateMeltdown.Gameplay
     {
         [SerializeField] private float triggerRadius = 0.7f;
         [SerializeField] private float stunSeconds = 4f;
-        [SerializeField] private float stockDelta = -12f;
 
         public static BananaPeelTrap Spawn(Vector3 position, Material material)
         {
@@ -38,7 +37,7 @@ namespace CorporateMeltdown.Gameplay
                 if (d.magnitude > triggerRadius) continue;
 
                 npc.Slip(stunSeconds);
-                GameEvents.RaisePrankScored(stockDelta, "SLIP!");
+                GameEvents.RaisePrankScored(npc.SlipStockDelta, npc.SlipLabel);
                 Destroy(gameObject);
                 return;
             }

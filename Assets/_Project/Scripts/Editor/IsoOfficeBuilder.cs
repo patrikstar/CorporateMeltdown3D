@@ -12,24 +12,41 @@ namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
     /// Меню CorporateMeltdown -> Build Iso Office Scene.
-    /// Собирает серый одноэтажный офис из кубов: комнаты, кубиклы, ресепшен, игрок, охранник, камера, NavMesh.
+    /// Собирает серый одноэтажный офис 40x28 из кубов: ресепшен, open space, кабинет босса, переговорная,
+    /// кухня, копир-комната, туалеты, annex; игрок, три NPC, камера и NavMesh.
+    ///
+    /// Камера смотрит в сторону +X +Z: задние стены (z=14, x=20) высокие, передние (z=-14, x=-20) низкие.
     /// </summary>
     public static class IsoOfficeBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Office.unity";
         private const string MatFolder = "Assets/_Project/Materials";
 
+        private const float HalfX = 20f;
+        private const float HalfZ = 14f;
+
         private const float WallT = 0.2f;
         private const float Tall = 3f;
         private const float Low = 0.5f;
         private const float Divider = 1.2f;
+        private const float DoorW = 2.4f;
 
         private static Transform root;
-        private static Material wallMat, lowMat, glassMat, floorMat, deskMat, partMat, exitMat, playerMat, guardMat, bananaMat;
+        private static Material wallMat, lowMat, glassMat, floorMat, deskMat, partMat, exitMat;
+        private static Material playerMat, guardMat, bossMat, secretaryMat, bananaMat;
+        private static Material chairMat, monitorMat, keyboardMat, plantMat, potMat, coolerMat;
+        private static Material workerA, workerB, workerC, runnerA, runnerB, runnerC;
+        private static Material rugLobby, rugBoss, rugConf, rugBreak, rugCopy, rugToilet, rugAnnex;
 
         [MenuItem("CorporateMeltdown/Build Iso Office Scene")]
         public static void Build()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("Выйди из Play, потом запускай сборку сцены.");
+                return;
+            }
+
             EnsureFolder("Assets/_Project", "Scenes");
             EnsureFolder("Assets/_Project", "Materials");
 
@@ -39,14 +56,14 @@ namespace CorporateMeltdown.EditorTools
 
             root = new GameObject("Office").transform;
 
-            BuildFloor();
+            BuildFloorAndRugs();
             BuildWalls();
             BuildFurniture();
 
-            Transform exit = BuildExit(new Vector3(10f, 0f, -6.5f));
-            Transform player = BuildPlayer(new Vector3(-5f, 0f, -6.5f));
-            BuildGuard(player);
-            BuildCameraAndLight();
+            Transform exit = BuildExit(new Vector3(-17.5f, 0f, -11f));
+            Transform player = BuildPlayer(new Vector3(17.5f, 0f, -2.5f));
+            BuildNpcs(player);
+            BuildCameraAndLight(player);
             BuildSystems(player, exit);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -68,7 +85,31 @@ namespace CorporateMeltdown.EditorTools
             exitMat = Mat("Exit", new Color(0.2f, 0.85f, 0.35f), false);
             playerMat = Mat("Player", new Color(0.2f, 0.75f, 0.95f), false);
             guardMat = Mat("Guard", new Color(0.85f, 0.25f, 0.25f), false);
+            bossMat = Mat("Boss", new Color(0.55f, 0.3f, 0.8f), false);
+            secretaryMat = Mat("Secretary", new Color(0.95f, 0.6f, 0.2f), false);
             bananaMat = Mat("Banana", new Color(1f, 0.88f, 0.15f), false);
+
+            chairMat = Mat("Chair", new Color(0.18f, 0.19f, 0.24f), false);
+            monitorMat = Mat("Monitor", new Color(0.08f, 0.1f, 0.14f), false);
+            keyboardMat = Mat("Keyboard", new Color(0.72f, 0.72f, 0.75f), false);
+            plantMat = Mat("Plant", new Color(0.25f, 0.6f, 0.3f), false);
+            potMat = Mat("Pot", new Color(0.55f, 0.35f, 0.25f), false);
+            coolerMat = Mat("Cooler", new Color(0.6f, 0.82f, 0.95f), false);
+
+            workerA = Mat("WorkerA", new Color(0.55f, 0.65f, 0.6f), false);
+            workerB = Mat("WorkerB", new Color(0.75f, 0.7f, 0.5f), false);
+            workerC = Mat("WorkerC", new Color(0.6f, 0.6f, 0.78f), false);
+            runnerA = Mat("RunnerA", new Color(0.35f, 0.75f, 0.4f), false);
+            runnerB = Mat("RunnerB", new Color(0.9f, 0.55f, 0.7f), false);
+            runnerC = Mat("RunnerC", new Color(0.3f, 0.7f, 0.7f), false);
+
+            rugLobby = Mat("RugLobby", new Color(0.62f, 0.5f, 0.42f), false);
+            rugBoss = Mat("RugBoss", new Color(0.4f, 0.3f, 0.5f), false);
+            rugConf = Mat("RugConf", new Color(0.35f, 0.42f, 0.55f), false);
+            rugBreak = Mat("RugBreak", new Color(0.7f, 0.6f, 0.4f), false);
+            rugCopy = Mat("RugCopy", new Color(0.5f, 0.52f, 0.5f), false);
+            rugToilet = Mat("RugToilet", new Color(0.55f, 0.72f, 0.78f), false);
+            rugAnnex = Mat("RugAnnex", new Color(0.45f, 0.58f, 0.45f), false);
         }
 
         private static Material Mat(string name, Color color, bool transparent)
@@ -111,9 +152,36 @@ namespace CorporateMeltdown.EditorTools
             return go;
         }
 
-        private static void BuildFloor()
+        private static GameObject Cylinder(string name, Vector3 basePos, float radius, float height, Material mat)
         {
-            Box("Floor", new Vector3(0f, -0.05f, 0f), new Vector3(24f, 0.1f, 16f), floorMat);
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = name;
+            go.transform.SetParent(root, false);
+            go.transform.position = basePos + Vector3.up * (height * 0.5f);
+            go.transform.localScale = new Vector3(radius * 2f, height * 0.5f, radius * 2f);
+            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            return go;
+        }
+
+        /// <summary>Цветной коврик на полу, чтобы комнаты читались с первого взгляда. Без коллайдера.</summary>
+        private static void Rug(string name, float cx, float cz, float sx, float sz, Material mat)
+        {
+            GameObject go = Box(name, new Vector3(cx, 0.011f, cz), new Vector3(sx, 0.02f, sz), mat);
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+        }
+
+        private static void BuildFloorAndRugs()
+        {
+            Box("Floor", new Vector3(0f, -0.05f, 0f), new Vector3(HalfX * 2f, 0.1f, HalfZ * 2f), floorMat);
+
+            Rug("Rug_Lobby", -14f, -11f, 11.8f, 5.8f, rugLobby);
+            Rug("Rug_Boss", -14f, 9f, 11.8f, 9.8f, rugBoss);
+            Rug("Rug_Conference", -2f, 9f, 11.8f, 9.8f, rugConf);
+            Rug("Rug_Break", 9f, 9f, 9.8f, 9.8f, rugBreak);
+            Rug("Rug_Copy", 17f, 9f, 5.8f, 9.8f, rugCopy);
+            Rug("Rug_ToiletM", -6f, -11f, 3.8f, 5.8f, rugToilet);
+            Rug("Rug_ToiletW", -2f, -11f, 3.8f, 5.8f, rugToilet);
+            Rug("Rug_Annex", 10f, -11f, 19.8f, 5.8f, rugAnnex);
         }
 
         /// <summary>Стена по линии (x1,z1)-(x2,z2): либо вдоль X, либо вдоль Z.</summary>
@@ -128,63 +196,214 @@ namespace CorporateMeltdown.EditorTools
             Box(name, new Vector3(cx, h * 0.5f, cz), new Vector3(sx, h, sz), mat);
         }
 
+        /// <summary>Стена вдоль X на высоте z от x1 до x2 с дверными проёмами (центры дверей в doors).</summary>
+        private static void WallX(string name, float z, float x1, float x2, float[] doors, float h, Material mat)
+        {
+            float[] sorted = (float[])doors.Clone();
+            System.Array.Sort(sorted);
+            float cursor = x1;
+            foreach (float d in sorted)
+            {
+                float a = d - DoorW * 0.5f;
+                if (a > cursor) Wall(name, cursor, z, a, z, h, mat);
+                cursor = d + DoorW * 0.5f;
+            }
+            if (x2 > cursor) Wall(name, cursor, z, x2, z, h, mat);
+        }
+
         private static void BuildWalls()
         {
-            // Внешние стены: задние (z=8, x=12) высокие, передние (z=-8, x=-12) низкие.
-            Wall("OuterBack_Z", -12f, 8f, 12f, 8f, Tall, wallMat);
-            Wall("OuterBack_X", 12f, -8f, 12f, 8f, Tall, wallMat);
-            Wall("OuterFront_Z", -12f, -8f, 12f, -8f, Low, lowMat);
-            Wall("OuterFront_X", -12f, -8f, -12f, 8f, Low, lowMat);
+            // Внешние стены: задние (z=14, x=20) высокие, передние (z=-14, x=-20) низкие.
+            Wall("OuterBack_Z", -HalfX, HalfZ, HalfX, HalfZ, Tall, wallMat);
+            Wall("OuterBack_X", HalfX, -HalfZ, HalfX, HalfZ, Tall, wallMat);
+            Wall("OuterFront_Z", -HalfX, -HalfZ, HalfX, -HalfZ, Low, lowMat);
+            Wall("OuterFront_X", -HalfX, -HalfZ, -HalfX, HalfZ, Low, lowMat);
 
-            // Линия z=2: передние стены верхних комнат с дверными проёмами шириной 2.
-            // Кабинет босса (-12..-5): проём -9.5..-7.5, стекло.
-            Wall("Boss_Front_A", -12f, 2f, -9.5f, 2f, Tall, glassMat);
-            Wall("Boss_Front_B", -7.5f, 2f, -5f, 2f, Tall, glassMat);
-            // Переговорная (-5..2): проём -2.5..-0.5.
-            Wall("Conf_Front_A", -5f, 2f, -2.5f, 2f, Divider, lowMat);
-            Wall("Conf_Front_B", -0.5f, 2f, 2f, 2f, Divider, lowMat);
-            // Кухня (2..8): проём 4..6.
-            Wall("Break_Front_A", 2f, 2f, 4f, 2f, Divider, lowMat);
-            Wall("Break_Front_B", 6f, 2f, 8f, 2f, Divider, lowMat);
-            // Копир-комната (8..12): проём 9..11.
-            Wall("Copy_Front_A", 8f, 2f, 9f, 2f, Divider, lowMat);
-            Wall("Copy_Front_B", 11f, 2f, 12f, 2f, Divider, lowMat);
+            // Верхний ряд комнат, передняя линия z=4 (у каждой комнаты свой проём).
+            WallX("Boss_Front", 4f, -20f, -8f, new[] { -11f }, Tall, glassMat);
+            WallX("Conf_Front", 4f, -8f, 4f, new[] { -2f }, Divider, lowMat);
+            WallX("Break_Front", 4f, 4f, 14f, new[] { 9.5f }, Divider, lowMat);
+            WallX("Copy_Front", 4f, 14f, 20f, new[] { 17f }, Divider, lowMat);
 
-            // Вертикальные перегородки между комнатами (от z=2 до z=8).
-            Wall("Boss_Side", -5f, 2f, -5f, 8f, Tall, glassMat);
-            Wall("Conf_Side", 2f, 2f, 2f, 8f, Divider, lowMat);
-            Wall("Break_Side", 8f, 2f, 8f, 8f, Divider, lowMat);
+            // Перегородки между комнатами верхнего ряда.
+            Wall("Boss_Side", -8f, 4f, -8f, HalfZ, Tall, glassMat);
+            Wall("Conf_Side", 4f, 4f, 4f, HalfZ, Divider, lowMat);
+            Wall("Break_Side", 14f, 4f, 14f, HalfZ, Divider, lowMat);
+
+            // Нижний ряд: лобби открыто, туалеты и annex отделены стеной z=-8.
+            WallX("Toilets_Front", -8f, -8f, 0f, new[] { -6f, -2f }, Divider, lowMat);
+            WallX("Annex_Front", -8f, 0f, 20f, new[] { 11f }, Divider, lowMat);
+            Wall("Lobby_Side", -8f, -HalfZ, -8f, -8f, Divider, lowMat);
+            Wall("Toilets_Mid", -4f, -HalfZ, -4f, -8f, Divider, lowMat);
+            Wall("Annex_Side", 0f, -HalfZ, 0f, -8f, Divider, lowMat);
         }
 
         private static void BuildFurniture()
         {
-            // Блоки кубиклов: три блока в центре.
-            foreach (float cx in new[] { -8f, 0f, 8f })
+            // Open space: два ряда по три блока кубиклов.
+            foreach (float rowOffset in new[] { 1.5f, -3.5f })
             {
-                Box("CubiclePartition", new Vector3(cx, 0.65f, -2.5f), new Vector3(4f, 1.3f, 0.15f), partMat);
-                Box("CubicleSide_L", new Vector3(cx - 2f, 0.65f, -1.5f), new Vector3(0.15f, 1.3f, 2f), partMat);
-                Box("CubicleSide_R", new Vector3(cx + 2f, 0.65f, -1.5f), new Vector3(0.15f, 1.3f, 2f), partMat);
-                Box("Desk_L", new Vector3(cx - 1f, 0.375f, -1.7f), new Vector3(1.6f, 0.75f, 0.8f), deskMat);
-                Box("Desk_R", new Vector3(cx + 1f, 0.375f, -1.7f), new Vector3(1.6f, 0.75f, 0.8f), deskMat);
+                foreach (float cx in new[] { -13f, 0f, 13f })
+                {
+                    float z0 = rowOffset;
+                    Box("CubiclePartition", new Vector3(cx, 0.65f, z0 - 2.5f), new Vector3(4f, 1.3f, 0.15f), partMat);
+                    Box("CubicleSide_L", new Vector3(cx - 2f, 0.65f, z0 - 1.5f), new Vector3(0.15f, 1.3f, 2f), partMat);
+                    Box("CubicleSide_R", new Vector3(cx + 2f, 0.65f, z0 - 1.5f), new Vector3(0.15f, 1.3f, 2f), partMat);
+                    Box("Desk_L", new Vector3(cx - 1f, 0.375f, z0 - 1.7f), new Vector3(1.6f, 0.75f, 0.8f), deskMat);
+                    Box("Desk_R", new Vector3(cx + 1f, 0.375f, z0 - 1.7f), new Vector3(1.6f, 0.75f, 0.8f), deskMat);
+                }
+            }
+
+            // Лобби и ресепшен.
+            Box("ReceptionDesk", new Vector3(-12f, 0.55f, -12f), new Vector3(5f, 1.1f, 1f), deskMat);
+            Box("LobbySofa", new Vector3(-17f, 0.25f, -9f), new Vector3(3f, 0.5f, 0.9f), partMat);
+
+            // Кабинет босса.
+            Box("BossDesk", new Vector3(-14f, 0.4f, 9f), new Vector3(3f, 0.8f, 1.4f), deskMat);
+            Box("BossShelf", new Vector3(-17f, 1f, 13.5f), new Vector3(4f, 2f, 0.6f), deskMat);
+
+            // Переговорная.
+            Box("ConferenceTable", new Vector3(-2f, 0.4f, 9f), new Vector3(6f, 0.8f, 2.4f), deskMat);
+            Box("Whiteboard", new Vector3(-2f, 1.2f, 13.7f), new Vector3(4f, 1.6f, 0.15f), wallMat);
+
+            // Кухня и break room.
+            Box("KitchenCounter", new Vector3(9f, 0.5f, 13.3f), new Vector3(6f, 1f, 0.8f), deskMat);
+            Box("Fridge", new Vector3(13f, 0.9f, 12.6f), new Vector3(0.9f, 1.8f, 0.9f), wallMat);
+            Box("VendingMachine", new Vector3(5f, 1f, 13.3f), new Vector3(1f, 2f, 0.9f), partMat);
+            Cylinder("RoundTable_A", new Vector3(8f, 0f, 8f), 0.8f, 0.8f, deskMat);
+            Cylinder("RoundTable_B", new Vector3(11f, 0f, 8f), 0.8f, 0.8f, deskMat);
+
+            // Копир-комната.
+            Box("Printer", new Vector3(18f, 0.5f, 13f), new Vector3(1.4f, 1f, 1f), partMat);
+            Box("PaperShelf", new Vector3(19.3f, 1f, 8f), new Vector3(0.6f, 2f, 4f), deskMat);
+
+            // Туалеты.
+            Box("Toilet_M", new Vector3(-6f, 0.4f, -13.2f), new Vector3(0.7f, 0.8f, 0.6f), wallMat);
+            Box("Toilet_W", new Vector3(-2f, 0.4f, -13.2f), new Vector3(0.7f, 0.8f, 0.6f), wallMat);
+
+            // Annex: четыре стола и шкафы.
+            foreach (float x in new[] { 3.5f, 7f, 14f, 17.5f })
+                Box("AnnexDesk", new Vector3(x, 0.375f, -12.5f), new Vector3(1.8f, 0.75f, 0.9f), deskMat);
+            Box("AnnexCabinet", new Vector3(10f, 0.8f, -13.5f), new Vector3(2.5f, 1.6f, 0.5f), partMat);
+
+            BuildDetails();
+
+            BuildBanana(new Vector3(9f, 1.15f, 13.3f));
+        }
+
+        // ---------- мелкие детали: компьютеры, стулья, растения ----------
+
+        private static Transform Group(string name, Vector3 pos, float yaw)
+        {
+            var g = new GameObject(name).transform;
+            g.SetParent(root, false);
+            g.position = pos;
+            g.rotation = Quaternion.Euler(0f, yaw, 0f);
+            return g;
+        }
+
+        private static void Part(Transform parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Material mat, bool keepCollider = false)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = scale;
+            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            if (!keepCollider) Object.DestroyImmediate(go.GetComponent<Collider>());
+        }
+
+        /// <summary>Стул: сиденье, спинка и стойка. Человек сидит лицом по направлению yaw, спинка сзади. Без коллайдеров.</summary>
+        private static void Chair(Vector3 floorPos, float yaw)
+        {
+            Transform g = Group("Chair", floorPos, yaw);
+            Part(g, PrimitiveType.Cube, new Vector3(0f, 0.45f, 0f), new Vector3(0.5f, 0.08f, 0.5f), chairMat);
+            Part(g, PrimitiveType.Cube, new Vector3(0f, 0.75f, -0.22f), new Vector3(0.5f, 0.55f, 0.07f), chairMat);
+            Part(g, PrimitiveType.Cylinder, new Vector3(0f, 0.22f, 0f), new Vector3(0.08f, 0.22f, 0.08f), chairMat);
+        }
+
+        /// <summary>Компьютер на столе: монитор, подставка, клавиатура и системник. Пользователь сидит со стороны yaw.</summary>
+        private static void Computer(Vector3 deskTop, float yaw)
+        {
+            Transform g = Group("Computer", deskTop, yaw);
+            Part(g, PrimitiveType.Cube, new Vector3(0f, 0.32f, -0.2f), new Vector3(0.55f, 0.34f, 0.04f), monitorMat);
+            Part(g, PrimitiveType.Cube, new Vector3(0f, 0.1f, -0.2f), new Vector3(0.08f, 0.2f, 0.08f), monitorMat);
+            Part(g, PrimitiveType.Cube, new Vector3(0f, 0.015f, 0.12f), new Vector3(0.42f, 0.03f, 0.14f), keyboardMat);
+            Part(g, PrimitiveType.Cube, new Vector3(0.6f, 0.2f, -0.2f), new Vector3(0.18f, 0.4f, 0.3f), monitorMat);
+        }
+
+        private static void Plant(Vector3 floorPos)
+        {
+            Transform g = Group("Plant", floorPos, 0f);
+            Part(g, PrimitiveType.Cylinder, new Vector3(0f, 0.2f, 0f), new Vector3(0.5f, 0.2f, 0.5f), potMat, true);
+            Part(g, PrimitiveType.Sphere, new Vector3(0f, 0.75f, 0f), new Vector3(0.8f, 0.8f, 0.8f), plantMat);
+        }
+
+        private static void ChairFacing(Vector3 floorPos, Vector3 lookAt)
+        {
+            Vector3 d = lookAt - floorPos;
+            Chair(floorPos, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+        }
+
+        private static void BuildDetails()
+        {
+            // Open space: на каждом столе компьютер, перед ним стул лицом к столу.
+            foreach (float rowOffset in new[] { 1.5f, -3.5f })
+            {
+                foreach (float cx in new[] { -13f, 0f, 13f })
+                {
+                    foreach (float dx in new[] { -1f, 1f })
+                    {
+                        Computer(new Vector3(cx + dx, 0.75f, rowOffset - 1.7f), 0f);
+                        Chair(new Vector3(cx + dx, 0f, rowOffset - 0.9f), 180f);
+                    }
+                }
             }
 
             // Ресепшен.
-            Box("ReceptionDesk", new Vector3(-9f, 0.55f, -7f), new Vector3(4f, 1.1f, 1f), deskMat);
+            Computer(new Vector3(-12.8f, 1.1f, -12f), 0f);
 
-            // Кабинет босса: стол.
-            Box("BossDesk", new Vector3(-8.5f, 0.4f, 5.5f), new Vector3(2.5f, 0.8f, 1.2f), deskMat);
+            // Кабинет босса.
+            Computer(new Vector3(-14f, 0.8f, 9f), 0f);
+            Chair(new Vector3(-14f, 0f, 10.3f), 180f);
 
-            // Переговорная: стол.
-            Box("ConferenceTable", new Vector3(-1.5f, 0.4f, 5f), new Vector3(3.5f, 0.8f, 1.6f), deskMat);
+            // Переговорная: стулья вокруг стола.
+            foreach (float x in new[] { -4f, -2f, 0f })
+            {
+                Chair(new Vector3(x, 0f, 7.2f), 0f);
+                Chair(new Vector3(x, 0f, 10.8f), 180f);
+            }
+            Chair(new Vector3(-5.8f, 0f, 9f), 90f);
+            Chair(new Vector3(1.8f, 0f, 9f), 270f);
 
-            // Кухня: стойка и холодильник.
-            Box("KitchenCounter", new Vector3(5f, 0.5f, 7.4f), new Vector3(4f, 1f, 0.8f), deskMat);
-            Box("Fridge", new Vector3(7.2f, 0.9f, 6.5f), new Vector3(0.9f, 1.8f, 0.9f), wallMat);
+            // Кухня: по три стула вокруг каждого круглого стола.
+            foreach (Vector3 tableCenter in new[] { new Vector3(8f, 0f, 8f), new Vector3(11f, 0f, 8f) })
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    float a = (i * 120f + 30f) * Mathf.Deg2Rad;
+                    ChairFacing(tableCenter + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 1.3f, tableCenter);
+                }
+            }
+            Cylinder("WaterCooler", new Vector3(13.2f, 0f, 5.2f), 0.3f, 1.1f, coolerMat);
 
-            // Копир-комната: принтер.
-            Box("Printer", new Vector3(10.5f, 0.5f, 7.2f), new Vector3(1.4f, 1f, 1f), partMat);
+            // Annex: компьютеры и стулья.
+            foreach (float x in new[] { 3.5f, 7f, 14f, 17.5f })
+            {
+                Computer(new Vector3(x, 0.75f, -12.5f), 0f);
+                Chair(new Vector3(x, 0f, -11.7f), 180f);
+            }
 
-            BuildBanana(new Vector3(5f, 1.15f, 7.4f));
+            // Растения по углам и коридорам.
+            foreach (Vector3 p in new[]
+            {
+                new Vector3(-19f, 0f, -13f), new Vector3(-9.2f, 0f, -13f),
+                new Vector3(-19f, 0f, 5f), new Vector3(-9f, 0f, 13f),
+                new Vector3(5f, 0f, 5.5f), new Vector3(-7f, 0f, 13f),
+                new Vector3(19.2f, 0f, -6.5f), new Vector3(-19.3f, 0f, 3f), new Vector3(19.3f, 0f, 3f)
+            })
+            {
+                Plant(p);
+            }
         }
 
         private static void BuildBanana(Vector3 pos)
@@ -213,7 +432,7 @@ namespace CorporateMeltdown.EditorTools
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             go.name = "Exit";
             go.transform.SetParent(root, false);
-            go.transform.position = pos + Vector3.up * 0.02f;
+            go.transform.position = pos + Vector3.up * 0.03f;
             go.transform.localScale = new Vector3(2f, 0.02f, 2f);
             go.GetComponent<MeshRenderer>().sharedMaterial = exitMat;
             Object.DestroyImmediate(go.GetComponent<Collider>());
@@ -263,43 +482,143 @@ namespace CorporateMeltdown.EditorTools
             return t;
         }
 
-        private static void BuildGuard(Transform player)
+        /// <summary>NPC с маршрутом: точки и паузы на них. Если canSee, то у него есть конус зрения.</summary>
+        private static void BuildNpc(string name, Vector3 spawn, Vector3[] points, float[] waits, float yaw, Material mat,
+            float speed, Transform player,
+            float viewDistance = 0f, float viewAngle = 0f, float scanAngle = 0f, float scanSpeed = 0f,
+            bool canSee = false, bool seated = false, bool dormant = false,
+            float slipDelta = -1f, string slipLabel = "OOPS!")
         {
-            Transform t = BuildCharacter("Guard", new Vector3(-10f, 0f, 0.8f), guardMat);
-            t.GetComponent<NavMeshAgent>().speed = 2.2f;
+            Transform t = BuildCharacter(name, spawn, mat);
+            t.rotation = Quaternion.Euler(0f, yaw, 0f);
+            t.GetComponent<NavMeshAgent>().speed = speed;
 
-            Transform patrol = new GameObject("GuardPatrol").transform;
+            if (seated)
+            {
+                // Сидящий: приземистое тело и нос ниже.
+                Transform body = t.Find("Body");
+                Transform nose = t.Find("Nose");
+                body.localScale = new Vector3(0.7f, 0.6f, 0.7f);
+                body.localPosition = new Vector3(0f, 0.75f, 0f);
+                nose.localPosition = new Vector3(0f, 1.05f, 0.35f);
+            }
+
+            Transform patrol = new GameObject(name + "Patrol").transform;
             patrol.SetParent(root, false);
 
             var steps = new List<NpcController.PatrolStep>();
-            Vector3[] points =
-            {
-                new Vector3(-10f, 0f, 0.8f),
-                new Vector3(-10f, 0f, -5f),
-                new Vector3(10f, 0f, -5f),
-                new Vector3(10f, 0f, 0.8f)
-            };
             for (int i = 0; i < points.Length; i++)
             {
                 var p = new GameObject("P" + i).transform;
                 p.SetParent(patrol, false);
                 p.position = points[i];
-                steps.Add(new NpcController.PatrolStep { point = p, waitSeconds = 1.5f });
+                steps.Add(new NpcController.PatrolStep { point = p, waitSeconds = waits[i] });
             }
 
-            var coneGo = new GameObject("GuardCone", typeof(MeshFilter), typeof(MeshRenderer), typeof(VisionConeMesh));
-            coneGo.transform.SetParent(root, false);
-            var cone = coneGo.GetComponent<VisionConeMesh>();
+            VisionConeMesh cone = null;
+            if (canSee)
+            {
+                var coneGo = new GameObject(name + "Cone", typeof(MeshFilter), typeof(MeshRenderer), typeof(VisionConeMesh));
+                coneGo.transform.SetParent(root, false);
+                cone = coneGo.GetComponent<VisionConeMesh>();
+            }
 
             var npc = t.gameObject.AddComponent<NpcController>();
-            npc.Configure(steps, player, cone, (LayerMask)(~0));
+            npc.Configure(steps, player, cone, (LayerMask)(~0), viewDistance, viewAngle, scanAngle, scanSpeed);
+            npc.SetProfile(canSee, slipDelta, slipLabel, dormant);
+        }
+
+        private static void BuildNpcs(Transform player)
+        {
+            // Охранник: до первого пранка стоит на посту у левого края и водит взглядом.
+            // После пранка начинает патрулировать коридоры open space по кругу.
+            BuildNpc("Guard",
+                new Vector3(-18.2f, 0f, -4.2f),
+                new[]
+                {
+                    new Vector3(-17f, 0f, 2.5f), new Vector3(17.5f, 0f, 2.5f),
+                    new Vector3(17.5f, 0f, -2.8f), new Vector3(-17f, 0f, -2.8f)
+                },
+                new[] { 1.5f, 1.5f, 1.5f, 1.5f },
+                90f, guardMat, 2.2f, player,
+                viewDistance: 6f, viewAngle: 70f, scanAngle: 35f, scanSpeed: 0.8f,
+                canSee: true, dormant: true, slipDelta: -3f, slipLabel: "GUARD DOWN!");
+
+            // Босс (главная цель): кабинет, коридор, кухня и обратно. Его падение сильно роняет акции.
+            BuildNpc("Boss",
+                new Vector3(-14f, 0f, 7f),
+                new[]
+                {
+                    new Vector3(-14f, 0f, 7f), new Vector3(-11f, 0f, 2.5f), new Vector3(9.5f, 0f, 2.5f),
+                    new Vector3(9.5f, 0f, 10.5f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-11f, 0f, 2.5f)
+                },
+                new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
+                0f, bossMat, 1.6f, player,
+                viewDistance: 5f, viewAngle: 60f,
+                canSee: true, slipDelta: -12f, slipLabel: "BOSS SLIPPED!");
+
+            // Секретарь: стоит у ресепшена и водит взглядом по лобби.
+            BuildNpc("Secretary",
+                new Vector3(-12f, 0f, -10.5f),
+                new[] { new Vector3(-12f, 0f, -10.5f) },
+                new[] { 1000000f },
+                45f, secretaryMat, 1.5f, player,
+                viewDistance: 6f, viewAngle: 60f, scanAngle: 55f, scanSpeed: 1.2f,
+                canSee: true, slipDelta: -2f, slipLabel: "SECRETARY DOWN!");
+
+            // Сотрудники, сидящие за компьютерами (не замечают игрока).
+            Vector3[] seats =
+            {
+                new Vector3(-14f, 0f, 0.6f), new Vector3(1f, 0f, 0.6f), new Vector3(12f, 0f, 0.6f),
+                new Vector3(-12f, 0f, -4.4f), new Vector3(-1f, 0f, -4.4f), new Vector3(14f, 0f, -4.4f),
+                new Vector3(3.5f, 0f, -11.7f), new Vector3(14f, 0f, -11.7f)
+            };
+            Material[] workerMats = { workerA, workerB, workerC };
+            for (int i = 0; i < seats.Length; i++)
+            {
+                BuildNpc("Worker" + (i + 1), seats[i], new[] { seats[i] }, new[] { 1000000f }, 180f,
+                    workerMats[i % workerMats.Length], 1.5f, player, seated: true);
+            }
+
+            // Ходящие сотрудники.
+            BuildNpc("Runner_Coffee",
+                new Vector3(-2f, 0f, 6.5f),
+                new[]
+                {
+                    new Vector3(-2f, 0f, 6.5f), new Vector3(-2f, 0f, 2.5f), new Vector3(9.5f, 0f, 2.5f),
+                    new Vector3(9.5f, 0f, 6f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-2f, 0f, 2.5f)
+                },
+                new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
+                0f, runnerA, 1.6f, player);
+
+            BuildNpc("Runner_Copy",
+                new Vector3(17f, 0f, 6.5f),
+                new[]
+                {
+                    new Vector3(17f, 0f, 6.5f), new Vector3(17f, 0f, 2.5f), new Vector3(17.5f, 0f, -2.8f),
+                    new Vector3(-17f, 0f, -2.8f), new Vector3(17.5f, 0f, -2.8f), new Vector3(17f, 0f, 2.5f)
+                },
+                new[] { 3f, 0.3f, 0.3f, 1f, 0.3f, 0.3f },
+                0f, runnerB, 1.7f, player);
+
+            BuildNpc("Runner_Toilet",
+                new Vector3(-6f, 0f, -11f),
+                new[]
+                {
+                    new Vector3(-6f, 0f, -11f), new Vector3(-6f, 0f, -6.8f),
+                    new Vector3(-17f, 0f, -6.8f), new Vector3(-6f, 0f, -6.8f)
+                },
+                new[] { 5f, 0.2f, 2f, 0.2f },
+                0f, runnerC, 1.6f, player);
         }
 
         // ---------- камера, свет, системы ----------
 
-        private static void BuildCameraAndLight()
+        private static void BuildCameraAndLight(Transform player)
         {
             var rigGo = new GameObject("IsoCameraRig");
+            rigGo.transform.position = new Vector3(player.position.x, 0f, player.position.z);
+
             var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             camGo.tag = "MainCamera";
             camGo.transform.SetParent(rigGo.transform, false);
@@ -308,10 +627,10 @@ namespace CorporateMeltdown.EditorTools
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.12f, 0.13f, 0.16f);
             cam.nearClipPlane = 0.3f;
-            cam.farClipPlane = 200f;
+            cam.farClipPlane = 250f;
 
             var rig = rigGo.AddComponent<IsoCameraRig>();
-            rig.Configure(cam);
+            rig.Configure(cam, player, new Vector2(-HalfX, -HalfZ), new Vector2(HalfX, HalfZ));
             rig.ApplyRig();
 
             var lightGo = new GameObject("Directional Light");
@@ -329,7 +648,13 @@ namespace CorporateMeltdown.EditorTools
         {
             var systems = new GameObject("Systems");
             systems.AddComponent<GameInput>();
-            systems.AddComponent<Inventory>();
+
+            var inventory = systems.AddComponent<Inventory>();
+            inventory.SetIcons(new List<Inventory.ItemIconEntry>
+            {
+                new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) }
+            });
+
             systems.AddComponent<StockTicker>();
 
             var gm = systems.AddComponent<GameManager>();
@@ -342,6 +667,81 @@ namespace CorporateMeltdown.EditorTools
 
             var boot = navGo.AddComponent<NavMeshBootstrap>();
             boot.Configure(surface);
+        }
+
+        // ---------- иконки предметов ----------
+
+        /// <summary>
+        /// Возвращает иконку из Assets/_Project/Art/Icons. Если файла нет, рисует временную и сохраняет в PNG.
+        /// Существующий файл не перезаписывается: можно положить свою картинку с тем же именем.
+        /// </summary>
+        private static Texture2D EnsureIcon(string fileName, System.Action<Texture2D> draw)
+        {
+            EnsureFolder("Assets/_Project/Art", "Icons");
+            string path = "Assets/_Project/Art/Icons/" + fileName + ".png";
+
+            if (!System.IO.File.Exists(path))
+            {
+                var tex = new Texture2D(128, 128, TextureFormat.RGBA32, false);
+                draw(tex);
+                tex.Apply();
+                System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+            }
+
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer != null)
+            {
+                importer.textureType = TextureImporterType.Default;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        /// <summary>Рисует банан: полумесяц жёлтого цвета с тёмной обводкой.</summary>
+        private static void DrawBananaIcon(Texture2D tex)
+        {
+            int size = tex.width;
+            var a = new Vector2(64f, 74f);
+            const float ra = 50f;
+            var b = new Vector2(64f, 96f);
+            const float rb = 50f;
+
+            Color yellow = new Color(1f, 0.87f, 0.15f);
+            Color outline = new Color(0.45f, 0.3f, 0.05f);
+            Color tip = new Color(0.35f, 0.22f, 0.05f);
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    // Расстояние со знаком до фигуры (круг A минус круг B).
+                    float d = Mathf.Max(Vector2.Distance(p, a) - ra, -(Vector2.Distance(p, b) - rb));
+
+                    float alpha = Mathf.Clamp01(0.5f - d);
+                    if (alpha <= 0f)
+                    {
+                        tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                        continue;
+                    }
+
+                    Color c = d > -3.5f ? outline : yellow;
+
+                    // Тёмные кончики с обеих сторон.
+                    if (x < 24 || x > 104) c = tip;
+                    // Блик на выпуклой стороне.
+                    else if (d < -7f && y > 40 && Vector2.Distance(p, a) > ra - 14f && x < 70) c = Color.Lerp(yellow, Color.white, 0.4f);
+
+                    c.a = alpha;
+                    tex.SetPixel(x, y, c);
+                }
+            }
         }
 
         // ---------- утилиты ----------

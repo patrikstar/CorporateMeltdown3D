@@ -11,7 +11,15 @@ namespace CorporateMeltdown.Core
     {
         public static Inventory Instance { get; private set; }
 
+        [System.Serializable]
+        public class ItemIconEntry
+        {
+            public ItemKind kind;
+            public Texture2D icon;
+        }
+
         [SerializeField] private int maxSlots = 4;
+        [SerializeField] private List<ItemIconEntry> icons = new List<ItemIconEntry>();
 
         private readonly List<ItemKind> items = new List<ItemKind>();
         private int selected = -1;
@@ -28,6 +36,18 @@ namespace CorporateMeltdown.Core
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        public void SetIcons(List<ItemIconEntry> entries)
+        {
+            icons = entries;
+        }
+
+        private Texture2D GetIcon(ItemKind kind)
+        {
+            foreach (ItemIconEntry e in icons)
+                if (e.kind == kind) return e.icon;
+            return null;
         }
 
         public bool Add(ItemKind kind)
@@ -103,7 +123,17 @@ namespace CorporateMeltdown.Core
                 if (filled)
                 {
                     GUI.color = Color.white;
-                    GUI.Label(r, ItemInfo.DisplayName(items[i]), style);
+                    Texture2D icon = GetIcon(items[i]);
+                    if (icon != null)
+                    {
+                        float pad = r.width * 0.12f;
+                        GUI.DrawTexture(new Rect(r.x + pad, r.y + pad, r.width - 2f * pad, r.height - 2f * pad),
+                            icon, ScaleMode.ScaleToFit, true);
+                    }
+                    else
+                    {
+                        GUI.Label(r, ItemInfo.DisplayName(items[i]), style);
+                    }
                 }
             }
 

@@ -18,6 +18,8 @@ namespace CorporateMeltdown.Core
         private float lastLabelTime = -100f;
         private float lastDelta;
         private GUIStyle style;
+        private bool securityAnnounced;
+        private float securityMsgUntil;
 
         public float Price => price;
         public bool GoalReached => price <= targetPrice;
@@ -49,6 +51,12 @@ namespace CorporateMeltdown.Core
             lastDelta = delta;
             lastLabel = label;
             lastLabelTime = Time.unscaledTime;
+
+            if (!securityAnnounced)
+            {
+                securityAnnounced = true;
+                securityMsgUntil = Time.unscaledTime + 3.5f;
+            }
         }
 
         private void OnGUI()
@@ -66,7 +74,7 @@ namespace CorporateMeltdown.Core
                 "ACME  $" + price.ToString("0.0") + arrow, style);
 
             GUI.color = Color.white;
-            string goal = GoalReached ? "Goal reached: get to the exit!" : "Goal: drop below $" + targetPrice.ToString("0");
+            string goal = GoalReached ? "Goal reached: get to the exit!" : "Prank the boss: stock below $" + targetPrice.ToString("0");
             style.fontSize = Mathf.RoundToInt(size * 0.6f);
             GUI.Label(new Rect(Screen.width * 0.3f, 10f + size * 1.3f, Screen.width * 0.7f - 20f, size), goal, style);
 
@@ -77,6 +85,16 @@ namespace CorporateMeltdown.Core
                 style.fontSize = Mathf.RoundToInt(size * 1.4f);
                 GUI.Label(new Rect(0f, Screen.height * 0.25f, Screen.width, size * 2f),
                     lastLabel + "  " + lastDelta.ToString("+0.0;-0.0") + "$", style);
+                style.alignment = TextAnchor.UpperRight;
+            }
+
+            if (Time.unscaledTime < securityMsgUntil)
+            {
+                GUI.color = new Color(1f, 0.4f, 0.35f);
+                style.alignment = TextAnchor.MiddleCenter;
+                style.fontSize = Mathf.RoundToInt(size * 0.9f);
+                GUI.Label(new Rect(0f, Screen.height * 0.25f + size * 2.1f, Screen.width, size * 1.5f),
+                    "Security is now on patrol!", style);
                 style.alignment = TextAnchor.UpperRight;
             }
 

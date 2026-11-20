@@ -38,6 +38,16 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private float arriveDistance = 0.3f;
         [SerializeField] private float turnSpeed = 360f;
 
+        [Header("Role")]
+        [SerializeField] private bool canSeePlayer = true;
+        [SerializeField] private bool dormantUntilPrank;
+        [SerializeField] private float slipStockDelta = -1f;
+        [SerializeField] private string slipLabel = "OOPS!";
+
+        [Header("Scanning while waiting (0 = off)")]
+        [SerializeField] private float scanAngle;
+        [SerializeField] private float scanSpeed = 1.5f;
+
         public static readonly List<NpcController> All = new List<NpcController>();
 
         private NavMeshAgent agent;
@@ -52,12 +62,31 @@ namespace CorporateMeltdown.Gameplay
         private float stunUntil;
         private int index;
         private float waitUntil;
+        private float waitStart;
+        private float scanBaseYaw;
+        private bool dormant;
         private bool ready;
 
         public NpcState State { get; private set; } = NpcState.Patrol;
+        public float SlipStockDelta => slipStockDelta;
+        public string SlipLabel => slipLabel;
 
-        public void Configure(List<PatrolStep> steps, Transform player, VisionConeMesh visionCone, LayerMask blockers)
+        /// <summary>Роль NPC: видит ли игрока, сколько акций теряет компания при его падении, ждёт ли первого пранка.</summary>
+        public void SetProfile(bool canSee, float stockDelta, string label, bool waitForPrank)
         {
+            canSeePlayer = canSee;
+            slipStockDelta = stockDelta;
+            slipLabel = label;
+            dormantUntilPrank = waitForPrank;
+        }
+
+        public void Configure(List<PatrolStep> steps, Transform player, VisionConeMesh visionCone, LayerMask blockers,
+            float distance = 6f, float angle = 70f, float scanSweep = 0f, float scanRate = 1.5f)
+        {
+            viewDistance = distance;
+            viewAngle = angle;
+            scanAngle = scanSweep;
+            scanSpeed = scanRate;
             route = steps;
             target = player;
             cone = visionCone;
@@ -81,11 +110,26 @@ namespace CorporateMeltdown.Gameplay
         private void OnEnable()
         {
             All.Add(this);
+            GameEvents.PrankScored += OnPrankScored;
         }
 
         private void OnDisable()
         {
             All.Remove(this);
+            GameEvents.PrankScored -= OnPrankScored;
+        }
+
+        /// <summary>Первый пранк будит охрану: она начинает патрулировать маршрут с начала.</summary>
+        private void OnPrankScored(float delta, string label)
+        {
+            if (!dormant) return;
+            dormant = false;
+
+            if (State == NpcState.Waiting && route.Count > 0)
+            {
+                index = route.Count - 1;
+                waitUntil = 0f;
+            }
         }
 
         /// <summary>Охранник падает и теряет управление на заданное время.</summary>
@@ -106,7 +150,20 @@ namespace CorporateMeltdown.Gameplay
         {
             ready = AgentUtil.Activate(agent);
             if (cone != null) cone.Initialize(sightBlockers);
-            if (ready && route.Count > 0) GoToCurrent();
+
+            if (ready && dormantUntilPrank)
+            {
+                dormant = true;
+                State = NpcState.Waiting;
+                agent.isStopped = true;
+                waitStart = Time.time;
+                waitUntil = float.MaxValue;
+                scanBaseYaw = transform.eulerAngles.y;
+            }
+            else if (ready && route.Count > 0)
+            {
+                GoToCurrent();
+            }
         }
 
         private void GoToCurrent()
@@ -135,6 +192,8 @@ namespace CorporateMeltdown.Gameplay
                     if (route.Count > 0 && !agent.pathPending && agent.remainingDistance <= arriveDistance)
                     {
                         waitUntil = Time.time + route[index].waitSeconds;
+                        waitStart = Time.time;
+                        scanBaseYaw = transform.eulerAngles.y;
                         agent.isStopped = true;
                         State = NpcState.Waiting;
                     }
@@ -148,12 +207,23 @@ namespace CorporateMeltdown.Gameplay
                         visual.localRotation = Quaternion.identity;
                         agent.isStopped = false;
                         if (cone != null) cone.SetVisible(true);
-                        GoToCurrent();
+
+                        if (dormant)
+                        {
+                            State = NpcState.Waiting;
+                            agent.isStopped = true;
+                            waitStart = Time.time;
+                            scanBaseYaw = transform.eulerAngles.y;
+                        }
+                        else
+                        {
+                            GoToCurrent();
+                        }
                     }
                     break;
 
                 case NpcState.Waiting:
-                    if (Time.time >= waitUntil)
+                    if (!dormant && Time.time >= waitUntil)
                     {
                         index = (index + 1) % route.Count;
                         GoToCurrent();
@@ -161,7 +231,7 @@ namespace CorporateMeltdown.Gameplay
                     break;
             }
 
-            if (State != NpcState.Alerted && State != NpcState.Stunned && CanSeeTarget())
+            if (canSeePlayer && State != NpcState.Alerted && State != NpcState.Stunned && CanSeeTarget())
             {
                 State = NpcState.Alerted;
                 agent.isStopped = true;
@@ -233,6 +303,12 @@ namespace CorporateMeltdown.Gameplay
             {
                 Quaternion want = Quaternion.LookRotation(v.normalized, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * Time.deltaTime);
+            }
+            else if (State == NpcState.Waiting && scanAngle > 0f)
+            {
+                // Стоит на месте и водит взглядом из стороны в сторону.
+                float yaw = scanBaseYaw + Mathf.Sin((Time.time - waitStart) * scanSpeed) * scanAngle;
+                transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
         }
 

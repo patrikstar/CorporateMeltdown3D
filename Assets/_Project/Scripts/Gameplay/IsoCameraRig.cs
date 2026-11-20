@@ -5,33 +5,44 @@ namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
     /// Изометрическая камера: ортографическая, поворот 45 градусов, наклон вниз.
-    /// Перетаскивание панорамирует, щипок (или колесо мыши) зумит, всё в границах уровня.
+    /// Следует за игроком. Перетаскивание сдвигает камеру в сторону, через пару секунд она плавно возвращается к игроку.
+    /// Щипок или колесо мыши меняют масштаб. Центр камеры ограничен границами уровня.
     /// Иерархия: IsoCameraRig (позиция - точка, куда смотрим) -> Camera.
     /// </summary>
     public class IsoCameraRig : MonoBehaviour
     {
         [SerializeField] private Camera cam;
+        [SerializeField] private Transform followTarget;
         [SerializeField] private float yaw = 45f;
         [SerializeField] private float pitch = 35f;
-        [SerializeField] private float distance = 40f;
+        [SerializeField] private float distance = 60f;
 
         [Header("Zoom (orthographic size)")]
         [SerializeField] private float minSize = 3.5f;
-        [SerializeField] private float maxSize = 13f;
-        [SerializeField] private float startSize = 11f;
+        [SerializeField] private float maxSize = 20f;
+        [SerializeField] private float startSize = 9f;
 
-        [Header("Pan limits (world X/Z)")]
-        [SerializeField] private Vector2 boundsMin = new Vector2(-12f, -8f);
-        [SerializeField] private Vector2 boundsMax = new Vector2(12f, 8f);
+        [Header("Follow")]
+        [SerializeField] private float recenterDelay = 2.5f;
+        [SerializeField] private float recenterSpeed = 2.5f;
+
+        [Header("Limits of the camera center (world X/Z)")]
+        [SerializeField] private Vector2 boundsMin = new Vector2(-20f, -14f);
+        [SerializeField] private Vector2 boundsMax = new Vector2(20f, 14f);
 
         [SerializeField] private float smoothing = 14f;
 
+        private Vector3 offset;
         private Vector3 targetPosition;
         private float targetSize;
+        private float lastDragTime = -100f;
 
-        public void Configure(Camera camera)
+        public void Configure(Camera camera, Transform target, Vector2 min, Vector2 max)
         {
             cam = camera;
+            followTarget = target;
+            boundsMin = min;
+            boundsMax = max;
             if (cam != null)
             {
                 cam.orthographic = true;
@@ -58,7 +69,16 @@ namespace CorporateMeltdown.Gameplay
             cam.orthographic = true;
             ApplyRig();
 
-            targetPosition = transform.position;
+            if (followTarget != null)
+            {
+                targetPosition = Flat(followTarget.position);
+                transform.position = targetPosition;
+            }
+            else
+            {
+                targetPosition = transform.position;
+            }
+
             targetSize = Mathf.Clamp(startSize, minSize, maxSize);
             cam.orthographicSize = targetSize;
         }
@@ -75,9 +95,16 @@ namespace CorporateMeltdown.Gameplay
             GameInput.Zoomed -= OnZoomed;
         }
 
+        private static Vector3 Flat(Vector3 v)
+        {
+            return new Vector3(v.x, 0f, v.z);
+        }
+
         public void FocusOn(Vector3 worldPoint)
         {
-            targetPosition = new Vector3(worldPoint.x, 0f, worldPoint.z);
+            offset = followTarget != null ? Flat(worldPoint) - Flat(followTarget.position) : Vector3.zero;
+            targetPosition = Flat(worldPoint);
+            lastDragTime = Time.unscaledTime;
         }
 
         private void OnDragged(Vector2 deltaPixels)
@@ -93,7 +120,11 @@ namespace CorporateMeltdown.Gameplay
             float verticalScale = 1f / Mathf.Max(0.2f, Mathf.Sin(pitch * Mathf.Deg2Rad));
 
             Vector3 move = -(right * (deltaPixels.x * unitsPerPixel) + forward * (deltaPixels.y * unitsPerPixel * verticalScale));
-            targetPosition += move;
+
+            if (followTarget != null) offset += move;
+            else targetPosition += move;
+
+            lastDragTime = Time.unscaledTime;
         }
 
         private void OnZoomed(float amount)
@@ -105,9 +136,21 @@ namespace CorporateMeltdown.Gameplay
         {
             if (cam == null) return;
 
+            if (followTarget != null)
+            {
+                // После паузы без перетаскивания смещение плавно сходит на ноль, и камера снова над игроком.
+                if (Time.unscaledTime - lastDragTime > recenterDelay)
+                    offset = Vector3.Lerp(offset, Vector3.zero, 1f - Mathf.Exp(-recenterSpeed * Time.unscaledDeltaTime));
+
+                targetPosition = Flat(followTarget.position) + offset;
+            }
+
             targetPosition.x = Mathf.Clamp(targetPosition.x, boundsMin.x, boundsMax.x);
             targetPosition.z = Mathf.Clamp(targetPosition.z, boundsMin.y, boundsMax.y);
             targetPosition.y = 0f;
+
+            // Если упёрлись в границу, смещение дальше не копим.
+            if (followTarget != null) offset = targetPosition - Flat(followTarget.position);
 
             float k = 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime);
             transform.position = Vector3.Lerp(transform.position, targetPosition, k);
