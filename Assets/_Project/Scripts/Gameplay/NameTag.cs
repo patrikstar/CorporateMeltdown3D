@@ -40,10 +40,10 @@ namespace CorporateMeltdown.Gameplay
             Vector3 sp = cam.WorldToScreenPoint(transform.position + Vector3.up * headHeight);
             if (sp.z <= 0f) return;
 
-            int fontSize = Mathf.Max(10, Mathf.RoundToInt(Screen.height * 0.02f));
+            int fontSize = Mathf.Max(8, Mathf.RoundToInt(Screen.height * 0.0125f));
             if (style == null)
             {
-                style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Normal, wordWrap = false, clipping = TextClipping.Overflow };
             }
             style.fontSize = fontSize;
 
@@ -56,7 +56,7 @@ namespace CorporateMeltdown.Gameplay
             for (int dx = -1; dx <= 1; dx += 2)
             {
                 for (int dy = -1; dy <= 1; dy += 2)
-                    GUI.Label(new Rect(rect.x + dx * 1.5f, rect.y + dy * 1.5f, rect.width, rect.height), label, style);
+                    GUI.Label(new Rect(rect.x + dx * 1f, rect.y + dy * 1f, rect.width, rect.height), label, style);
             }
 
             style.normal.textColor = Color.white;

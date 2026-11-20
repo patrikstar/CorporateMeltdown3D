@@ -112,3 +112,9 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Android IL2CPP debug symbols backup (Unity generates it next to the project on APK build, ~500+ MB)
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# Rider / JetBrains per-project cache
+/.idea/
