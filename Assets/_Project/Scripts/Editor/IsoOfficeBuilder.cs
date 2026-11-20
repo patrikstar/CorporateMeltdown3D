@@ -34,7 +34,7 @@ namespace CorporateMeltdown.EditorTools
         private static Transform root;
         private static Material wallMat, lowMat, glassMat, floorMat, deskMat, partMat, exitMat;
         private static Material playerMat, guardMat, bossMat, secretaryMat, bananaMat;
-        private static Material chairMat, monitorMat, keyboardMat, plantMat, potMat, coolerMat;
+        private static Material doorMat, chairMat, monitorMat, keyboardMat, plantMat, potMat, coolerMat;
         private static Material workerA, workerB, workerC, runnerA, runnerB, runnerC;
         private static Material rugLobby, rugBoss, rugConf, rugBreak, rugCopy, rugToilet, rugAnnex;
 
@@ -89,6 +89,7 @@ namespace CorporateMeltdown.EditorTools
             secretaryMat = Mat("Secretary", new Color(0.95f, 0.6f, 0.2f), false);
             bananaMat = Mat("Banana", new Color(1f, 0.88f, 0.15f), false);
 
+            doorMat = Mat("Door", new Color(0.45f, 0.32f, 0.22f), false);
             chairMat = Mat("Chair", new Color(0.18f, 0.19f, 0.24f), false);
             monitorMat = Mat("Monitor", new Color(0.08f, 0.1f, 0.14f), false);
             keyboardMat = Mat("Keyboard", new Color(0.72f, 0.72f, 0.75f), false);
@@ -209,6 +210,50 @@ namespace CorporateMeltdown.EditorTools
                 cursor = d + DoorW * 0.5f;
             }
             if (x2 > cursor) Wall(name, cursor, z, x2, z, h, mat);
+
+            // В каждом проёме ставим дверь как в салуне. В высоких стенах над дверью добавляем перемычку.
+            foreach (float d in sorted)
+                BuildDoor(new Vector3(d, 0f, z), h, mat);
+        }
+
+        private static void BuildDoor(Vector3 pos, float h, Material wallMaterial)
+        {
+            var door = new GameObject("Door");
+            door.transform.SetParent(root, false);
+            door.transform.position = pos;
+
+            float half = (DoorW - WallT) * 0.5f;
+            Transform hingeA = DoorLeaf(door.transform, -half, 1f, half, doorMat);
+            Transform hingeB = DoorLeaf(door.transform, half, -1f, half, doorMat);
+            door.AddComponent<AutoDoor>().Configure(hingeA, hingeB);
+
+            if (h > 2f)
+            {
+                // Перемычка над дверью. Нижний край выше роста агента (1.8), поэтому NavMesh не страдает.
+                GameObject lintel = Box("DoorLintel", new Vector3(pos.x, (2.2f + h) * 0.5f, pos.z),
+                    new Vector3(DoorW, h - 2.2f, WallT), wallMaterial);
+                Object.DestroyImmediate(lintel.GetComponent<Collider>());
+            }
+        }
+
+        /// <summary>Створка на петле: pivot в точке hingeX, сама створка уходит от петли в сторону dir.</summary>
+        private static Transform DoorLeaf(Transform parent, float hingeX, float dir, float width, Material mat)
+        {
+            Transform hinge = new GameObject("Hinge").transform;
+            hinge.SetParent(parent, false);
+            hinge.localPosition = new Vector3(hingeX, 0f, 0f);
+
+            GameObject leaf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            leaf.name = "Leaf";
+            leaf.transform.SetParent(hinge, false);
+            // Створка как в салуне: не до пола и не до верха проёма.
+            leaf.transform.localPosition = new Vector3(dir * width * 0.5f, 0.825f, 0f);
+            leaf.transform.localScale = new Vector3(width, 1.05f, 0.06f);
+            leaf.GetComponent<MeshRenderer>().sharedMaterial = mat;
+
+            // Створки не должны попадать в NavMesh: проходить сквозь закрытую дверь можно.
+            leaf.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            return hinge;
         }
 
         private static void BuildWalls()
@@ -487,7 +532,7 @@ namespace CorporateMeltdown.EditorTools
             float speed, Transform player,
             float viewDistance = 0f, float viewAngle = 0f, float scanAngle = 0f, float scanSpeed = 0f,
             bool canSee = false, bool seated = false, bool dormant = false,
-            float slipDelta = -1f, string slipLabel = "OOPS!")
+            float slipDelta = -1f, string slipLabel = "OOPS!", string[] scoldPhrases = null)
         {
             Transform t = BuildCharacter(name, spawn, mat);
             t.rotation = Quaternion.Euler(0f, yaw, 0f);
@@ -526,6 +571,7 @@ namespace CorporateMeltdown.EditorTools
             var npc = t.gameObject.AddComponent<NpcController>();
             npc.Configure(steps, player, cone, (LayerMask)(~0), viewDistance, viewAngle, scanAngle, scanSpeed);
             npc.SetProfile(canSee, slipDelta, slipLabel, dormant);
+            if (scoldPhrases != null) npc.SetScolding(scoldPhrases);
         }
 
         private static void BuildNpcs(Transform player)
@@ -541,7 +587,7 @@ namespace CorporateMeltdown.EditorTools
                 },
                 new[] { 1.5f, 1.5f, 1.5f, 1.5f },
                 90f, guardMat, 2.2f, player,
-                viewDistance: 6f, viewAngle: 70f, scanAngle: 35f, scanSpeed: 0.8f,
+                viewDistance: 6f, viewAngle: 70f,
                 canSee: true, dormant: true, slipDelta: -3f, slipLabel: "GUARD DOWN!");
 
             // Босс (главная цель): кабинет, коридор, кухня и обратно. Его падение сильно роняет акции.
@@ -555,7 +601,15 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
                 0f, bossMat, 1.6f, player,
                 viewDistance: 5f, viewAngle: 60f,
-                canSee: true, slipDelta: -12f, slipLabel: "BOSS SLIPPED!");
+                canSee: true, slipDelta: -12f, slipLabel: "BOSS SLIPPED!",
+                scoldPhrases: new[]
+                {
+                    "Why aren't you working?!",
+                    "Intern! Back to work!",
+                    "Is this a mop or a vacation?",
+                    "I don't pay you to wander around!",
+                    "Don't you have floors to clean?"
+                });
 
             // Секретарь: стоит у ресепшена и водит взглядом по лобби.
             BuildNpc("Secretary",
@@ -564,7 +618,14 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 1000000f },
                 45f, secretaryMat, 1.5f, player,
                 viewDistance: 6f, viewAngle: 60f, scanAngle: 55f, scanSpeed: 1.2f,
-                canSee: true, slipDelta: -2f, slipLabel: "SECRETARY DOWN!");
+                canSee: true, slipDelta: -2f, slipLabel: "SECRETARY DOWN!",
+                scoldPhrases: new[]
+                {
+                    "Do you have an appointment?",
+                    "Employees only back there!",
+                    "Where do you think you're going?",
+                    "Please sign in at the desk!"
+                });
 
             // Сотрудники, сидящие за компьютерами (не замечают игрока).
             Vector3[] seats =

@@ -46,11 +46,13 @@ namespace CorporateMeltdown.Gameplay
         private void OnEnable()
         {
             GameInput.Tapped += OnTapped;
+            AutoDoor.Actors.Add(transform);
         }
 
         private void OnDisable()
         {
             GameInput.Tapped -= OnTapped;
+            AutoDoor.Actors.Remove(transform);
         }
 
         private void Update()

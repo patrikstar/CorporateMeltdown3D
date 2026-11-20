@@ -10,7 +10,8 @@ namespace CorporateMeltdown.Gameplay
         Patrol,
         Waiting,
         Alerted,
-        Stunned
+        Stunned,
+        Scolding
     }
 
     /// <summary>
@@ -44,6 +45,12 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private float slipStockDelta = -1f;
         [SerializeField] private string slipLabel = "OOPS!";
 
+        [Header("Scolding (boss): speaks instead of catching")]
+        [SerializeField] private bool scoldsInsteadOfCatching;
+        [SerializeField] private string[] scoldPhrases;
+        [SerializeField] private float scoldCooldown = 8f;
+        [SerializeField] private float scoldDuration = 2.2f;
+
         [Header("Scanning while waiting (0 = off)")]
         [SerializeField] private float scanAngle;
         [SerializeField] private float scanSpeed = 1.5f;
@@ -65,6 +72,9 @@ namespace CorporateMeltdown.Gameplay
         private float waitStart;
         private float scanBaseYaw;
         private bool dormant;
+        private SpeechBubble speech;
+        private float nextScoldTime;
+        private float scoldUntil;
         private bool ready;
 
         public NpcState State { get; private set; } = NpcState.Patrol;
@@ -96,6 +106,8 @@ namespace CorporateMeltdown.Gameplay
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
+            speech = GetComponent<SpeechBubble>();
+            if (speech == null) speech = gameObject.AddComponent<SpeechBubble>();
 
             // Всю графику переносим в дочерний объект: его можно наклонять и подбрасывать,
             // не трогая сам объект с NavMeshAgent.
@@ -110,12 +122,14 @@ namespace CorporateMeltdown.Gameplay
         private void OnEnable()
         {
             All.Add(this);
+            AutoDoor.Actors.Add(transform);
             GameEvents.PrankScored += OnPrankScored;
         }
 
         private void OnDisable()
         {
             All.Remove(this);
+            AutoDoor.Actors.Remove(transform);
             GameEvents.PrankScored -= OnPrankScored;
         }
 
@@ -124,6 +138,9 @@ namespace CorporateMeltdown.Gameplay
         {
             if (!dormant) return;
             dormant = false;
+
+            // Охранник «просыпается»: снова виден конус зрения, он начинает видеть и ловить игрока.
+            if (cone != null && State != NpcState.Stunned) cone.SetVisible(true);
 
             if (State == NpcState.Waiting && route.Count > 0)
             {
@@ -137,6 +154,9 @@ namespace CorporateMeltdown.Gameplay
         {
             if (!ready || State == NpcState.Stunned || State == NpcState.Alerted) return;
 
+            if (speech != null) speech.Hide();
+            if (cone != null) cone.SetAlert(false);
+
             stunTotal = Mathf.Max(seconds, fallDuration + getUpDuration + 0.5f);
             stunStart = Time.time;
             stunUntil = stunStart + stunTotal;
@@ -144,6 +164,25 @@ namespace CorporateMeltdown.Gameplay
             agent.isStopped = true;
             agent.ResetPath();
             if (cone != null) cone.SetVisible(false);
+        }
+
+        /// <summary>Вместо поимки игрока NPC останавливается и ругается одной из фраз (с паузой между репликами).</summary>
+        public void SetScolding(string[] phrases)
+        {
+            scoldsInsteadOfCatching = true;
+            scoldPhrases = phrases;
+        }
+
+        private void StartScold()
+        {
+            State = NpcState.Scolding;
+            agent.isStopped = true;
+            scoldUntil = Time.time + scoldDuration;
+            nextScoldTime = Time.time + scoldCooldown;
+            if (cone != null) cone.SetAlert(true);
+
+            if (scoldPhrases != null && scoldPhrases.Length > 0)
+                speech.Say(scoldPhrases[Random.Range(0, scoldPhrases.Length)], scoldDuration);
         }
 
         private void Start()
@@ -154,6 +193,7 @@ namespace CorporateMeltdown.Gameplay
             if (ready && dormantUntilPrank)
             {
                 dormant = true;
+                if (cone != null) cone.SetVisible(false);
                 State = NpcState.Waiting;
                 agent.isStopped = true;
                 waitStart = Time.time;
@@ -222,6 +262,26 @@ namespace CorporateMeltdown.Gameplay
                     }
                     break;
 
+                case NpcState.Scolding:
+                {
+                    // Поворачивается к игроку, ругается, потом продолжает путь.
+                    if (target != null)
+                    {
+                        Vector3 dir = target.position - transform.position;
+                        dir.y = 0f;
+                        if (dir.sqrMagnitude > 0.01f)
+                            transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                                Quaternion.LookRotation(dir.normalized, Vector3.up), 540f * Time.deltaTime);
+                    }
+
+                    if (Time.time >= scoldUntil)
+                    {
+                        if (cone != null) cone.SetAlert(false);
+                        GoToCurrent();
+                    }
+                    break;
+                }
+
                 case NpcState.Waiting:
                     if (!dormant && Time.time >= waitUntil)
                     {
@@ -231,12 +291,19 @@ namespace CorporateMeltdown.Gameplay
                     break;
             }
 
-            if (canSeePlayer && State != NpcState.Alerted && State != NpcState.Stunned && CanSeeTarget())
+            if (canSeePlayer && !dormant && State != NpcState.Alerted && State != NpcState.Stunned && State != NpcState.Scolding && CanSeeTarget())
             {
-                State = NpcState.Alerted;
-                agent.isStopped = true;
-                if (cone != null) cone.SetAlert(true);
-                GameEvents.RaisePlayerSpotted(this);
+                if (scoldsInsteadOfCatching)
+                {
+                    if (Time.time >= nextScoldTime) StartScold();
+                }
+                else
+                {
+                    State = NpcState.Alerted;
+                    agent.isStopped = true;
+                    if (cone != null) cone.SetAlert(true);
+                    GameEvents.RaisePlayerSpotted(this);
+                }
             }
 
             UpdateCone();
@@ -304,7 +371,7 @@ namespace CorporateMeltdown.Gameplay
                 Quaternion want = Quaternion.LookRotation(v.normalized, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * Time.deltaTime);
             }
-            else if (State == NpcState.Waiting && scanAngle > 0f)
+            else if (State == NpcState.Waiting && scanAngle > 0f && !dormant)
             {
                 // Стоит на месте и водит взглядом из стороны в сторону.
                 float yaw = scanBaseYaw + Mathf.Sin((Time.time - waitStart) * scanSpeed) * scanAngle;
