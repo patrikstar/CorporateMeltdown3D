@@ -52,6 +52,7 @@ namespace CorporateMeltdown.EditorTools
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
+            colorMats.Clear();
             CreateMaterials();
 
             root = new GameObject("Office").transform;
@@ -487,27 +488,191 @@ namespace CorporateMeltdown.EditorTools
 
         // ---------- персонажи ----------
 
-        private static Transform BuildCharacter(string name, Vector3 pos, Material mat)
+        // ---------- человечки ----------
+
+        private struct HumanoidLook
+        {
+            public Color shirt, pants, skin, hair, accent;
+            public bool female, tie, cap;
+        }
+
+        private static readonly Dictionary<string, Material> colorMats = new Dictionary<string, Material>();
+
+        private static readonly Color[] Skins =
+        {
+            new Color(0.96f, 0.80f, 0.69f), new Color(0.87f, 0.68f, 0.52f),
+            new Color(0.69f, 0.48f, 0.34f), new Color(0.45f, 0.30f, 0.22f)
+        };
+
+        private static readonly Color[] Hairs =
+        {
+            new Color(0.12f, 0.10f, 0.09f), new Color(0.30f, 0.20f, 0.12f), new Color(0.55f, 0.25f, 0.12f),
+            new Color(0.70f, 0.70f, 0.72f), new Color(0.85f, 0.70f, 0.30f)
+        };
+
+        /// <summary>Материал по цвету. Одинаковые цвета используют один материал.</summary>
+        private static Material ColorMat(Color c)
+        {
+            string name = "Auto_" + ColorUtility.ToHtmlStringRGB(c);
+            if (colorMats.TryGetValue(name, out Material cached) && cached != null) return cached;
+
+            Material m = Mat(name, c, false);
+            colorMats[name] = m;
+            return m;
+        }
+
+        private static HumanoidLook PlayerLook()
+        {
+            return new HumanoidLook
+            {
+                shirt = new Color(0.2f, 0.75f, 0.95f), pants = new Color(0.15f, 0.2f, 0.4f),
+                skin = Skins[1], hair = Hairs[1], cap = true, accent = new Color(0.1f, 0.4f, 0.7f)
+            };
+        }
+
+        private static HumanoidLook GuardLook()
+        {
+            return new HumanoidLook
+            {
+                shirt = new Color(0.8f, 0.2f, 0.2f), pants = new Color(0.15f, 0.15f, 0.2f),
+                skin = Skins[2], hair = Hairs[0], cap = true, accent = new Color(0.55f, 0.1f, 0.1f)
+            };
+        }
+
+        private static HumanoidLook BossLook()
+        {
+            return new HumanoidLook
+            {
+                shirt = new Color(0.55f, 0.3f, 0.8f), pants = new Color(0.3f, 0.17f, 0.45f),
+                skin = Skins[0], hair = Hairs[3], tie = true, accent = new Color(0.95f, 0.8f, 0.2f)
+            };
+        }
+
+        private static HumanoidLook SecretaryLook()
+        {
+            return new HumanoidLook
+            {
+                shirt = new Color(0.95f, 0.6f, 0.2f), pants = new Color(0.25f, 0.2f, 0.2f),
+                skin = Skins[3], hair = Hairs[2], female = true
+            };
+        }
+
+        private static HumanoidLook WorkerLook(int i)
+        {
+            Color[] shirts =
+            {
+                new Color(0.55f, 0.65f, 0.6f), new Color(0.75f, 0.7f, 0.5f), new Color(0.6f, 0.6f, 0.78f),
+                new Color(0.8f, 0.8f, 0.82f), new Color(0.5f, 0.7f, 0.8f)
+            };
+            Color[] pants =
+            {
+                new Color(0.3f, 0.3f, 0.34f), new Color(0.38f, 0.3f, 0.24f), new Color(0.2f, 0.22f, 0.3f)
+            };
+
+            return new HumanoidLook
+            {
+                shirt = shirts[i % shirts.Length], pants = pants[i % pants.Length],
+                skin = Skins[i % Skins.Length], hair = Hairs[(i * 2) % Hairs.Length],
+                female = i % 3 == 1, tie = i % 4 == 0, accent = new Color(0.7f, 0.15f, 0.2f)
+            };
+        }
+
+        private static HumanoidLook RunnerLook(int i)
+        {
+            Color[] shirts =
+            {
+                new Color(0.35f, 0.75f, 0.4f), new Color(0.9f, 0.55f, 0.7f),
+                new Color(0.3f, 0.7f, 0.7f), new Color(0.65f, 0.5f, 0.85f)
+            };
+
+            return new HumanoidLook
+            {
+                shirt = shirts[i % shirts.Length], pants = new Color(0.25f, 0.27f, 0.35f),
+                skin = Skins[(i + 1) % Skins.Length], hair = Hairs[(i + 3) % Hairs.Length],
+                female = i % 2 == 1
+            };
+        }
+
+        private static Transform Limb(Transform parent, string name, Vector3 localPos)
+        {
+            Transform t = new GameObject(name).transform;
+            t.SetParent(parent, false);
+            t.localPosition = localPos;
+            return t;
+        }
+
+        /// <summary>Строит человечка из кубов и сфер высотой около 1.8 м. Нос смотрит по +Z. Без коллайдеров.</summary>
+        private static void BuildHumanoid(Transform parent, HumanoidLook look, bool seated)
+        {
+            Transform model = new GameObject("Model").transform;
+            model.SetParent(parent, false);
+            if (seated) model.localPosition = new Vector3(0f, -0.42f, 0f);
+
+            Material shirt = ColorMat(look.shirt);
+            Material pants = ColorMat(look.pants);
+            Material skin = ColorMat(look.skin);
+            Material hair = ColorMat(look.hair);
+            Material shoe = ColorMat(new Color(0.1f, 0.1f, 0.12f));
+            Material eye = ColorMat(Color.black);
+
+            // Корпус и таз.
+            Part(model, PrimitiveType.Cube, new Vector3(0f, 1.22f, 0f), new Vector3(0.44f, 0.56f, 0.26f), shirt);
+            Part(model, PrimitiveType.Cube, new Vector3(0f, 0.97f, 0f), new Vector3(0.38f, 0.16f, 0.25f), pants);
+
+            // Голова, волосы, лицо.
+            Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.64f, 0f), new Vector3(0.27f, 0.29f, 0.27f), skin);
+            Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.70f, -0.03f), new Vector3(0.285f, 0.19f, 0.27f), hair);
+            Part(model, PrimitiveType.Cube, new Vector3(0f, 1.62f, 0.135f), new Vector3(0.05f, 0.05f, 0.07f), skin);
+            Part(model, PrimitiveType.Cube, new Vector3(-0.05f, 1.65f, 0.125f), new Vector3(0.035f, 0.035f, 0.02f), eye);
+            Part(model, PrimitiveType.Cube, new Vector3(0.05f, 1.65f, 0.125f), new Vector3(0.035f, 0.035f, 0.02f), eye);
+
+            if (look.female)
+            {
+                Part(model, PrimitiveType.Cube, new Vector3(0f, 1.55f, -0.11f), new Vector3(0.28f, 0.36f, 0.1f), hair);
+                Part(model, PrimitiveType.Cube, new Vector3(0f, 0.84f, 0f), new Vector3(0.5f, 0.3f, 0.32f), pants);
+            }
+
+            if (look.tie)
+                Part(model, PrimitiveType.Cube, new Vector3(0f, 1.28f, 0.135f), new Vector3(0.07f, 0.32f, 0.02f), ColorMat(look.accent));
+
+            if (look.cap)
+            {
+                Material capMat = ColorMat(look.accent);
+                Part(model, PrimitiveType.Cube, new Vector3(0f, 1.78f, 0f), new Vector3(0.3f, 0.08f, 0.3f), capMat);
+                Part(model, PrimitiveType.Cube, new Vector3(0f, 1.76f, 0.17f), new Vector3(0.28f, 0.03f, 0.14f), capMat);
+            }
+
+            // Руки: рукав цвета рубашки и кисть цвета кожи, вращаются в плече.
+            Transform armL = Limb(model, "ArmL", new Vector3(-0.27f, 1.45f, 0f));
+            Transform armR = Limb(model, "ArmR", new Vector3(0.27f, 1.45f, 0f));
+            foreach (Transform arm in new[] { armL, armR })
+            {
+                Part(arm, PrimitiveType.Cube, new Vector3(0f, -0.17f, 0f), new Vector3(0.11f, 0.34f, 0.11f), shirt);
+                Part(arm, PrimitiveType.Cube, new Vector3(0f, -0.44f, 0f), new Vector3(0.09f, 0.22f, 0.09f), skin);
+            }
+
+            // Ноги: бедро и голень с коленом, ботинок.
+            Transform hipL = Limb(model, "HipL", new Vector3(-0.11f, 0.95f, 0f));
+            Transform hipR = Limb(model, "HipR", new Vector3(0.11f, 0.95f, 0f));
+            Transform kneeL = null, kneeR = null;
+            foreach (Transform hip in new[] { hipL, hipR })
+            {
+                Part(hip, PrimitiveType.Cube, new Vector3(0f, -0.235f, 0f), new Vector3(0.16f, 0.47f, 0.16f), pants);
+                Transform knee = Limb(hip, "Knee", new Vector3(0f, -0.47f, 0f));
+                Part(knee, PrimitiveType.Cube, new Vector3(0f, -0.22f, 0f), new Vector3(0.14f, 0.44f, 0.14f), pants);
+                Part(knee, PrimitiveType.Cube, new Vector3(0f, -0.46f, 0.05f), new Vector3(0.14f, 0.08f, 0.26f), shoe);
+                if (hip == hipL) kneeL = knee; else kneeR = knee;
+            }
+
+            model.gameObject.AddComponent<HumanoidAnimator>().Configure(hipL, hipR, kneeL, kneeR, armL, armR, seated);
+        }
+
+        private static Transform BuildCharacter(string name, Vector3 pos, HumanoidLook look, bool seated = false)
         {
             var go = new GameObject(name);
             go.transform.position = pos;
 
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Body";
-            body.transform.SetParent(go.transform, false);
-            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            body.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
-            body.GetComponent<MeshRenderer>().sharedMaterial = mat;
-            Object.DestroyImmediate(body.GetComponent<Collider>());
-
-            // Нос, чтобы было видно направление.
-            GameObject nose = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            nose.name = "Nose";
-            nose.transform.SetParent(go.transform, false);
-            nose.transform.localPosition = new Vector3(0f, 1.3f, 0.35f);
-            nose.transform.localScale = new Vector3(0.2f, 0.2f, 0.3f);
-            nose.GetComponent<MeshRenderer>().sharedMaterial = mat;
-            Object.DestroyImmediate(nose.GetComponent<Collider>());
+            BuildHumanoid(go.transform, look, seated);
 
             var agent = go.AddComponent<NavMeshAgent>();
             agent.radius = 0.35f;
@@ -522,33 +687,23 @@ namespace CorporateMeltdown.EditorTools
 
         private static Transform BuildPlayer(Vector3 pos)
         {
-            Transform t = BuildCharacter("Player", pos, playerMat);
+            Transform t = BuildCharacter("Player", pos, PlayerLook());
             t.GetComponent<NavMeshAgent>().speed = 3.5f;
             t.gameObject.AddComponent<PlayerController>().Configure(bananaMat);
             return t;
         }
 
         /// <summary>NPC с маршрутом: точки и паузы на них. Если canSee, то у него есть конус зрения.</summary>
-        private static void BuildNpc(string name, Vector3 spawn, Vector3[] points, float[] waits, float yaw, Material mat,
+        private static void BuildNpc(string name, Vector3 spawn, Vector3[] points, float[] waits, float yaw, HumanoidLook look,
             float speed, Transform player,
             float viewDistance = 0f, float viewAngle = 0f, float scanAngle = 0f, float scanSpeed = 0f,
             bool canSee = false, bool seated = false, bool dormant = false,
             float slipDelta = -1f, string slipLabel = "OOPS!", string[] scoldPhrases = null,
             bool respondsToAlarms = false)
         {
-            Transform t = BuildCharacter(name, spawn, mat);
+            Transform t = BuildCharacter(name, spawn, look, seated);
             t.rotation = Quaternion.Euler(0f, yaw, 0f);
             t.GetComponent<NavMeshAgent>().speed = speed;
-
-            if (seated)
-            {
-                // Сидящий: приземистое тело и нос ниже.
-                Transform body = t.Find("Body");
-                Transform nose = t.Find("Nose");
-                body.localScale = new Vector3(0.7f, 0.6f, 0.7f);
-                body.localPosition = new Vector3(0f, 0.75f, 0f);
-                nose.localPosition = new Vector3(0f, 1.05f, 0.35f);
-            }
 
             Transform patrol = new GameObject(name + "Patrol").transform;
             patrol.SetParent(root, false);
@@ -594,7 +749,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(17.5f, 0f, -2.8f), new Vector3(-17f, 0f, -2.8f)
                 },
                 new[] { 1.5f, 1.5f, 1.5f, 1.5f },
-                90f, guardMat, 2.2f, player,
+                90f, GuardLook(), 2.2f, player,
                 viewDistance: 6f, viewAngle: 70f, scanAngle: 35f, scanSpeed: 0.8f,
                 canSee: true, dormant: true, respondsToAlarms: true, slipDelta: -3f, slipLabel: "GUARD DOWN!");
 
@@ -607,7 +762,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(9.5f, 0f, 10.5f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-11f, 0f, 2.5f)
                 },
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
-                0f, bossMat, 1.6f, player,
+                0f, BossLook(), 1.6f, player,
                 viewDistance: 5f, viewAngle: 60f,
                 canSee: true, slipDelta: -12f, slipLabel: "BOSS SLIPPED!",
                 scoldPhrases: new[]
@@ -624,7 +779,7 @@ namespace CorporateMeltdown.EditorTools
                 new Vector3(-12f, 0f, -10.5f),
                 new[] { new Vector3(-12f, 0f, -10.5f) },
                 new[] { 1000000f },
-                45f, secretaryMat, 1.5f, player,
+                45f, SecretaryLook(), 1.5f, player,
                 viewDistance: 6f, viewAngle: 60f, scanAngle: 55f, scanSpeed: 1.2f,
                 canSee: true, slipDelta: -2f, slipLabel: "SECRETARY DOWN!",
                 scoldPhrases: new[]
@@ -642,11 +797,10 @@ namespace CorporateMeltdown.EditorTools
                 new Vector3(-12f, 0f, -4.4f), new Vector3(-1f, 0f, -4.4f), new Vector3(14f, 0f, -4.4f),
                 new Vector3(3.5f, 0f, -11.7f), new Vector3(14f, 0f, -11.7f)
             };
-            Material[] workerMats = { workerA, workerB, workerC };
             for (int i = 0; i < seats.Length; i++)
             {
                 BuildNpc("Worker" + (i + 1), seats[i], new[] { seats[i] }, new[] { 1000000f }, 180f,
-                    workerMats[i % workerMats.Length], 1.5f, player, seated: true);
+                    WorkerLook(i), 1.5f, player, seated: true);
             }
 
             // Ходящие сотрудники.
@@ -658,7 +812,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(9.5f, 0f, 6f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-2f, 0f, 2.5f)
                 },
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
-                0f, runnerA, 1.6f, player);
+                0f, RunnerLook(0), 1.6f, player);
 
             BuildNpc("Runner_Copy",
                 new Vector3(17f, 0f, 6.5f),
@@ -668,7 +822,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(-17f, 0f, -2.8f), new Vector3(17.5f, 0f, -2.8f), new Vector3(17f, 0f, 2.5f)
                 },
                 new[] { 3f, 0.3f, 0.3f, 1f, 0.3f, 0.3f },
-                0f, runnerB, 1.7f, player);
+                0f, RunnerLook(1), 1.7f, player);
 
             BuildNpc("Runner_Toilet2",
                 new Vector3(-12f, 0f, -6.8f),
@@ -678,7 +832,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(-2f, 0f, -11f), new Vector3(-2f, 0f, -6.8f)
                 },
                 new[] { 3f, 0.2f, 6f, 0.2f },
-                0f, runnerB, 1.5f, player);
+                0f, RunnerLook(3), 1.5f, player);
 
             BuildNpc("Runner_Toilet",
                 new Vector3(-6f, 0f, -11f),
@@ -688,7 +842,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(-17f, 0f, -6.8f), new Vector3(-6f, 0f, -6.8f)
                 },
                 new[] { 5f, 0.2f, 2f, 0.2f },
-                0f, runnerC, 1.6f, player);
+                0f, RunnerLook(2), 1.6f, player);
         }
 
         private static void BuildToiletZones(Transform player)

@@ -426,7 +426,7 @@ namespace CorporateMeltdown.Gameplay
                 angle = -lieAngle * (1f - e);
             }
 
-            float lift = 0.35f * Mathf.Sin(Mathf.Abs(angle) * Mathf.Deg2Rad);
+            float lift = 0.15f * Mathf.Sin(Mathf.Abs(angle) * Mathf.Deg2Rad);
             visual.localRotation = Quaternion.Euler(angle, 0f, wobble);
             visual.localPosition = new Vector3(0f, hop + lift, 0f);
         }
