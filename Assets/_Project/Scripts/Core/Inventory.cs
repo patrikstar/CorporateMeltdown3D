@@ -25,6 +25,7 @@ namespace CorporateMeltdown.Core
         private int selected = -1;
         private GUIStyle style;
 
+        public int Count => items.Count;
         public bool HasSelection => selected >= 0 && selected < items.Count;
         public ItemKind Selected => items[selected];
 

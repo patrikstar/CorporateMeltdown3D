@@ -50,6 +50,7 @@ namespace CorporateMeltdown.Gameplay
                 npc.Say(Shouts[Random.Range(0, Shouts.Length)], 2.4f);
             }
 
+            Progress.SetPrankDone(PrankIds.FireAlarm);
             GameEvents.RaiseAlarm(transform.position);
             GameEvents.RaisePrankScored(stockDelta, "FIRE ALARM!");
             return true;

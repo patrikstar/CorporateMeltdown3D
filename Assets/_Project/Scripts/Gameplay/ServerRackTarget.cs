@@ -51,6 +51,7 @@ namespace CorporateMeltdown.Gameplay
                 }
             }
 
+            Progress.SetPrankDone(PrankIds.ServerCable);
             GameEvents.RaisePrankScored(stockDelta, "NETWORK DOWN!");
             return true;
         }

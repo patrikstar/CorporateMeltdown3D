@@ -17,7 +17,7 @@ namespace CorporateMeltdown.EditorTools
     ///
     /// Камера смотрит в сторону +X +Z: задние стены (z=14, x=20) высокие, передние (z=-14, x=-20) низкие.
     /// </summary>
-    public static class IsoOfficeBuilder
+    public static partial class IsoOfficeBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Office.unity";
         private const string MatFolder = "Assets/_Project/Materials";
@@ -1628,7 +1628,7 @@ namespace CorporateMeltdown.EditorTools
 
         // ---------- камера, свет, системы ----------
 
-        private static void BuildCameraAndLight(Transform player)
+        private static void BuildCameraAndLight(Transform player, float halfX = HalfX, float halfZ = HalfZ)
         {
             var rigGo = new GameObject("IsoCameraRig");
             rigGo.transform.position = new Vector3(player.position.x, 0f, player.position.z);
@@ -1644,7 +1644,7 @@ namespace CorporateMeltdown.EditorTools
             cam.farClipPlane = 250f;
 
             var rig = rigGo.AddComponent<IsoCameraRig>();
-            rig.Configure(cam, player, new Vector2(-HalfX, -HalfZ), new Vector2(HalfX, HalfZ));
+            rig.Configure(cam, player, new Vector2(-halfX, -halfZ), new Vector2(halfX, halfZ));
             rig.ApplyRig();
 
             var lightGo = new GameObject("Directional Light");
@@ -1672,6 +1672,7 @@ namespace CorporateMeltdown.EditorTools
             });
 
             systems.AddComponent<StockTicker>();
+            systems.AddComponent<PrankList>();
 
             var gm = systems.AddComponent<GameManager>();
             gm.Configure(player, exit);

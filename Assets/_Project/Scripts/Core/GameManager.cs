@@ -88,6 +88,7 @@ namespace CorporateMeltdown.Core
         private void OnTapped(Vector2 screenPosition)
         {
             if (State == GameState.Playing) return;
+            if (PrankList.ConsumesTap(screenPosition)) return;
 
             // Пауза, чтобы последний тап по уровню не перезапустил его мгновенно.
             if (Time.unscaledTime - stateChangedAt < 0.4f) return;

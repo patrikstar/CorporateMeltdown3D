@@ -11,6 +11,9 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private float triggerRadius = 0.7f;
         [SerializeField] private float stunSeconds = 4f;
 
+        /// <summary>Кожура положена на пол (нужно туториалу).</summary>
+        public static event System.Action Placed;
+
         public static BananaPeelTrap Spawn(Vector3 position, Material material)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -20,7 +23,9 @@ namespace CorporateMeltdown.Gameplay
             go.transform.localScale = new Vector3(0.6f, 0.05f, 0.35f);
             if (material != null) go.GetComponent<MeshRenderer>().sharedMaterial = material;
             Destroy(go.GetComponent<Collider>());
-            return go.AddComponent<BananaPeelTrap>();
+            var trap = go.AddComponent<BananaPeelTrap>();
+            Placed?.Invoke();
+            return trap;
         }
 
         private void Update()
@@ -37,6 +42,7 @@ namespace CorporateMeltdown.Gameplay
                 if (d.magnitude > triggerRadius) continue;
 
                 npc.Slip(stunSeconds);
+                Progress.SetPrankDone(PrankIds.Banana);
                 GameEvents.RaisePrankScored(npc.SlipStockDelta, npc.SlipLabel);
                 Destroy(gameObject);
                 return;

@@ -139,6 +139,8 @@ namespace CorporateMeltdown.Gameplay
         {
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
+            if (PrankList.ConsumesTap(screenPosition)) return;
+
             Inventory inventory = Inventory.Instance;
             if (inventory != null && inventory.TryHandleTap(screenPosition)) return;
 

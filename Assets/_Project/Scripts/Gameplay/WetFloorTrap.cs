@@ -60,6 +60,7 @@ namespace CorporateMeltdown.Gameplay
 
                 victims.Add(npc);
                 npc.Slip(stunSeconds);
+                Progress.SetPrankDone(PrankIds.WetFloor);
                 GameEvents.RaisePrankScored(npc.SlipStockDelta, npc.SlipLabel);
 
                 usesLeft--;

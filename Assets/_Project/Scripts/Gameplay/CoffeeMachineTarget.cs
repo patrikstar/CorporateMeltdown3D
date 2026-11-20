@@ -65,6 +65,7 @@ namespace CorporateMeltdown.Gameplay
 
                 npc.Say("BLEH! Who salted my coffee?!", 2.6f);
                 npc.Slip(stunSeconds);
+                Progress.SetPrankDone(PrankIds.SaltCoffee);
                 GameEvents.RaisePrankScored(npc.SlipStockDelta, "SALTY COFFEE!");
 
                 salted = false;
