@@ -39,8 +39,12 @@ namespace CorporateMeltdown.Core
             if (Event.current.type != EventType.Repaint) return;
 
             float H = Screen.height;
-            DrawJobBanner(H);
-            DrawHotspotLabels(H);
+            // Пока открыто окно (план, шкафы), подписи точек и баннер не рисуем, чтобы они не лезли поверх.
+            bool fullscreenOpen = PlanViewer.IsOpen || StashViewer.IsOpen;
+            if (!fullscreenOpen) DrawJobBanner(H);
+            if (!fullscreenOpen && !WardrobeViewer.IsOpen) DrawHotspotLabels(H);
+
+            if (fullscreenOpen || WardrobeViewer.IsOpen) return;
 
             if (Time.unscaledTime < toastUntil && !string.IsNullOrEmpty(toast))
             {
