@@ -14,6 +14,21 @@ namespace CorporateMeltdown.Core
         private static Texture2D downTex;
         private static GUIStyle textStyle;
 
+        public static Texture2D HeartTexture
+        {
+            get { if (heartTex == null) heartTex = MakeTexture(64, HeartShape); return heartTex; }
+        }
+
+        public static Texture2D ArrowTexture(bool up)
+        {
+            if (upTex == null)
+            {
+                upTex = MakeTexture(64, TriangleUp);
+                downTex = MakeTexture(64, (u, v) => TriangleUp(u, 1f - v));
+            }
+            return up ? upTex : downTex;
+        }
+
         /// <summary>Скруглённая панель. radius &lt; 0 даёт радиус по умолчанию (22% меньшей стороны).</summary>
         public static void Panel(Rect r, Color fill, float radius = -1f)
         {
