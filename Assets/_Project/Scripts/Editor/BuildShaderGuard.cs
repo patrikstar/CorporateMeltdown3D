@@ -4,7 +4,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-namespace CorporateMeltdown.Editor
+namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
     /// Перед сборкой добавляет в Always Included Shaders шейдеры, которые код ищет через Shader.Find

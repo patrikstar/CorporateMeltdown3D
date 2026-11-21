@@ -1,0 +1,201 @@
+using System.Collections.Generic;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+using CorporateMeltdown.Core;
+using CorporateMeltdown.Gameplay;
+
+namespace CorporateMeltdown.EditorTools
+{
+    // Часть IsoOfficeBuilder: Pranks.
+    public static partial class IsoOfficeBuilder
+    {
+        // ---------- пранки: предметы и объекты ----------
+
+        private static void BuildPrankItems()
+        {
+            // Табличка «Wet floor» лежит у тележки на складе.
+            var sign = new GameObject("WetFloorSign Pickup");
+            sign.transform.SetParent(root, false);
+            sign.transform.position = new Vector3(18.5f, 0.7f, 6.5f);
+            Transform signVisual = new GameObject("Visual").transform;
+            signVisual.SetParent(sign.transform, false);
+            for (int i = 0; i < 2; i++)
+                Part(signVisual, PrimitiveType.Cube, new Vector3(0f, 0.05f, i == 0 ? -0.07f : 0.07f),
+                    new Vector3(0.4f, 0.6f, 0.04f), ColorMat(Col(0xf5c518)));
+            signVisual.GetChild(0).localRotation = Quaternion.Euler(12f, 0f, 0f);
+            signVisual.GetChild(1).localRotation = Quaternion.Euler(-12f, 0f, 0f);
+            Part(signVisual, PrimitiveType.Cube, new Vector3(0f, 0.1f, -0.1f), new Vector3(0.2f, 0.06f, 0.02f), ColorMat(Col(0x222222)));
+            var signTrigger = sign.AddComponent<SphereCollider>();
+            signTrigger.isTrigger = true;
+            signTrigger.radius = 0.7f;
+            sign.AddComponent<Pickup>().Configure(ItemKind.WetFloorSign, signVisual);
+
+            // Солонка стоит на обеденном столе в кухне.
+            var salt = new GameObject("SaltShaker Pickup");
+            salt.transform.SetParent(root, false);
+            salt.transform.position = new Vector3(11.4f, 1.0f, 7.6f);
+            Transform saltVisual = new GameObject("Visual").transform;
+            saltVisual.SetParent(salt.transform, false);
+            Part(saltVisual, PrimitiveType.Cylinder, new Vector3(0f, 0f, 0f), new Vector3(0.17f, 0.12f, 0.17f), ColorMat(Col(0xf4f4f0)));
+            Part(saltVisual, PrimitiveType.Cylinder, new Vector3(0f, 0.14f, 0f), new Vector3(0.18f, 0.03f, 0.18f), ColorMat(Col(0x8a9099)));
+            var saltTrigger = salt.AddComponent<SphereCollider>();
+            saltTrigger.isTrigger = true;
+            saltTrigger.radius = 0.6f;
+            salt.AddComponent<Pickup>().Configure(ItemKind.SaltShaker, saltVisual);
+        }
+
+        private static void BuildPrankTargets()
+        {
+            // Кофемашина: триггер для тапа, индикатор меняет цвет, когда в ней соль.
+            var coffee = new GameObject("CoffeeMachine Target");
+            coffee.transform.SetParent(root, false);
+            coffee.transform.position = new Vector3(6.4f, 1.25f, 13.3f);
+            var coffeeBox = coffee.AddComponent<BoxCollider>();
+            coffeeBox.isTrigger = true;
+            coffeeBox.size = new Vector3(1.1f, 1.4f, 1.1f);
+            Transform led = root.Find("CoffeeMachineRed");
+            coffee.AddComponent<CoffeeMachineTarget>().Configure(led != null ? led.GetComponent<Renderer>() : null);
+
+            // Серверная стойка: тап без предмета выдёргивает кабель.
+            var rack = new GameObject("ServerRack Target");
+            rack.transform.SetParent(root, false);
+            rack.transform.position = new Vector3(19.3f, 1.0f, -13.3f);
+            var rackBox = rack.AddComponent<BoxCollider>();
+            rackBox.isTrigger = true;
+            rackBox.size = new Vector3(1.3f, 2.2f, 1.2f);
+            rack.AddComponent<ServerRackTarget>();
+
+            // Пожарная кнопка на правой стене: красный короб, белая рукоятка, сирена сверху.
+            Deco("FireAlarmBox", new Vector3(SideX - 0.04f, 1.4f, 0.5f), new Vector3(0.1f, 0.34f, 0.24f), 0xc0392b);
+            Deco("FireAlarmPlate", new Vector3(SideX - 0.1f, 1.4f, 0.5f), new Vector3(0.03f, 0.2f, 0.14f), 0xf4f4f0);
+            Deco("FireAlarmLever", new Vector3(SideX - 0.13f, 1.42f, 0.5f), new Vector3(0.03f, 0.1f, 0.05f), 0x8e1b12);
+            Deco("FireAlarmSiren", new Vector3(SideX - 0.06f, 1.72f, 0.5f), new Vector3(0.14f, 0.12f, 0.14f), 0xff8c1a);
+
+            var assembly = new GameObject("FireAssembly");
+            assembly.transform.SetParent(root, false);
+            assembly.transform.position = new Vector3(-18f, 0f, -11f);
+
+            var fire = new GameObject("FireAlarm Target");
+            fire.transform.SetParent(root, false);
+            fire.transform.position = new Vector3(19.5f, 1.2f, 0.5f);
+            var fireBox = fire.AddComponent<BoxCollider>();
+            fireBox.isTrigger = true;
+            fireBox.size = new Vector3(1.0f, 1.4f, 1.2f);
+            fire.AddComponent<FireAlarmTarget>().Configure(assembly.transform);
+        }
+
+        /// <summary>Главный вход: стеклянные двери в левой стене лобби, табличка EXIT. Через них игрок уходит с уровня.</summary>
+        private static void BuildEntrance()
+        {
+            const float x = -20f;
+            const float zc = -11f;
+
+            foreach (float z in new[] { zc - 1.25f, zc + 1.25f })
+                Deco("EntrancePost", new Vector3(x, 1.2f, z), new Vector3(0.22f, 2.4f, 0.22f), 0x3a3f47);
+            Deco("EntranceHeader", new Vector3(x, 2.35f, zc), new Vector3(0.22f, 0.16f, 2.72f), 0x3a3f47);
+            Deco("EntranceThreshold", new Vector3(x + 0.1f, 0.02f, zc), new Vector3(0.45f, 0.04f, 2.4f), 0x23262b);
+
+            foreach (float z in new[] { zc - 0.55f, zc + 0.55f })
+            {
+                GameObject glass = Box("EntranceGlass", new Vector3(x, 1.2f, z), new Vector3(0.05f, 2.2f, 1.05f), glassMat);
+                Object.DestroyImmediate(glass.GetComponent<Collider>());
+            }
+            Deco("EntranceMidPost", new Vector3(x, 1.2f, zc), new Vector3(0.08f, 2.2f, 0.08f), 0xb8c0c8);
+            Deco("EntranceHandleA", new Vector3(x + 0.06f, 1.1f, zc - 0.14f), new Vector3(0.05f, 0.5f, 0.05f), 0xb8c0c8);
+            Deco("EntranceHandleB", new Vector3(x + 0.06f, 1.1f, zc + 0.14f), new Vector3(0.05f, 0.5f, 0.05f), 0xb8c0c8);
+
+            Deco("ExitSign", new Vector3(x + 0.35f, 2.75f, zc), new Vector3(0.15f, 0.26f, 0.95f), 0x1fa34a);
+            Deco("ExitSignGlow", new Vector3(x + 0.27f, 2.75f, zc), new Vector3(0.03f, 0.16f, 0.8f), 0xc9ffd8);
+        }
+
+        /// <summary>Иконка таблички: жёлтая А-образная фигура с восклицательным знаком.</summary>
+        private static void DrawWetSignIcon(Texture2D tex)
+        {
+            int size = tex.width;
+            Color yellow = new Color(1f, 0.8f, 0.1f);
+            Color dark = new Color(0.25f, 0.18f, 0.02f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                    if (y < 12 || y > 116) continue;
+
+                    float halfW = 12f + (116f - y) / 104f * 36f;
+                    float dx = Mathf.Abs(x - 64f);
+                    if (dx > halfW) continue;
+
+                    Color c = (dx > halfW - 4f || y < 16 || y > 112) ? dark : yellow;
+                    if (dx < 5f && y > 52 && y < 92) c = dark;
+                    if (dx < 5f && y > 34 && y < 44) c = dark;
+                    tex.SetPixel(x, y, c);
+                }
+            }
+        }
+
+        /// <summary>Иконка солонки: белый корпус с серой крышкой и дырочками.</summary>
+        private static void DrawSaltIcon(Texture2D tex)
+        {
+            int size = tex.width;
+            Color body = new Color(0.96f, 0.96f, 0.94f);
+            Color cap = new Color(0.55f, 0.58f, 0.63f);
+            Color outline = new Color(0.2f, 0.22f, 0.26f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                    float dx = Mathf.Abs(x - 64f);
+
+                    bool inBody = y >= 12 && y <= 78 && dx <= 26f;
+                    bool inCap = y > 78 && y <= 108 && dx <= 20f - (y - 78f) * 0.25f;
+                    if (!inBody && !inCap) continue;
+
+                    Color c = inCap ? cap : body;
+                    if (inBody && (dx > 22f || y < 16)) c = outline;
+                    if (inCap && (dx > 16f - (y - 78f) * 0.25f || y > 104)) c = outline;
+                    if (inCap && y > 90 && y < 100 && (Mathf.Abs(x - 54f) < 3f || Mathf.Abs(x - 64f) < 3f || Mathf.Abs(x - 74f) < 3f)) c = outline;
+                    if (inBody && y > 40 && y < 60 && dx < 14f) c = new Color(0.8f, 0.85f, 0.95f);
+                    tex.SetPixel(x, y, c);
+                }
+            }
+        }
+
+        private static void BuildBanana(Vector3 pos)
+        {
+            var go = new GameObject("Banana Pickup");
+            go.transform.SetParent(root, false);
+            go.transform.position = pos;
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visual.name = "Visual";
+            visual.transform.SetParent(go.transform, false);
+            visual.transform.localScale = new Vector3(0.15f, 0.3f, 0.15f);
+            visual.transform.localRotation = Quaternion.Euler(0f, 0f, 70f);
+            visual.GetComponent<MeshRenderer>().sharedMaterial = bananaMat;
+            Object.DestroyImmediate(visual.GetComponent<Collider>());
+
+            var trigger = go.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.6f;
+
+            go.AddComponent<Pickup>().Configure(ItemKind.BananaPeel, visual.transform);
+        }
+
+        private static Transform BuildExit(Vector3 pos)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = "Exit";
+            go.transform.SetParent(root, false);
+            go.transform.position = pos + Vector3.up * 0.03f;
+            go.transform.localScale = new Vector3(2f, 0.02f, 2f);
+            go.GetComponent<MeshRenderer>().sharedMaterial = exitMat;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            return go.transform;
+        }
+    }
+}

@@ -1,0 +1,37 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace CorporateMeltdown.EditorTools
+{
+    /// <summary>Одна команда: пересобирает все сцены игры и обновляет Always Included Shaders.</summary>
+    public static class BuildAllScenes
+    {
+        [MenuItem("CorporateMeltdown/Build ALL Scenes %#&b")]
+        public static void Run()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            try
+            {
+                EditorUtility.DisplayProgressBar("Corporate Meltdown", "Shaders...", 0.05f);
+                BuildShaderGuard.Ensure();
+
+                EditorUtility.DisplayProgressBar("Corporate Meltdown", "Office...", 0.2f);
+                IsoOfficeBuilder.Build();
+
+                EditorUtility.DisplayProgressBar("Corporate Meltdown", "Tutorial...", 0.6f);
+                IsoOfficeBuilder.BuildTutorial();
+
+                EditorUtility.DisplayProgressBar("Corporate Meltdown", "Main Menu...", 0.85f);
+                IsoOfficeBuilder.BuildMainMenu();
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+
+            Debug.Log("All scenes rebuilt: Office, Tutorial, MainMenu.");
+        }
+    }
+}
