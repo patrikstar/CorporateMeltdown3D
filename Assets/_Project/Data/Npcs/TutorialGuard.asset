@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f09c35d841cd84da88fcc796135953a1, type: 3}
+  m_Name: TutorialGuard
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Gameplay.NpcProfile
+  speed: 2
+  canSeePlayer: 1
+  viewDistance: 5
+  viewAngle: 70
+  scanAngle: 30
+  scanSpeed: 0.8
+  dormantUntilPrank: 1
+  respondsToAlarms: 0
+  alarmSpeedMultiplier: 1.8
+  investigateWait: 3
+  slipStockDelta: -3
+  slipLabel: GUARD DOWN!
+  scoldsInsteadOfCatching: 0
+  scoldPhrases: []
+  scoldCooldown: 8
+  scoldDuration: 2.2
+  chatterPhrases:
+  - Keep it moving, intern.
+  - Nothing to see here.
+  - I'm watching you.
+  - Slow day...
+  chatterRadius: 2.6
+  chatterCooldown: 14

@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Идентификаторы пранков. Совпадают с ключами в Progress и в каталоге.</summary>
+    /// <summary>Идентификаторы пранков. Совпадают с id в ассетах PrankDefinition.</summary>
     public static class PrankIds
     {
         public const string Banana = "banana";
@@ -12,51 +13,48 @@ namespace CorporateMeltdown.Core
         public const string FireAlarm = "alarm";
     }
 
-    public class PrankInfo
+    /// <summary>Описание пранка для списка: название, подсказка и цвет акцента. Ассеты в Assets/_Project/Data/Pranks.</summary>
+    [CreateAssetMenu(menuName = "CorporateMeltdown/Prank Definition", fileName = "Prank")]
+    public class PrankDefinition : ScriptableObject
     {
-        public readonly string Id;
-        public readonly string Title;
-        public readonly string Hint;
+        public string id;
+        public string title;
+        [TextArea] public string hint;
+        public Color accent = Color.white;
+    }
 
-        public PrankInfo(string id, string title, string hint)
+    /// <summary>Какие пранки доступны на каком уровне (ключ: имя сцены).</summary>
+    [CreateAssetMenu(menuName = "CorporateMeltdown/Prank Database", fileName = "PrankDatabase")]
+    public class PrankDatabase : ScriptableObject
+    {
+        [System.Serializable]
+        public class LevelEntry
         {
-            Id = id;
-            Title = title;
-            Hint = hint;
+            public string sceneName;
+            public List<PrankDefinition> pranks = new List<PrankDefinition>();
+        }
+
+        public List<LevelEntry> levels = new List<LevelEntry>();
+
+        public IReadOnlyList<PrankDefinition> ForScene(string sceneName)
+        {
+            foreach (LevelEntry level in levels)
+                if (level.sceneName == sceneName) return level.pranks;
+            return System.Array.Empty<PrankDefinition>();
         }
     }
 
-    /// <summary>Список пранков для каждого уровня (ключ: имя сцены) с подсказками, как их выполнить.</summary>
-    public static class PrankCatalog
+    /// <summary>
+    /// Слушает GameEvents.PrankPerformed и сохраняет прогресс. Пранки сами ничего не знают о сохранениях:
+    /// они только сообщают, что сработали.
+    /// </summary>
+    public static class PrankTracker
     {
-        private static readonly PrankInfo[] Training =
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Register()
         {
-            new PrankInfo(PrankIds.Banana, "Banana Peel",
-                "Pick up the banana from the desk, select it in the inventory and tap the floor on the long rug where the boss walks. When he steps on it, he falls.")
-        };
-
-        private static readonly PrankInfo[] Office =
-        {
-            new PrankInfo(PrankIds.Banana, "Banana Peel",
-                "Take the banana from the kitchen counter, select it in the inventory and tap the floor on the boss's route. The boss slipping drops the stock the most."),
-            new PrankInfo(PrankIds.WetFloor, "Wet Floor",
-                "Take the Wet Floor sign in the storage room next to the trolley, select it and place it on a walkway. It catches two victims."),
-            new PrankInfo(PrankIds.SaltCoffee, "Salty Coffee",
-                "Grab the salt shaker from the kitchen table, select it and tap the coffee machine. The first person who stops for coffee spits it out and falls."),
-            new PrankInfo(PrankIds.ServerCable, "Server Cable",
-                "With no item selected, tap the server rack in the annex (bottom right). Workers panic and the boss goes to check what happened."),
-            new PrankInfo(PrankIds.FireAlarm, "Fire Alarm",
-                "With no item selected, tap the red button on the right wall. Everyone runs to the exit, but security comes to the button, so flee!")
-        };
-
-        public static PrankInfo[] ForScene(string sceneName)
-        {
-            switch (sceneName)
-            {
-                case SceneNames.Tutorial: return Training;
-                case SceneNames.Office: return Office;
-                default: return new PrankInfo[0];
-            }
+            GameEvents.PrankPerformed -= Progress.SetPrankDone;
+            GameEvents.PrankPerformed += Progress.SetPrankDone;
         }
     }
 }

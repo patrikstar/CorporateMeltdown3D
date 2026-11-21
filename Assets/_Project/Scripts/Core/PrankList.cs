@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -14,13 +15,20 @@ namespace CorporateMeltdown.Core
         private static PrankList active;
         private static int consumedFrame = -1;
 
-        private PrankInfo[] pranks = new PrankInfo[0];
+        [SerializeField] private PrankDatabase database;
+
+        private IReadOnlyList<PrankDefinition> pranks = System.Array.Empty<PrankDefinition>();
         private bool open;
         private int pinned = -1;
 
+        public void Configure(PrankDatabase db)
+        {
+            database = db;
+        }
+
         public static bool ConsumesTap(Vector2 screenPosition)
         {
-            if (active == null || active.pranks.Length == 0) return false;
+            if (active == null || active.pranks.Count == 0) return false;
             if (consumedFrame == Time.frameCount || active.open) return true;
             return active.FieldRect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
         }
@@ -28,7 +36,7 @@ namespace CorporateMeltdown.Core
         private void OnEnable()
         {
             active = this;
-            pranks = PrankCatalog.ForScene(SceneManager.GetActiveScene().name);
+            pranks = database != null ? database.ForScene(SceneManager.GetActiveScene().name) : System.Array.Empty<PrankDefinition>();
             GameInput.Tapped += OnTapped;
         }
 
@@ -55,7 +63,7 @@ namespace CorporateMeltdown.Core
         {
             get
             {
-                Rect last = RowRect(Mathf.Max(0, pranks.Length - 1));
+                Rect last = RowRect(Mathf.Max(0, pranks.Count - 1));
                 return new Rect(last.x, last.yMax + 6f, PanelWidth, Screen.height * 0.17f);
             }
         }
@@ -67,7 +75,7 @@ namespace CorporateMeltdown.Core
 
             Vector2 p = mouse.position.ReadValue();
             var gui = new Vector2(p.x, Screen.height - p.y);
-            for (int i = 0; i < pranks.Length; i++)
+            for (int i = 0; i < pranks.Count; i++)
                 if (RowRect(i).Contains(gui)) return i;
             return -1;
         }
@@ -76,7 +84,7 @@ namespace CorporateMeltdown.Core
 
         private void OnTapped(Vector2 screenPosition)
         {
-            if (pranks.Length == 0) return;
+            if (pranks.Count == 0) return;
 
             var gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
 
@@ -93,7 +101,7 @@ namespace CorporateMeltdown.Core
 
             consumedFrame = Time.frameCount;
 
-            for (int i = 0; i < pranks.Length; i++)
+            for (int i = 0; i < pranks.Count; i++)
             {
                 if (!RowRect(i).Contains(gui)) continue;
                 pinned = pinned == i ? -1 : i;
@@ -106,15 +114,9 @@ namespace CorporateMeltdown.Core
 
         // ---------- рисование ----------
 
-        private static readonly Color[] Accents =
-        {
-            new Color(1f, 0.85f, 0.25f), new Color(0.4f, 0.75f, 1f), new Color(0.95f, 0.6f, 0.35f),
-            new Color(0.6f, 0.9f, 0.5f), new Color(1f, 0.45f, 0.4f)
-        };
-
         private void OnGUI()
         {
-            if (pranks.Length == 0 || Event.current.type != EventType.Repaint) return;
+            if (pranks.Count == 0 || Event.current.type != EventType.Repaint) return;
 
             float H = Screen.height;
             Rect f = FieldRect;
@@ -129,24 +131,24 @@ namespace CorporateMeltdown.Core
             int hovered = HoveredRow();
             int shown = hovered >= 0 ? hovered : pinned;
 
-            for (int i = 0; i < pranks.Length; i++)
+            for (int i = 0; i < pranks.Count; i++)
             {
                 Rect r = RowRect(i);
-                Color accent = Accents[i % Accents.Length];
+                Color accent = pranks[i].accent;
                 bool isShown = i == shown;
 
                 UiKit.PanelOutlined(r, isShown ? new Color(0.2f, 0.22f, 0.32f, 0.96f) : new Color(0.09f, 0.1f, 0.15f, 0.93f),
                     isShown ? new Color(accent.r, accent.g, accent.b, 0.8f) : new Color(1f, 1f, 1f, 0.1f), 2f, r.height * 0.35f);
                 UiKit.Panel(new Rect(r.x + r.height * 0.28f, r.y + r.height * 0.25f, r.height * 0.12f, r.height * 0.5f), accent, r.height * 0.06f);
-                UiKit.Text(new Rect(r.x + r.height * 0.6f, r.y, r.width - r.height * 1.8f, r.height), pranks[i].Title,
+                UiKit.Text(new Rect(r.x + r.height * 0.6f, r.y, r.width - r.height * 1.8f, r.height), pranks[i].title,
                     fontSize, Color.white, TextAnchor.MiddleLeft);
                 DrawCheckBox(new Rect(r.xMax - r.height * 0.85f, r.y + r.height * 0.22f, r.height * 0.56f, r.height * 0.56f),
-                    Progress.IsPrankDone(pranks[i].Id));
+                    Progress.IsPrankDone(pranks[i].id));
             }
 
             Rect hint = HintRect;
             UiKit.PanelOutlined(hint, new Color(0.07f, 0.08f, 0.12f, 0.95f), new Color(1f, 1f, 1f, 0.12f), 2f, H * 0.02f);
-            string text = shown >= 0 ? pranks[shown].Hint : "Tap a prank (or hover it) to see how to pull it off.";
+            string text = shown >= 0 ? pranks[shown].hint : "Tap a prank (or hover it) to see how to pull it off.";
             Color tc = shown >= 0 ? new Color(1f, 0.92f, 0.6f) : new Color(0.65f, 0.68f, 0.75f);
             UiKit.Text(new Rect(hint.x + 12f, hint.y + 8f, hint.width - 24f, hint.height - 16f), text,
                 Mathf.RoundToInt(H * 0.0235f), tc, TextAnchor.UpperLeft, false, true, false);

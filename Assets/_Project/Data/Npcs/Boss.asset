@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f09c35d841cd84da88fcc796135953a1, type: 3}
+  m_Name: Boss
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Gameplay.NpcProfile
+  speed: 1.6
+  canSeePlayer: 1
+  viewDistance: 5
+  viewAngle: 60
+  scanAngle: 0
+  scanSpeed: 1.5
+  dormantUntilPrank: 0
+  respondsToAlarms: 0
+  alarmSpeedMultiplier: 1.8
+  investigateWait: 3
+  slipStockDelta: -12
+  slipLabel: BOSS SLIPPED!
+  scoldsInsteadOfCatching: 1
+  scoldPhrases:
+  - Why aren't you working?!
+  - Intern! Back to work!
+  - Is this a mop or a vacation?
+  - I don't pay you to wander around!
+  - Don't you have floors to clean?
+  scoldCooldown: 8
+  scoldDuration: 2.2
+  chatterPhrases:
+  - Where is my coffee?
+  - Synergy, people!
+  - Hustle, hustle!
+  chatterRadius: 2.6
+  chatterCooldown: 14

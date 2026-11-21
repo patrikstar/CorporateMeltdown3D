@@ -42,7 +42,7 @@ namespace CorporateMeltdown.Gameplay
                 if (d.magnitude > triggerRadius) continue;
 
                 npc.Slip(stunSeconds);
-                Progress.SetPrankDone(PrankIds.Banana);
+                GameEvents.RaisePrankPerformed(PrankIds.Banana);
                 GameEvents.RaisePrankScored(npc.SlipStockDelta, npc.SlipLabel);
                 Destroy(gameObject);
                 return;

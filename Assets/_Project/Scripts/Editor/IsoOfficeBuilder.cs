@@ -1421,15 +1421,11 @@ namespace CorporateMeltdown.EditorTools
 
         /// <summary>NPC с маршрутом: точки и паузы на них. Если canSee, то у него есть конус зрения.</summary>
         private static void BuildNpc(string name, Vector3 spawn, Vector3[] points, float[] waits, float yaw, HumanoidLook look,
-            float speed, Transform player,
-            float viewDistance = 0f, float viewAngle = 0f, float scanAngle = 0f, float scanSpeed = 0f,
-            bool canSee = false, bool seated = false, bool dormant = false,
-            float slipDelta = -1f, string slipLabel = "OOPS!", string[] scoldPhrases = null,
-            bool respondsToAlarms = false)
+            NpcProfile profile, Transform player, bool seated = false, float speed = -1f)
         {
             Transform t = BuildCharacter(name, spawn, look, seated);
             t.rotation = Quaternion.Euler(0f, yaw, 0f);
-            t.GetComponent<NavMeshAgent>().speed = speed;
+            t.GetComponent<NavMeshAgent>().speed = speed > 0f ? speed : profile.speed;
 
             Transform patrol = new GameObject(name + "Patrol").transform;
             patrol.SetParent(root, false);
@@ -1444,7 +1440,7 @@ namespace CorporateMeltdown.EditorTools
             }
 
             VisionConeMesh cone = null;
-            if (canSee)
+            if (profile.canSeePlayer)
             {
                 var coneGo = new GameObject(name + "Cone", typeof(MeshFilter), typeof(MeshRenderer), typeof(VisionConeMesh));
                 coneGo.transform.SetParent(root, false);
@@ -1452,19 +1448,20 @@ namespace CorporateMeltdown.EditorTools
             }
 
             var npc = t.gameObject.AddComponent<NpcController>();
-            npc.Configure(steps, player, cone, (LayerMask)(~0), viewDistance, viewAngle, scanAngle, scanSpeed);
-            npc.SetProfile(canSee, slipDelta, slipLabel, dormant);
-            if (scoldPhrases != null) npc.SetScolding(scoldPhrases);
-            npc.SetRespondsToAlarms(respondsToAlarms);
-
-            string[] chatter = ChatterFor(name);
-            if (chatter != null) npc.SetChatter(chatter);
+            npc.Configure(steps, player, cone, (LayerMask)(~0));
+            npc.ApplyProfile(profile);
 
             t.gameObject.AddComponent<NameTag>().Configure(LabelFor(name), player);
         }
 
         private static void BuildNpcs(Transform player)
         {
+            NpcProfile guard = GuardProfile(false);
+            NpcProfile boss = BossProfile(true);
+            NpcProfile secretary = SecretaryProfile();
+            NpcProfile worker = WorkerProfile();
+            NpcProfile runner = RunnerProfile();
+
             // Охранник: до первого пранка стоит на посту у левого края и водит взглядом.
             // После пранка начинает патрулировать коридоры open space по кругу.
             BuildNpc("Guard",
@@ -1475,11 +1472,9 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(17.5f, 0f, -2.8f), new Vector3(-17f, 0f, -2.8f)
                 },
                 new[] { 1.5f, 1.5f, 1.5f, 1.5f },
-                90f, GuardLook(), 2.2f, player,
-                viewDistance: 6f, viewAngle: 70f, scanAngle: 35f, scanSpeed: 0.8f,
-                canSee: true, dormant: true, respondsToAlarms: true, slipDelta: -3f, slipLabel: "GUARD DOWN!");
+                90f, GuardLook(), guard, player);
 
-            // Босс (главная цель): кабинет, коридор, кухня и обратно. Его падение сильно роняет акции.
+            // Босс (главная цель): кабинет, коридор, кофемашина на кухне и обратно. Его падение сильно роняет акции.
             BuildNpc("Boss",
                 new Vector3(-14f, 0f, 7f),
                 new[]
@@ -1488,33 +1483,14 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(6.6f, 0f, 12.2f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-11f, 0f, 2.5f)
                 },
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
-                0f, BossLook(), 1.6f, player,
-                viewDistance: 5f, viewAngle: 60f,
-                canSee: true, slipDelta: -12f, slipLabel: "BOSS SLIPPED!",
-                scoldPhrases: new[]
-                {
-                    "Why aren't you working?!",
-                    "Intern! Back to work!",
-                    "Is this a mop or a vacation?",
-                    "I don't pay you to wander around!",
-                    "Don't you have floors to clean?"
-                });
+                0f, BossLook(), boss, player);
 
             // Секретарь: стоит у ресепшена и водит взглядом по лобби.
             BuildNpc("Secretary",
                 new Vector3(-12f, 0f, -10.5f),
                 new[] { new Vector3(-12f, 0f, -10.5f) },
                 new[] { 1000000f },
-                45f, SecretaryLook(), 1.5f, player,
-                viewDistance: 6f, viewAngle: 60f, scanAngle: 55f, scanSpeed: 1.2f,
-                canSee: true, slipDelta: -2f, slipLabel: "SECRETARY DOWN!",
-                scoldPhrases: new[]
-                {
-                    "Do you have an appointment?",
-                    "Employees only back there!",
-                    "Where do you think you're going?",
-                    "Please sign in at the desk!"
-                });
+                45f, SecretaryLook(), secretary, player);
 
             // Сотрудники, сидящие за компьютерами (не замечают игрока).
             Vector3[] seats =
@@ -1526,7 +1502,7 @@ namespace CorporateMeltdown.EditorTools
             for (int i = 0; i < seats.Length; i++)
             {
                 BuildNpc("Worker" + (i + 1), seats[i], new[] { seats[i] }, new[] { 1000000f }, 180f,
-                    WorkerLook(i), 1.5f, player, seated: true);
+                    WorkerLook(i), worker, player, seated: true);
             }
 
             // Ходящие сотрудники.
@@ -1538,7 +1514,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(7.2f, 0f, 12.2f), new Vector3(9.5f, 0f, 2.5f), new Vector3(-2f, 0f, 2.5f)
                 },
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
-                0f, RunnerLook(0), 1.6f, player);
+                0f, RunnerLook(0), runner, player, speed: 1.6f);
 
             BuildNpc("Runner_Copy",
                 new Vector3(17f, 0f, 6.5f),
@@ -1548,7 +1524,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(-17f, 0f, -2.8f), new Vector3(17.5f, 0f, -2.8f), new Vector3(17f, 0f, 2.5f)
                 },
                 new[] { 3f, 0.3f, 0.3f, 1f, 0.3f, 0.3f },
-                0f, RunnerLook(1), 1.7f, player);
+                0f, RunnerLook(1), runner, player, speed: 1.7f);
 
             BuildNpc("Runner_Toilet2",
                 new Vector3(-12f, 0f, -6.8f),
@@ -1558,7 +1534,7 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(-2.5f, 0f, -11f), new Vector3(-2f, 0f, -6.8f)
                 },
                 new[] { 3f, 0.2f, 6f, 0.2f },
-                0f, RunnerLook(3), 1.5f, player);
+                0f, RunnerLook(3), runner, player, speed: 1.5f);
 
             BuildNpc("Runner_Toilet",
                 new Vector3(-6.5f, 0f, -11f),
@@ -1568,7 +1544,173 @@ namespace CorporateMeltdown.EditorTools
                     new Vector3(-17f, 0f, -6.8f), new Vector3(-6f, 0f, -6.8f)
                 },
                 new[] { 5f, 0.2f, 2f, 0.2f },
-                0f, RunnerLook(2), 1.6f, player);
+                0f, RunnerLook(2), runner, player, speed: 1.6f);
+        }
+
+        // ---------- ассеты данных ----------
+
+        private static T EnsureAsset<T>(string folder, string fileName) where T : ScriptableObject
+        {
+            EnsureFolder("Assets/_Project", "Data");
+            string sub = folder.Substring(folder.LastIndexOf('/') + 1);
+            EnsureFolder("Assets/_Project/Data", sub);
+
+            string path = folder + "/" + fileName + ".asset";
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<T>();
+                AssetDatabase.CreateAsset(asset, path);
+            }
+            return asset;
+        }
+
+        private static NpcProfile Profile(string fileName)
+        {
+            return EnsureAsset<NpcProfile>("Assets/_Project/Data/Npcs", fileName);
+        }
+
+        private static void Save(Object asset)
+        {
+            EditorUtility.SetDirty(asset);
+        }
+
+        private static NpcProfile GuardProfile(bool tutorial)
+        {
+            NpcProfile p = Profile(tutorial ? "TutorialGuard" : "Guard");
+            p.speed = tutorial ? 2f : 2.2f;
+            p.canSeePlayer = true;
+            p.viewDistance = tutorial ? 5f : 6f;
+            p.viewAngle = 70f;
+            p.scanAngle = tutorial ? 30f : 35f;
+            p.scanSpeed = 0.8f;
+            p.dormantUntilPrank = true;
+            p.respondsToAlarms = !tutorial;
+            p.slipStockDelta = -3f;
+            p.slipLabel = "GUARD DOWN!";
+            p.scoldsInsteadOfCatching = false;
+            p.scoldPhrases = new string[0];
+            p.chatterPhrases = ChatterFor("Guard");
+            Save(p);
+            return p;
+        }
+
+        private static NpcProfile BossProfile(bool full)
+        {
+            NpcProfile p = Profile(full ? "Boss" : "TutorialBoss");
+            p.speed = full ? 1.6f : 1.5f;
+            p.canSeePlayer = full;
+            p.viewDistance = 5f;
+            p.viewAngle = 60f;
+            p.slipStockDelta = -12f;
+            p.slipLabel = "BOSS SLIPPED!";
+            p.scoldsInsteadOfCatching = full;
+            p.scoldPhrases = full
+                ? new[]
+                {
+                    "Why aren't you working?!",
+                    "Intern! Back to work!",
+                    "Is this a mop or a vacation?",
+                    "I don't pay you to wander around!",
+                    "Don't you have floors to clean?"
+                }
+                : new string[0];
+            p.chatterPhrases = ChatterFor("Boss");
+            Save(p);
+            return p;
+        }
+
+        private static NpcProfile SecretaryProfile()
+        {
+            NpcProfile p = Profile("Secretary");
+            p.speed = 1.5f;
+            p.canSeePlayer = true;
+            p.viewDistance = 6f;
+            p.viewAngle = 60f;
+            p.scanAngle = 55f;
+            p.scanSpeed = 1.2f;
+            p.slipStockDelta = -2f;
+            p.slipLabel = "SECRETARY DOWN!";
+            p.scoldsInsteadOfCatching = true;
+            p.scoldPhrases = new[]
+            {
+                "Do you have an appointment?",
+                "Employees only back there!",
+                "Where do you think you're going?",
+                "Please sign in at the desk!"
+            };
+            p.chatterPhrases = ChatterFor("Secretary");
+            Save(p);
+            return p;
+        }
+
+        private static NpcProfile WorkerProfile()
+        {
+            NpcProfile p = Profile("Worker");
+            p.speed = 1.5f;
+            p.slipStockDelta = -1f;
+            p.slipLabel = "OOPS!";
+            p.chatterPhrases = ChatterFor("Worker");
+            Save(p);
+            return p;
+        }
+
+        private static NpcProfile RunnerProfile()
+        {
+            NpcProfile p = Profile("Runner");
+            p.speed = 1.6f;
+            p.slipStockDelta = -1f;
+            p.slipLabel = "OOPS!";
+            p.chatterPhrases = ChatterFor("Runner");
+            Save(p);
+            return p;
+        }
+
+        private static PrankDefinition Prank(string id, string title, string hint, Color accent)
+        {
+            PrankDefinition d = EnsureAsset<PrankDefinition>("Assets/_Project/Data/Pranks", "Prank_" + id);
+            d.id = id;
+            d.title = title;
+            d.hint = hint;
+            d.accent = accent;
+            Save(d);
+            return d;
+        }
+
+        /// <summary>Создаёт или обновляет ассеты пранков и базу «какой пранк на каком уровне».</summary>
+        private static PrankDatabase BuildPrankDatabase()
+        {
+            PrankDefinition banana = Prank(PrankIds.Banana, "Banana Peel",
+                "Take the banana from the kitchen counter, select it in the inventory and tap the floor on the boss's route. The boss slipping drops the stock the most.",
+                new Color(1f, 0.85f, 0.25f));
+            PrankDefinition bananaTraining = Prank(PrankIds.Banana + "_training", "Banana Peel",
+                "Pick up the banana from the desk, select it in the inventory and tap the floor on the long rug where the boss walks. When he steps on it, he falls.",
+                new Color(1f, 0.85f, 0.25f));
+            bananaTraining.id = PrankIds.Banana; // тот же прогресс, другой текст подсказки
+            Save(bananaTraining);
+
+            PrankDefinition wet = Prank(PrankIds.WetFloor, "Wet Floor",
+                "Take the Wet Floor sign in the storage room next to the trolley, select it and place it on a walkway. It catches two victims.",
+                new Color(0.4f, 0.75f, 1f));
+            PrankDefinition salt = Prank(PrankIds.SaltCoffee, "Salty Coffee",
+                "Grab the salt shaker from the kitchen table, select it and tap the coffee machine. The first person who stops for coffee spits it out and falls.",
+                new Color(0.95f, 0.6f, 0.35f));
+            PrankDefinition cable = Prank(PrankIds.ServerCable, "Server Cable",
+                "With no item selected, tap the server rack in the annex (bottom right). Workers panic and the boss goes to check what happened.",
+                new Color(0.6f, 0.9f, 0.5f));
+            PrankDefinition alarm = Prank(PrankIds.FireAlarm, "Fire Alarm",
+                "With no item selected, tap the red button on the right wall. Everyone runs to the exit, but security comes to the button, so flee!",
+                new Color(1f, 0.45f, 0.4f));
+
+            PrankDatabase db = EnsureAsset<PrankDatabase>("Assets/_Project/Data/Pranks", "PrankDatabase");
+            db.levels = new List<PrankDatabase.LevelEntry>
+            {
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Tutorial, pranks = new List<PrankDefinition> { bananaTraining } },
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm } }
+            };
+            Save(db);
+            AssetDatabase.SaveAssets();
+            return db;
         }
 
         private static void BuildToiletZones(Transform player)
@@ -1672,7 +1814,7 @@ namespace CorporateMeltdown.EditorTools
             });
 
             systems.AddComponent<StockTicker>();
-            systems.AddComponent<PrankList>();
+            systems.AddComponent<PrankList>().Configure(BuildPrankDatabase());
 
             var gm = systems.AddComponent<GameManager>();
             gm.Configure(player, exit);

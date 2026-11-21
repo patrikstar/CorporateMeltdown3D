@@ -80,16 +80,13 @@ namespace CorporateMeltdown.EditorTools
                 new Vector3(-6f, 0f, 0f),
                 new[] { new Vector3(-6f, 0f, 0f), new Vector3(5f, 0f, 0f) },
                 new[] { 1.5f, 1.5f },
-                90f, BossLook(), 1.5f, player,
-                slipDelta: -12f, slipLabel: "BOSS SLIPPED!");
+                90f, BossLook(), BossProfile(false), player);
 
             BuildNpc("Guard",
                 new Vector3(-5f, 0f, 3.5f),
                 new[] { new Vector3(-5f, 0f, 3.5f), new Vector3(2f, 0f, 3.5f) },
                 new[] { 1.5f, 1.5f },
-                90f, GuardLook(), 2f, player,
-                viewDistance: 5f, viewAngle: 70f, scanAngle: 30f, scanSpeed: 0.8f,
-                canSee: true, dormant: true, slipDelta: -3f, slipLabel: "GUARD DOWN!");
+                90f, GuardLook(), GuardProfile(true), player);
 
             BuildCameraAndLight(player, TutHalfX, TutHalfZ);
 
@@ -102,7 +99,7 @@ namespace CorporateMeltdown.EditorTools
                 new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) }
             });
             systems.AddComponent<StockTicker>();
-            systems.AddComponent<PrankList>();
+            systems.AddComponent<PrankList>().Configure(BuildPrankDatabase());
             systems.AddComponent<TutorialManager>().Configure(player, ring, exit);
 
             var navGo = new GameObject("NavMesh");

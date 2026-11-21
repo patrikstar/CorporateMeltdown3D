@@ -14,6 +14,14 @@ namespace CorporateMeltdown.Core
         /// <summary>Пранк сработал: изменение цены акций и подпись.</summary>
         public static event Action<float, string> PrankScored;
 
+        /// <summary>Пранк сработал (id из PrankIds). Нужен для списка пранков и прогресса.</summary>
+        public static event Action<string> PrankPerformed;
+
+        public static void RaisePrankPerformed(string prankId)
+        {
+            PrankPerformed?.Invoke(prankId);
+        }
+
         public static void RaisePrankScored(float stockDelta, string label)
         {
             PrankScored?.Invoke(stockDelta, label);
