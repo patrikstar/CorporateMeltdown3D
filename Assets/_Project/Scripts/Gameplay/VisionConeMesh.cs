@@ -9,7 +9,8 @@ namespace CorporateMeltdown.Gameplay
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class VisionConeMesh : MonoBehaviour
     {
-        [SerializeField] private int rays = 28;
+        [SerializeField] private int rays = 20;
+        [SerializeField] private float minRebuildInterval = 0.05f;
         [SerializeField] private float floorY = 0.05f;
         [SerializeField] private float rayHeight = 1f;
         [SerializeField] private LayerMask blockers = ~0;
@@ -19,6 +20,11 @@ namespace CorporateMeltdown.Gameplay
         private Material material;
         private Vector3[] vertices;
         private int[] triangles;
+        private float lastBuildTime = -10f;
+        private Vector3 lastOrigin;
+        private Vector3 lastForward;
+        private float lastDistance;
+        private float lastAngle;
 
         public void Initialize(LayerMask sightBlockers)
         {
@@ -80,6 +86,19 @@ namespace CorporateMeltdown.Gameplay
             forward.y = 0f;
             if (forward.sqrMagnitude < 0.0001f) forward = Vector3.forward;
             forward.Normalize();
+
+            // Не пересобираем меш, если NPC почти не двигался, и не чаще раз в minRebuildInterval.
+            bool unchanged = (origin - lastOrigin).sqrMagnitude < 0.0004f
+                && Vector3.Dot(forward, lastForward) > 0.9998f
+                && Mathf.Approximately(distance, lastDistance)
+                && Mathf.Approximately(fullAngle, lastAngle);
+            if (unchanged && Time.time - lastBuildTime < 0.5f) return;
+            if (Time.time - lastBuildTime < minRebuildInterval) return;
+            lastBuildTime = Time.time;
+            lastOrigin = origin;
+            lastForward = forward;
+            lastDistance = distance;
+            lastAngle = fullAngle;
 
             Vector3 eye = new Vector3(origin.x, rayHeight, origin.z);
             vertices[0] = new Vector3(origin.x, floorY, origin.z);
