@@ -36,9 +36,12 @@ namespace CorporateMeltdown.Core
 
         private static void Create()
         {
+            if (panelSettings == null) panelSettings = Resources.Load<PanelSettings>("HudPanelSettings");
+
             if (panelSettings == null)
             {
                 panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+                panelSettings.themeStyleSheet = ScriptableObject.CreateInstance<ThemeStyleSheet>();
                 panelSettings.hideFlags = HideFlags.HideAndDontSave;
                 panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
                 panelSettings.referenceResolution = new Vector2Int(1920, 1080);

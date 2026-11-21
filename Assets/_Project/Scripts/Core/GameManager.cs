@@ -25,6 +25,12 @@ namespace CorporateMeltdown.Core
         public int Lives => livesLeft;
         public int StartLives => startLives;
 
+        /// <summary>Сбрасывает жизни: следующий уровень начнётся с полным запасом.</summary>
+        public static void ResetLives()
+        {
+            livesLeft = -1;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
@@ -82,6 +88,7 @@ namespace CorporateMeltdown.Core
             {
                 State = GameState.Won;
                 stateChangedAt = Time.unscaledTime;
+                GameSession.ReportLevelWon();
             }
         }
 
@@ -92,6 +99,15 @@ namespace CorporateMeltdown.Core
 
             // Пауза, чтобы последний тап по уровню не перезапустил его мгновенно.
             if (Time.unscaledTime - stateChangedAt < 0.4f) return;
+
+            // Победа в уровне компании: возвращаемся в квартиру.
+            if (State == GameState.Won && GameSession.Current != null && ApartmentFlow.CanLoadApartment)
+            {
+                GameSession.AdvanceAfterWin();
+                livesLeft = -1;
+                SceneManager.LoadScene(SceneNames.Apartment);
+                return;
+            }
 
             if (State == GameState.GameOver || State == GameState.Won) livesLeft = -1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().path);

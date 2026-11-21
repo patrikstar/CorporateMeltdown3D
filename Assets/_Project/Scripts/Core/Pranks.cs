@@ -13,37 +13,6 @@ namespace CorporateMeltdown.Core
         public const string FireAlarm = "alarm";
     }
 
-    /// <summary>Описание пранка для списка: название, подсказка и цвет акцента. Ассеты в Assets/_Project/Data/Pranks.</summary>
-    [CreateAssetMenu(menuName = "CorporateMeltdown/Prank Definition", fileName = "Prank")]
-    public class PrankDefinition : ScriptableObject
-    {
-        public string id;
-        public string title;
-        [TextArea] public string hint;
-        public Color accent = Color.white;
-    }
-
-    /// <summary>Какие пранки доступны на каком уровне (ключ: имя сцены).</summary>
-    [CreateAssetMenu(menuName = "CorporateMeltdown/Prank Database", fileName = "PrankDatabase")]
-    public class PrankDatabase : ScriptableObject
-    {
-        [System.Serializable]
-        public class LevelEntry
-        {
-            public string sceneName;
-            public List<PrankDefinition> pranks = new List<PrankDefinition>();
-        }
-
-        public List<LevelEntry> levels = new List<LevelEntry>();
-
-        public IReadOnlyList<PrankDefinition> ForScene(string sceneName)
-        {
-            foreach (LevelEntry level in levels)
-                if (level.sceneName == sceneName) return level.pranks;
-            return System.Array.Empty<PrankDefinition>();
-        }
-    }
-
     /// <summary>
     /// Слушает GameEvents.PrankPerformed и сохраняет прогресс. Пранки сами ничего не знают о сохранениях:
     /// они только сообщают, что сработали.

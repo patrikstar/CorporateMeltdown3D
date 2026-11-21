@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aea48c502490493ba45e84387d17b00, type: 3}
+  m_Name: Plan_acme
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Core.OfficePlan
+  boundsMin: {x: -20, y: -14}
+  boundsMax: {x: 20, y: 14}
+  rooms:
+  - name: BOSS
+    center: {x: -14, y: 9}
+    size: {x: 12, y: 10}
+    color: {r: 0.55, g: 0.38, b: 0.65, a: 0.55}
+  - name: CONFERENCE
+    center: {x: -2, y: 9}
+    size: {x: 12, y: 10}
+    color: {r: 0.4, g: 0.5, b: 0.65, a: 0.55}
+  - name: KITCHEN
+    center: {x: 9, y: 9}
+    size: {x: 10, y: 10}
+    color: {r: 0.7, g: 0.58, b: 0.38, a: 0.55}
+  - name: STORAGE
+    center: {x: 17, y: 9}
+    size: {x: 6, y: 10}
+    color: {r: 0.5, g: 0.52, b: 0.5, a: 0.55}
+  - name: OPEN SPACE
+    center: {x: 0, y: -2}
+    size: {x: 40, y: 12}
+    color: {r: 0.45, g: 0.5, b: 0.62, a: 0.45}
+  - name: LOBBY
+    center: {x: -14, y: -11}
+    size: {x: 12, y: 6}
+    color: {r: 0.65, g: 0.52, b: 0.42, a: 0.55}
+  - name: WC M
+    center: {x: -6, y: -11}
+    size: {x: 4, y: 6}
+    color: {r: 0.4, g: 0.55, b: 0.6, a: 0.55}
+  - name: WC W
+    center: {x: -2, y: -11}
+    size: {x: 4, y: 6}
+    color: {r: 0.7, g: 0.5, b: 0.6, a: 0.55}
+  - name: ANNEX / IT
+    center: {x: 10, y: -11}
+    size: {x: 20, y: 6}
+    color: {r: 0.45, g: 0.58, b: 0.5, a: 0.55}
+  markers:
+  - kind: 0
+    label: Main entrance
+    note: The exit. Reach it after the stock drops below $90. During a fire alarm everyone runs here.
+    position: {x: -19, y: -11}
+  - kind: 1
+    label: Banana
+    note: On the kitchen counter. Place it on the boss's route; he falls when he steps on it.
+    position: {x: 9, y: 13.3}
+  - kind: 1
+    label: Wet Floor sign
+    note: In the storage room next to the trolley. Place it on a walkway to catch two people.
+    position: {x: 18.5, y: 6.5}
+  - kind: 1
+    label: Salt shaker
+    note: On the kitchen table. Use it on the coffee machine.
+    position: {x: 11.4, y: 7.6}
+  - kind: 2
+    label: Coffee machine
+    note: Select the salt shaker and tap the machine. The first person to drink from it spits it out and falls.
+    position: {x: 6.4, y: 13.3}
+  - kind: 2
+    label: Server rack
+    note: 'In the annex. Tap it with no item selected: workers panic and the boss goes to check.'
+    position: {x: 19.3, y: -13.3}
+  - kind: 2
+    label: Fire alarm
+    note: The red button on the right wall. Everyone runs to the exit, but security comes to the button.
+    position: {x: 19.5, y: 0.5}
+  - kind: 3
+    label: Security post
+    note: The guard stands here until your first prank, then starts patrolling the open space.
+    position: {x: -18.2, y: -4.2}
+  - kind: 3
+    label: Reception
+    note: The secretary watches the lobby and stops anyone sneaking past the desk.
+    position: {x: -12, y: -10.5}
+  routes:
+  - label: Guard patrol (after a prank)
+    color: {r: 1, g: 0.4, b: 0.4, a: 1}
+    closed: 1
+    points:
+    - {x: -17, y: 2.5}
+    - {x: 17.5, y: 2.5}
+    - {x: 17.5, y: -2.8}
+    - {x: -17, y: -2.8}
+  - label: Boss route
+    color: {r: 0.8, g: 0.55, b: 1, a: 1}
+    closed: 0
+    points:
+    - {x: -14, y: 7}
+    - {x: -11, y: 2.5}
+    - {x: 9.5, y: 2.5}
+    - {x: 6.6, y: 12.2}

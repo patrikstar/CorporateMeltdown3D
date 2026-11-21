@@ -68,6 +68,7 @@ namespace CorporateMeltdown.EditorTools
             BuildToiletZones(player);
             BuildCameraAndLight(player);
             BuildSystems(player, exit);
+            StaticCombiner.Combine(root);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);

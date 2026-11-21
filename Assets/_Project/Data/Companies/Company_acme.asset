@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f94575cdc3c64915ab02293052cc50b, type: 3}
+  m_Name: Company_acme
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Core.CompanyDefinition
+  id: acme
+  displayName: ACME Corp
+  tagline: The big league
+  description: A full-size corporate office with security, a secretary at the front desk and a boss who never sits still. Plenty of room for creative mischief, and plenty of ways to get caught.
+  difficulty: 3
+  accent: {r: 1, g: 0.55, b: 0.35, a: 1}
+  sceneName: Office
+  plan: {fileID: 11400000, guid: 53fb684433e6f4050a0a225bcbdac5d5, type: 2}

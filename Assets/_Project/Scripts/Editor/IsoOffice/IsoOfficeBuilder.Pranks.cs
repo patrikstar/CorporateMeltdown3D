@@ -18,21 +18,7 @@ namespace CorporateMeltdown.EditorTools
         private static void BuildPrankItems()
         {
             // Табличка «Wet floor» лежит у тележки на складе.
-            var sign = new GameObject("WetFloorSign Pickup");
-            sign.transform.SetParent(root, false);
-            sign.transform.position = new Vector3(18.5f, 0.7f, 6.5f);
-            Transform signVisual = new GameObject("Visual").transform;
-            signVisual.SetParent(sign.transform, false);
-            for (int i = 0; i < 2; i++)
-                Part(signVisual, PrimitiveType.Cube, new Vector3(0f, 0.05f, i == 0 ? -0.07f : 0.07f),
-                    new Vector3(0.4f, 0.6f, 0.04f), ColorMat(Col(0xf5c518)));
-            signVisual.GetChild(0).localRotation = Quaternion.Euler(12f, 0f, 0f);
-            signVisual.GetChild(1).localRotation = Quaternion.Euler(-12f, 0f, 0f);
-            Part(signVisual, PrimitiveType.Cube, new Vector3(0f, 0.1f, -0.1f), new Vector3(0.2f, 0.06f, 0.02f), ColorMat(Col(0x222222)));
-            var signTrigger = sign.AddComponent<SphereCollider>();
-            signTrigger.isTrigger = true;
-            signTrigger.radius = 0.7f;
-            sign.AddComponent<Pickup>().Configure(ItemKind.WetFloorSign, signVisual);
+            BuildWetSignPickup(new Vector3(18.5f, 0.7f, 6.5f));
 
             // Солонка стоит на обеденном столе в кухне.
             var salt = new GameObject("SaltShaker Pickup");
@@ -46,6 +32,25 @@ namespace CorporateMeltdown.EditorTools
             saltTrigger.isTrigger = true;
             saltTrigger.radius = 0.6f;
             salt.AddComponent<Pickup>().Configure(ItemKind.SaltShaker, saltVisual);
+        }
+
+        private static void BuildWetSignPickup(Vector3 pos)
+        {
+            var sign = new GameObject("WetFloorSign Pickup");
+            sign.transform.SetParent(root, false);
+            sign.transform.position = pos;
+            Transform signVisual = new GameObject("Visual").transform;
+            signVisual.SetParent(sign.transform, false);
+            for (int i = 0; i < 2; i++)
+                Part(signVisual, PrimitiveType.Cube, new Vector3(0f, 0.05f, i == 0 ? -0.07f : 0.07f),
+                    new Vector3(0.4f, 0.6f, 0.04f), ColorMat(Col(0xf5c518)));
+            signVisual.GetChild(0).localRotation = Quaternion.Euler(12f, 0f, 0f);
+            signVisual.GetChild(1).localRotation = Quaternion.Euler(-12f, 0f, 0f);
+            Part(signVisual, PrimitiveType.Cube, new Vector3(0f, 0.1f, -0.1f), new Vector3(0.2f, 0.06f, 0.02f), ColorMat(Col(0x222222)));
+            var signTrigger = sign.AddComponent<SphereCollider>();
+            signTrigger.isTrigger = true;
+            signTrigger.radius = 0.7f;
+            sign.AddComponent<Pickup>().Configure(ItemKind.WetFloorSign, signVisual);
         }
 
         private static void BuildPrankTargets()
@@ -89,11 +94,8 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>Главный вход: стеклянные двери в левой стене лобби, табличка EXIT. Через них игрок уходит с уровня.</summary>
-        private static void BuildEntrance()
+        private static void BuildEntrance(float x = -20f, float zc = -11f)
         {
-            const float x = -20f;
-            const float zc = -11f;
-
             foreach (float z in new[] { zc - 1.25f, zc + 1.25f })
                 Deco("EntrancePost", new Vector3(x, 1.2f, z), new Vector3(0.22f, 2.4f, 0.22f), 0x3a3f47);
             Deco("EntranceHeader", new Vector3(x, 2.35f, zc), new Vector3(0.22f, 0.16f, 2.72f), 0x3a3f47);
@@ -195,6 +197,7 @@ namespace CorporateMeltdown.EditorTools
             go.transform.localScale = new Vector3(2f, 0.02f, 2f);
             go.GetComponent<MeshRenderer>().sharedMaterial = exitMat;
             Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.AddComponent<DoNotCombine>();
             return go.transform;
         }
     }

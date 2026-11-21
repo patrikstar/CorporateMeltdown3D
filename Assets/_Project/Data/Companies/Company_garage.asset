@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f94575cdc3c64915ab02293052cc50b, type: 3}
+  m_Name: Company_garage
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Core.CompanyDefinition
+  id: garage
+  displayName: Startup Garage
+  tagline: Warm-up shift
+  description: 'A tiny startup run from a rented garage: three rooms, four sleepy employees and one very confident boss. A perfect place to learn the basics of office pranking.'
+  difficulty: 1
+  accent: {r: 0.45, g: 0.85, b: 0.55, a: 1}
+  sceneName: Warmup
+  plan: {fileID: 11400000, guid: fa99e0a467dc54387b2ac95457a6c9d4, type: 2}

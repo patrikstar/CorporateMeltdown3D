@@ -33,6 +33,13 @@ namespace CorporateMeltdown.Core
             Instance = this;
         }
 
+        private void Start()
+        {
+            // На уровне компании инвентарь стартует с предметами, взятыми из квартиры.
+            if (GameSession.Current == null) return;
+            foreach (ItemKind kind in Loadout.Items) Add(kind);
+        }
+
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;

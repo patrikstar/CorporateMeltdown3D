@@ -164,6 +164,8 @@ namespace CorporateMeltdown.Gameplay
 
         private void OnTapped(Vector2 screenPosition)
         {
+            if (PauseMenu.ConsumesTap(screenPosition)) return;
+
             var gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
 
             if (step == Step.Done)

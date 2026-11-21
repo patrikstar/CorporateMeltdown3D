@@ -1,16 +1,21 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Главное меню: Play и Tutorial. Если туториал ещё не проходили, Play сначала ведёт в него.
-    /// Кнопки рисуются через OnGUI, тапы ловятся вручную через GameInput.
+    /// Главное меню: Play (следующая непройденная компания), Companies (карточки компаний) и Tutorial.
+    /// Если туториал ещё не проходили, Play сначала ведёт в него. Рисуется через OnGUI, тапы ловит GameInput.
     /// </summary>
     public class MainMenu : MonoBehaviour
     {
-        private Rect playRect;
-        private Rect tutorialRect;
+        private enum Screen_ { Main, Companies }
+
+        private Screen_ screen = Screen_.Main;
+
+        private Rect playRect, companiesRect, tutorialRect, backRect;
 
         private void OnEnable()
         {
@@ -22,46 +27,125 @@ namespace CorporateMeltdown.Core
             GameInput.Tapped -= OnTapped;
         }
 
+        private void Update()
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && screen == Screen_.Companies) screen = Screen_.Main;
+        }
+
+        // ---------- раскладка ----------
+
         private void Layout()
         {
-            float w = Mathf.Max(Screen.width * 0.34f, Screen.height * 0.7f);
-            float h = Screen.height * 0.12f;
+            float H = Screen.height;
+            float w = Mathf.Max(Screen.width * 0.34f, H * 0.7f);
+            float h = H * 0.11f;
             float x = (Screen.width - w) * 0.5f;
-            playRect = new Rect(x, Screen.height * 0.54f, w, h);
-            tutorialRect = new Rect(x, playRect.yMax + h * 0.3f, w, h * 0.8f);
+            playRect = new Rect(x, H * 0.5f, w, h);
+            companiesRect = new Rect(x, playRect.yMax + h * 0.25f, w, h * 0.85f);
+            tutorialRect = new Rect(x, companiesRect.yMax + h * 0.25f, w, h * 0.85f);
+            backRect = new Rect(16f, 16f, H * 0.2f, H * 0.07f);
         }
+
+        private Rect CardRect(int i, int count)
+        {
+            float H = Screen.height;
+            float gap = H * 0.03f;
+            float w = Mathf.Min(H * 0.62f, (Screen.width * 0.94f - gap * (count - 1)) / count);
+            float total = w * count + gap * (count - 1);
+            float x0 = (Screen.width - total) * 0.5f;
+            return new Rect(x0 + i * (w + gap), H * 0.2f, w, H * 0.72f);
+        }
+
+        private static Rect CardButton(Rect card)
+        {
+            return new Rect(card.x + card.width * 0.08f, card.yMax - card.height * 0.15f, card.width * 0.84f, card.height * 0.11f);
+        }
+
+        private static IReadOnlyList<CompanyDefinition> Companies()
+        {
+            CompanyDatabase db = CompanyDatabase.Instance;
+            return db != null ? db.companies : (IReadOnlyList<CompanyDefinition>)System.Array.Empty<CompanyDefinition>();
+        }
+
+        // ---------- ввод ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
             Layout();
             var gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
 
-            if (playRect.Contains(gui))
-                SceneManager.LoadScene(Progress.TutorialSeen ? SceneNames.Office : SceneNames.Tutorial);
-            else if (tutorialRect.Contains(gui))
-                SceneManager.LoadScene(SceneNames.Tutorial);
+            if (screen == Screen_.Main)
+            {
+                if (playRect.Contains(gui)) Play();
+                else if (companiesRect.Contains(gui)) screen = Screen_.Companies;
+                else if (tutorialRect.Contains(gui)) SceneManager.LoadScene(SceneNames.Tutorial);
+                return;
+            }
+
+            if (backRect.Contains(gui))
+            {
+                screen = Screen_.Main;
+                return;
+            }
+
+            IReadOnlyList<CompanyDefinition> list = Companies();
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!CardButton(CardRect(i, list.Count)).Contains(gui)) continue;
+                if (CompanyDatabase.Instance.IsUnlocked(list[i])) StartCompany(list[i]);
+                return;
+            }
         }
+
+        private void Play()
+        {
+            if (!Progress.TutorialSeen)
+            {
+                SceneManager.LoadScene(SceneNames.Tutorial);
+                return;
+            }
+
+            CompanyDatabase db = CompanyDatabase.Instance;
+            CompanyDefinition next = db != null ? db.NextToPlay() : null;
+            if (next != null) StartCompany(next);
+            else screen = Screen_.Companies;
+        }
+
+        private static void StartCompany(CompanyDefinition company)
+        {
+            ApartmentFlow.OpenFor(company);
+        }
+
+        // ---------- рисование ----------
 
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
             Layout();
 
+            UiKit.Panel(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0.1f, 0.11f, 0.15f, 1f), 0f);
+
+            if (screen == Screen_.Main) DrawMain();
+            else DrawCompanies();
+        }
+
+        private void DrawMain()
+        {
             float H = Screen.height;
 
-            UiKit.Panel(new Rect(0f, 0f, Screen.width, H), new Color(0.1f, 0.11f, 0.15f, 1f), 0f);
-
-            UiKit.Text(new Rect(0f, H * 0.08f, Screen.width, H * 0.16f), "CORPORATE", Mathf.RoundToInt(H * 0.11f),
+            UiKit.Text(new Rect(0f, H * 0.06f, Screen.width, H * 0.16f), "CORPORATE", Mathf.RoundToInt(H * 0.11f),
                 new Color(0.97f, 0.82f, 0.25f), TextAnchor.MiddleCenter, true, false, true);
-            UiKit.Text(new Rect(0f, H * 0.2f, Screen.width, H * 0.16f), "MELTDOWN", Mathf.RoundToInt(H * 0.11f),
+            UiKit.Text(new Rect(0f, H * 0.18f, Screen.width, H * 0.16f), "MELTDOWN", Mathf.RoundToInt(H * 0.11f),
                 new Color(0.97f, 0.82f, 0.25f), TextAnchor.MiddleCenter, true, false, true);
 
-            UiKit.Text(new Rect(Screen.width * 0.1f, H * 0.4f, Screen.width * 0.8f, H * 0.08f),
+            UiKit.Text(new Rect(Screen.width * 0.1f, H * 0.36f, Screen.width * 0.8f, H * 0.08f),
                 "Prank the office. Crash the stock. Don't get caught.", Mathf.RoundToInt(H * 0.035f),
                 new Color(0.8f, 0.82f, 0.88f), TextAnchor.MiddleCenter, false, true);
 
-            DrawButton(playRect, "PLAY", new Color(0.2f, 0.65f, 0.35f));
-            DrawButton(tutorialRect, "TUTORIAL", new Color(0.3f, 0.4f, 0.6f));
+            DrawButton(playRect, "PLAY", new Color(0.2f, 0.65f, 0.35f), 0.055f);
+            DrawButton(companiesRect, "COMPANIES", new Color(0.8f, 0.5f, 0.25f), 0.045f);
+            DrawButton(tutorialRect, "TUTORIAL", new Color(0.3f, 0.4f, 0.6f), 0.045f);
 
             if (!Progress.TutorialSeen)
             {
@@ -71,10 +155,92 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        private void DrawButton(Rect r, string text, Color color)
+        private void DrawCompanies()
+        {
+            float H = Screen.height;
+
+            DrawButton(backRect, "< BACK", new Color(0.3f, 0.34f, 0.45f), 0.032f);
+            UiKit.Text(new Rect(0f, H * 0.04f, Screen.width, H * 0.12f), "COMPANIES", Mathf.RoundToInt(H * 0.075f),
+                new Color(0.97f, 0.82f, 0.25f), TextAnchor.MiddleCenter, true, false, true);
+
+            IReadOnlyList<CompanyDefinition> list = Companies();
+            if (list.Count == 0)
+            {
+                UiKit.Text(new Rect(0f, H * 0.4f, Screen.width, H * 0.1f),
+                    "No companies yet. Run CorporateMeltdown > Build ALL Scenes.", Mathf.RoundToInt(H * 0.035f),
+                    new Color(1f, 0.6f, 0.5f), TextAnchor.MiddleCenter, false);
+                return;
+            }
+
+            CompanyDatabase db = CompanyDatabase.Instance;
+            for (int i = 0; i < list.Count; i++)
+                DrawCard(CardRect(i, list.Count), list[i], db.IsUnlocked(list[i]), i > 0 ? list[i - 1] : null);
+        }
+
+        private static void DrawCard(Rect card, CompanyDefinition c, bool unlocked, CompanyDefinition previous)
+        {
+            float H = Screen.height;
+            bool done = Progress.IsCompanyDone(c.id);
+            float dim = unlocked ? 1f : 0.55f;
+            Color accent = c.accent;
+
+            UiKit.PanelOutlined(card, new Color(0.08f, 0.09f, 0.13f, 0.97f),
+                new Color(accent.r, accent.g, accent.b, unlocked ? 0.75f : 0.25f), 3f, H * 0.035f);
+            UiKit.Panel(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.05f, card.width * 0.84f, card.height * 0.012f),
+                new Color(accent.r, accent.g, accent.b, dim), card.height * 0.006f);
+
+            // Статус.
+            string status = !unlocked ? "LOCKED" : done ? "DONE" : "NEW";
+            Color statusColor = !unlocked ? new Color(0.6f, 0.63f, 0.7f) : done ? new Color(0.45f, 1f, 0.55f) : new Color(1f, 0.85f, 0.3f);
+            UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.075f, card.width * 0.84f, card.height * 0.06f),
+                status, Mathf.RoundToInt(H * 0.026f), statusColor, TextAnchor.MiddleRight);
+
+            // Название и слоган.
+            UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.1f, card.width * 0.84f, card.height * 0.11f),
+                c.displayName, Mathf.RoundToInt(H * 0.048f), new Color(1f, 1f, 1f, dim), TextAnchor.MiddleLeft);
+            UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.205f, card.width * 0.84f, card.height * 0.06f),
+                c.tagline, Mathf.RoundToInt(H * 0.028f), new Color(accent.r, accent.g, accent.b, dim), TextAnchor.MiddleLeft, false);
+
+            // Сложность: пять делений.
+            float py = card.y + card.height * 0.29f;
+            UiKit.Text(new Rect(card.x + card.width * 0.08f, py, card.width * 0.4f, card.height * 0.05f), "DIFFICULTY",
+                Mathf.RoundToInt(H * 0.021f), new Color(0.7f, 0.74f, 0.82f, dim), TextAnchor.MiddleLeft);
+            float pip = card.height * 0.035f;
+            for (int i = 0; i < 5; i++)
+            {
+                Color pc = i < c.difficulty ? new Color(accent.r, accent.g, accent.b, dim) : new Color(1f, 1f, 1f, 0.12f);
+                UiKit.Panel(new Rect(card.x + card.width * 0.08f + i * (pip * 1.3f), py + card.height * 0.055f, pip, pip), pc, pip * 0.3f);
+            }
+
+            // Описание.
+            UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.42f, card.width * 0.84f, card.height * 0.36f),
+                c.description, Mathf.RoundToInt(H * 0.0265f), new Color(0.82f, 0.85f, 0.92f, dim), TextAnchor.UpperLeft, false, true, false);
+
+            // Кнопка.
+            Rect b = CardButton(card);
+            if (unlocked)
+            {
+                DrawButtonRect(b, done ? "PLAY AGAIN" : "PLAY", done ? new Color(0.3f, 0.45f, 0.6f) : new Color(0.2f, 0.65f, 0.35f), 0.038f);
+            }
+            else
+            {
+                DrawButtonRect(b, "LOCKED", new Color(0.25f, 0.27f, 0.33f), 0.034f);
+                if (previous != null)
+                    UiKit.Text(new Rect(card.x + card.width * 0.06f, b.y - card.height * 0.075f, card.width * 0.88f, card.height * 0.06f),
+                        "Complete " + previous.displayName + " first", Mathf.RoundToInt(H * 0.0235f),
+                        new Color(0.9f, 0.7f, 0.4f), TextAnchor.MiddleCenter, false);
+            }
+        }
+
+        private void DrawButton(Rect r, string text, Color color, float fontFraction)
+        {
+            DrawButtonRect(r, text, color, fontFraction);
+        }
+
+        private static void DrawButtonRect(Rect r, string text, Color color, float fontFraction)
         {
             UiKit.PanelOutlined(r, color, new Color(1f, 1f, 1f, 0.25f), 2f, r.height * 0.3f);
-            UiKit.Text(r, text, Mathf.RoundToInt(Screen.height * 0.055f), Color.white);
+            UiKit.Text(r, text, Mathf.RoundToInt(Screen.height * fontFraction), Color.white);
         }
     }
 }

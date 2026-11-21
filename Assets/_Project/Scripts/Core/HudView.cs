@@ -252,7 +252,9 @@ namespace CorporateMeltdown.Core
             {
                 case GameState.Caught: title = "CAUGHT!"; subtitle = "tap to retry"; color = new Color(1f, 0.45f, 0.4f); break;
                 case GameState.GameOver: title = "GAME OVER"; subtitle = "tap to restart"; color = new Color(1f, 0.4f, 0.4f); break;
-                case GameState.Won: title = "YOU ESCAPED!"; subtitle = "tap to play again"; color = new Color(0.45f, 1f, 0.55f); break;
+                case GameState.Won:
+                    title = "YOU ESCAPED!";
+                    subtitle = GameSession.Current != null && ApartmentFlow.CanLoadApartment ? "tap to go home" : "tap to play again"; color = new Color(0.45f, 1f, 0.55f); break;
             }
 
             endOverlay.style.display = title == null ? DisplayStyle.None : DisplayStyle.Flex;

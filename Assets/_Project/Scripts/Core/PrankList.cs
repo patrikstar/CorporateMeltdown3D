@@ -28,6 +28,8 @@ namespace CorporateMeltdown.Core
 
         public static bool ConsumesTap(Vector2 screenPosition)
         {
+            if (PlanViewer.ConsumesTap(screenPosition) || StashViewer.ConsumesTap(screenPosition)) return true;
+            if (PauseMenu.ConsumesTap(screenPosition)) return true;
             if (active == null || active.pranks.Count == 0) return false;
             if (consumedFrame == Time.frameCount || active.open) return true;
             return active.FieldRect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));

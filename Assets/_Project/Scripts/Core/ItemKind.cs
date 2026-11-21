@@ -20,6 +20,17 @@ namespace CorporateMeltdown.Core
             }
         }
 
+        public static string Description(ItemKind kind)
+        {
+            switch (kind)
+            {
+                case ItemKind.BananaPeel: return "A slippery trap for any walkway. The boss falls hardest.";
+                case ItemKind.WetFloorSign: return "Spills a puddle and catches up to two people.";
+                case ItemKind.SaltShaker: return "Spoils the coffee machine for the first person who drinks.";
+                default: return "";
+            }
+        }
+
         /// <summary>Подсказка, что делать с выбранным предметом.</summary>
         public static string UseHint(ItemKind kind)
         {

@@ -14,6 +14,22 @@ namespace CorporateMeltdown.Core
         private static Texture2D downTex;
         private static GUIStyle textStyle;
 
+        /// <summary>Линия между двумя точками экрана (координаты OnGUI).</summary>
+        public static void Line(Vector2 a, Vector2 b, float thickness, Color color)
+        {
+            Vector2 d = b - a;
+            float len = d.magnitude;
+            if (len < 0.01f) return;
+
+            Matrix4x4 saved = GUI.matrix;
+            Color previous = GUI.color;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(a.x, a.y - thickness * 0.5f, len, thickness), Texture2D.whiteTexture);
+            GUI.color = previous;
+            GUI.matrix = saved;
+        }
+
         public static Texture2D HeartTexture
         {
             get { if (heartTex == null) heartTex = MakeTexture(64, HeartShape); return heartTex; }

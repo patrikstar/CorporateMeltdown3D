@@ -24,7 +24,7 @@ namespace CorporateMeltdown.Gameplay
             if (surface == null) return;
 
             var disabled = new System.Collections.Generic.List<Collider>();
-            foreach (AutoDoor door in FindObjectsByType<AutoDoor>(FindObjectsSortMode.None))
+            foreach (AutoDoor door in FindObjectsByType<AutoDoor>())
             {
                 foreach (Collider c in door.GetComponentsInChildren<Collider>())
                 {

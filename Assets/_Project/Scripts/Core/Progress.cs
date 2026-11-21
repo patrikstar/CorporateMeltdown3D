@@ -8,6 +8,8 @@ namespace CorporateMeltdown.Core
         public const string MainMenu = "MainMenu";
         public const string Tutorial = "Tutorial";
         public const string Office = "Office";
+        public const string Warmup = "Warmup";
+        public const string Apartment = "Apartment";
     }
 
     /// <summary>Прогресс игрока, который хранится между запусками.</summary>
@@ -34,6 +36,18 @@ namespace CorporateMeltdown.Core
         {
             if (IsPrankDone(id)) return;
             PlayerPrefs.SetInt("prank_done_" + id, 1);
+            PlayerPrefs.Save();
+        }
+
+        public static bool IsCompanyDone(string id)
+        {
+            return PlayerPrefs.GetInt("company_done_" + id, 0) == 1;
+        }
+
+        public static void SetCompanyDone(string id)
+        {
+            if (IsCompanyDone(id)) return;
+            PlayerPrefs.SetInt("company_done_" + id, 1);
             PlayerPrefs.Save();
         }
     }

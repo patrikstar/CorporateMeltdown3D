@@ -21,13 +21,21 @@ namespace CorporateMeltdown.EditorTools
             string sub = folder.Substring(folder.LastIndexOf('/') + 1);
             EnsureFolder("Assets/_Project/Data", sub);
 
-            string path = folder + "/" + fileName + ".asset";
+            return LoadOrCreate<T>(folder + "/" + fileName + ".asset");
+        }
+
+        /// <summary>
+        /// Загружает ассет или создаёт новый. Если файл есть, но скрипт не подцепился
+        /// (класс переносили между файлами), старый файл удаляется и создаётся заново.
+        /// </summary>
+        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
-            if (asset == null)
-            {
-                asset = ScriptableObject.CreateInstance<T>();
-                AssetDatabase.CreateAsset(asset, path);
-            }
+            if (asset != null) return asset;
+
+            if (System.IO.File.Exists(path)) AssetDatabase.DeleteAsset(path);
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
             return asset;
         }
 
@@ -81,6 +89,21 @@ namespace CorporateMeltdown.EditorTools
                     "Don't you have floors to clean?"
                 }
                 : new string[0];
+            p.chatterPhrases = ChatterFor("Boss");
+            Save(p);
+            return p;
+        }
+
+        /// <summary>Босс разминочного уровня: не замечает игрока, просто ходит и падает.</summary>
+        private static NpcProfile WarmupBossProfile()
+        {
+            NpcProfile p = Profile("WarmupBoss");
+            p.speed = 1.4f;
+            p.canSeePlayer = false;
+            p.slipStockDelta = -12f;
+            p.slipLabel = "BOSS SLIPPED!";
+            p.scoldsInsteadOfCatching = false;
+            p.scoldPhrases = new string[0];
             p.chatterPhrases = ChatterFor("Boss");
             Save(p);
             return p;
@@ -172,8 +195,87 @@ namespace CorporateMeltdown.EditorTools
             db.levels = new List<PrankDatabase.LevelEntry>
             {
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Tutorial, pranks = new List<PrankDefinition> { bananaTraining } },
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warmup, pranks = new List<PrankDefinition> { banana, wet } },
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm } }
             };
+            Save(db);
+            AssetDatabase.SaveAssets();
+            return db;
+        }
+
+        /// <summary>
+        /// PanelSettings для UI Toolkit с настоящей темой (Resources/HudPanelSettings). Если темы в проекте нет,
+        /// Ui.cs создаёт настройки в рантайме с пустой темой.
+        /// </summary>
+        public static void EnsurePanelSettings()
+        {
+            const string path = "Assets/_Project/Resources/HudPanelSettings.asset";
+            // Тема создаётся как обычный .tss с импортом встроенной темы Unity.
+            const string themePath = "Assets/_Project/UI/HudTheme.tss";
+            EnsureFolder("Assets/_Project", "UI");
+            if (!System.IO.File.Exists(themePath))
+            {
+                System.IO.File.WriteAllText(themePath, "@import url(\"unity-theme://default\");\n");
+                AssetDatabase.ImportAsset(themePath, ImportAssetOptions.ForceUpdate);
+            }
+
+            var theme = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.ThemeStyleSheet>(themePath);
+            if (theme == null)
+            {
+                Debug.LogWarning("HudTheme.tss could not be loaded as ThemeStyleSheet: HUD will use an empty runtime theme.");
+                return;
+            }
+
+            EnsureFolder("Assets/_Project", "Resources");
+            var ps = LoadOrCreate<UnityEngine.UIElements.PanelSettings>(path);
+            ps.themeStyleSheet = theme;
+            ps.scaleMode = UnityEngine.UIElements.PanelScaleMode.ScaleWithScreenSize;
+            ps.referenceResolution = new Vector2Int(1920, 1080);
+            ps.screenMatchMode = UnityEngine.UIElements.PanelScreenMatchMode.MatchWidthOrHeight;
+            ps.match = 1f;
+            ps.sortingOrder = 50f;
+            Save(ps);
+            AssetDatabase.SaveAssets();
+        }
+
+        // ---------- компании ----------
+
+        private static CompanyDefinition Company(string id, string name, string tagline, string description, int difficulty,
+            Color accent, string sceneName)
+        {
+            CompanyDefinition c = EnsureAsset<CompanyDefinition>("Assets/_Project/Data/Companies", "Company_" + id);
+            c.id = id;
+            c.displayName = name;
+            c.tagline = tagline;
+            c.description = description;
+            c.difficulty = difficulty;
+            c.accent = accent;
+            c.sceneName = sceneName;
+            Save(c);
+            return c;
+        }
+
+        /// <summary>Создаёт или обновляет компании и список CompanyDatabase в Assets/_Project/Resources.</summary>
+        public static CompanyDatabase EnsureCompanyDatabase()
+        {
+            CompanyDefinition garage = Company("garage", "Startup Garage",
+                "Warm-up shift",
+                "A tiny startup run from a rented garage: three rooms, four sleepy employees and one very confident boss. A perfect place to learn the basics of office pranking.",
+                1, new Color(0.45f, 0.85f, 0.55f), SceneNames.Warmup);
+            CompanyDefinition acme = Company("acme", "ACME Corp",
+                "The big league",
+                "A full-size corporate office with security, a secretary at the front desk and a boss who never sits still. Plenty of room for creative mischief, and plenty of ways to get caught.",
+                3, new Color(1f, 0.55f, 0.35f), SceneNames.Office);
+
+            garage.plan = GaragePlan();
+            acme.plan = AcmePlan();
+            Save(garage);
+            Save(acme);
+
+            EnsureFolder("Assets/_Project", "Resources");
+            const string path = "Assets/_Project/Resources/CompanyDatabase.asset";
+            CompanyDatabase db = LoadOrCreate<CompanyDatabase>(path);
+            db.companies = new List<CompanyDefinition> { garage, acme };
             Save(db);
             AssetDatabase.SaveAssets();
             return db;
