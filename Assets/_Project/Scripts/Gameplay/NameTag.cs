@@ -23,9 +23,21 @@ namespace CorporateMeltdown.Gameplay
             showRadius = radius;
         }
 
-        private void OnGUI()
+        private void OnEnable()
         {
-            if (string.IsNullOrEmpty(label) || Event.current.type != EventType.Repaint) return;
+            WorldLabelLayer.Ensure();
+            WorldLabelLayer.Tags.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            WorldLabelLayer.Tags.Remove(this);
+        }
+
+        /// <summary>Вызывается WorldLabelLayer в событии Repaint.</summary>
+        internal void DrawLabel()
+        {
+            if (string.IsNullOrEmpty(label)) return;
 
             if (cam == null) cam = Camera.main;
             if (cam == null || player == null) return;

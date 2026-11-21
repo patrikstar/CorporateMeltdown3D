@@ -73,14 +73,32 @@ namespace CorporateMeltdown.Core
             return textStyle;
         }
 
+        // Кэш измерений: подписи и облачка измеряются каждый кадр, а текст почти не меняется.
+        private static readonly System.Collections.Generic.Dictionary<(string, int, bool), Vector2> measureCache =
+            new System.Collections.Generic.Dictionary<(string, int, bool), Vector2>();
+        private static readonly System.Collections.Generic.Dictionary<(string, int, bool, int), float> heightCache =
+            new System.Collections.Generic.Dictionary<(string, int, bool, int), float>();
+
         public static Vector2 Measure(string text, int fontSize, bool bold = true)
         {
-            return Style(fontSize, TextAnchor.MiddleCenter, bold, false).CalcSize(new GUIContent(text));
+            var key = (text, fontSize, bold);
+            if (measureCache.TryGetValue(key, out Vector2 cached)) return cached;
+
+            if (measureCache.Count > 512) measureCache.Clear();
+            Vector2 size = Style(fontSize, TextAnchor.MiddleCenter, bold, false).CalcSize(new GUIContent(text));
+            measureCache[key] = size;
+            return size;
         }
 
         public static float MeasureHeight(string text, int fontSize, float width, bool bold = false)
         {
-            return Style(fontSize, TextAnchor.UpperLeft, bold, true).CalcHeight(new GUIContent(text), width);
+            var key = (text, fontSize, bold, Mathf.RoundToInt(width));
+            if (heightCache.TryGetValue(key, out float cached)) return cached;
+
+            if (heightCache.Count > 512) heightCache.Clear();
+            float h = Style(fontSize, TextAnchor.UpperLeft, bold, true).CalcHeight(new GUIContent(text), width);
+            heightCache[key] = h;
+            return h;
         }
 
         /// <summary>Текст с мягкой тенью. color задаёт цвет и прозрачность.</summary>

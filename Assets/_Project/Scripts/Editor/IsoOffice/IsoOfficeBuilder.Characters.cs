@@ -133,6 +133,50 @@ namespace CorporateMeltdown.EditorTools
             return t;
         }
 
+        /// <summary>
+        /// Склеивает меши прямых детей узла по материалам: вместо десятков рендереров остаётся по одному на материал.
+        /// Дочерние узлы-суставы (руки, ноги, группы аксессуаров) не трогает: они склеиваются отдельно.
+        /// Модель персонажа без коллайдеров, поэтому это безопасно и сильно снижает число draw-вызовов.
+        /// </summary>
+        private static void MergeChildMeshes(Transform node)
+        {
+            var groups = new Dictionary<Material, List<MeshFilter>>();
+            foreach (Transform child in node)
+            {
+                var mf = child.GetComponent<MeshFilter>();
+                var mr = child.GetComponent<MeshRenderer>();
+                if (mf == null || mr == null || mf.sharedMesh == null) continue;
+
+                if (!groups.TryGetValue(mr.sharedMaterial, out List<MeshFilter> list))
+                {
+                    list = new List<MeshFilter>();
+                    groups[mr.sharedMaterial] = list;
+                }
+                list.Add(mf);
+            }
+
+            Matrix4x4 toNode = node.worldToLocalMatrix;
+            foreach (KeyValuePair<Material, List<MeshFilter>> g in groups)
+            {
+                var combine = new CombineInstance[g.Value.Count];
+                for (int i = 0; i < combine.Length; i++)
+                {
+                    combine[i].mesh = g.Value[i].sharedMesh;
+                    combine[i].transform = toNode * g.Value[i].transform.localToWorldMatrix;
+                }
+
+                var mesh = new Mesh { name = "CharacterMerged" };
+                mesh.CombineMeshes(combine, true, true);
+
+                var go = new GameObject("Merged_" + g.Key.name, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(node, false);
+                go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                go.GetComponent<MeshRenderer>().sharedMaterial = g.Key;
+
+                foreach (MeshFilter mf in g.Value) Object.DestroyImmediate(mf.gameObject);
+            }
+        }
+
         /// <summary>Строит человечка из кубов и сфер высотой около 1.8 м. Нос смотрит по +Z. Без коллайдеров.</summary>
         private static void BuildHumanoid(Transform parent, HumanoidLook look, bool seated)
         {
@@ -257,6 +301,15 @@ namespace CorporateMeltdown.EditorTools
                 Part(wigRoot, PrimitiveType.Sphere, new Vector3(0f, 1.84f, -0.03f), new Vector3(0.46f, 0.28f, 0.46f), hair);
                 Part(wigRoot, PrimitiveType.Sphere, new Vector3(-0.2f, 1.7f, -0.03f), new Vector3(0.18f, 0.2f, 0.2f), hair);
                 Part(wigRoot, PrimitiveType.Sphere, new Vector3(0.2f, 1.7f, -0.03f), new Vector3(0.18f, 0.2f, 0.2f), hair);
+            }
+
+            // Склейка мешей: по одному рендереру на материал для корпуса, каждой конечности и каждой группы аксессуаров.
+            MergeChildMeshes(model);
+            foreach (Transform limb in new[] { armL, armR, hipL, hipR, kneeL, kneeR }) MergeChildMeshes(limb);
+            foreach (string groupName in new[] { "Cap", "Tie", "Glasses", "Wig" })
+            {
+                Transform group = model.Find(groupName);
+                if (group != null) MergeChildMeshes(group);
             }
 
             // Игрок: помечаем цветные части, чтобы их можно было перекрасить костюмом в рантайме.

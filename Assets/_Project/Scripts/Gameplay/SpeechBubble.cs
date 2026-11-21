@@ -27,10 +27,21 @@ namespace CorporateMeltdown.Gameplay
             text = null;
         }
 
-        private void OnGUI()
+        private void OnEnable()
+        {
+            WorldLabelLayer.Ensure();
+            WorldLabelLayer.Bubbles.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            WorldLabelLayer.Bubbles.Remove(this);
+        }
+
+        /// <summary>Вызывается WorldLabelLayer в событии Repaint.</summary>
+        internal void DrawBubble()
         {
             if (string.IsNullOrEmpty(text) || Time.time > until) return;
-            if (Event.current.type != EventType.Repaint) return;
 
             if (cam == null) cam = Camera.main;
             if (cam == null) return;
