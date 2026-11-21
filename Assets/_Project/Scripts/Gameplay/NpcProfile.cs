@@ -31,6 +31,11 @@ namespace CorporateMeltdown.Gameplay
         public float slipStockDelta = -1f;
         public string slipLabel = "OOPS!";
 
+        [Header("Daily routine")]
+        public NpcRoutineKind routine = NpcRoutineKind.None;
+        public float routineMinInterval = 25f;
+        public float routineMaxInterval = 60f;
+
         [Header("Dialogue")]
         [Tooltip("true: вместо поимки игрока останавливается и ругается")]
         public bool scoldsInsteadOfCatching;

@@ -177,6 +177,8 @@ namespace CorporateMeltdown.EditorTools
             // Лобби и ресепшен.
             Box("ReceptionDesk", new Vector3(-12f, 0.55f, -12f), new Vector3(5f, 1.1f, 1f), deskMat);
             Box("LobbySofa", new Vector3(-17f, 0.25f, -9f), new Vector3(3f, 0.5f, 0.9f), partMat);
+            AddSeat(new Vector3(-17.7f, 0f, -9.1f), 180f, SeatKind.Sofa, 0.05f);
+            AddSeat(new Vector3(-16.3f, 0f, -9.1f), 180f, SeatKind.Sofa, 0.05f);
 
             // Кабинет босса.
             Box("BossDesk", new Vector3(-14f, 0.4f, 9f), new Vector3(3f, 0.8f, 1.4f), deskMat);

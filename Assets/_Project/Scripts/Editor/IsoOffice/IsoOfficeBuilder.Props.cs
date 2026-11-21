@@ -37,6 +37,7 @@ namespace CorporateMeltdown.EditorTools
         /// <summary>Стул: сиденье, спинка и стойка. Человек сидит лицом по направлению yaw, спинка сзади. Без коллайдеров.</summary>
         private static void Chair(Vector3 floorPos, float yaw)
         {
+            AddSeat(floorPos, yaw, SeatKind.Chair, 0f);
             Transform g = Group("Chair", floorPos, yaw);
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.45f, 0f), new Vector3(0.5f, 0.08f, 0.5f), chairMat);
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.75f, -0.22f), new Vector3(0.5f, 0.55f, 0.07f), chairMat);
@@ -51,6 +52,30 @@ namespace CorporateMeltdown.EditorTools
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.1f, -0.2f), new Vector3(0.08f, 0.2f, 0.08f), monitorMat);
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.015f, 0.12f), new Vector3(0.42f, 0.03f, 0.14f), keyboardMat);
             Part(g, PrimitiveType.Cube, new Vector3(0.6f, 0.2f, -0.2f), new Vector3(0.18f, 0.4f, 0.3f), monitorMat);
+        }
+
+        /// <summary>Место для сидения: объект с триггером под тап. yaw задаёт, куда смотрит сидящий.</summary>
+        /// <summary>Точка, куда сотрудники ходят по делам (кулер, кофе, туалет). Ставить на пол в проходимом месте.</summary>
+        private static void AddRoutinePoint(string name, Vector3 floorPos, RoutineKind kind, params string[] lines)
+        {
+            var go = new GameObject("Routine_" + name);
+            go.transform.SetParent(root, false);
+            go.transform.position = floorPos;
+            go.AddComponent<RoutinePoint>().Configure(kind, kind == RoutineKind.Restroom ? 8f : 5f, kind == RoutineKind.Restroom ? 14f : 9f, lines);
+        }
+
+        private static void AddSeat(Vector3 floorPos, float yaw, SeatKind kind, float sitHeight)
+        {
+            var go = new GameObject(kind + " Seat");
+            go.transform.SetParent(root, false);
+            go.transform.SetPositionAndRotation(floorPos, Quaternion.Euler(0f, yaw, 0f));
+
+            var col = go.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.center = new Vector3(0f, 0.55f, 0f);
+            col.size = kind == SeatKind.Chair ? new Vector3(0.8f, 1.1f, 0.8f) : new Vector3(1.2f, 1.1f, 1.0f);
+
+            go.AddComponent<Seat>().Configure(kind, sitHeight);
         }
 
         private static void Plant(Vector3 floorPos)

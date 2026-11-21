@@ -252,6 +252,9 @@ namespace CorporateMeltdown.EditorTools
             npc.Configure(steps, player, cone, (LayerMask)(~0));
             npc.ApplyProfile(profile);
 
+            if (profile.routine != NpcRoutineKind.None)
+                t.gameObject.AddComponent<NpcRoutine>().Configure(profile.routine, profile.routineMinInterval, profile.routineMaxInterval);
+
             t.gameObject.AddComponent<NameTag>().Configure(LabelFor(name), player);
         }
 

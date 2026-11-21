@@ -103,6 +103,8 @@ namespace CorporateMeltdown.EditorTools
             }
             Box("Cabinet", new Vector3(9.5f, 0.8f, -7.4f), new Vector3(2.5f, 1.6f, 0.5f), partMat);
             Box("LobbySofa", new Vector3(-10.5f, 0.25f, -0.2f), new Vector3(0.9f, 0.5f, 2.2f), partMat);
+            AddSeat(new Vector3(-10.5f, 0f, -0.8f), 90f, SeatKind.Sofa, 0.05f);
+            AddSeat(new Vector3(-10.5f, 0f, 0.4f), 90f, SeatKind.Sofa, 0.05f);
             Plant(new Vector3(-11f, 0f, -7f));
             Plant(new Vector3(11f, 0f, -0.8f));
             Plant(new Vector3(0f, 0f, 1.2f));
@@ -119,6 +121,9 @@ namespace CorporateMeltdown.EditorTools
             Box("Fridge", new Vector3(10.8f, 0.9f, 7.2f), new Vector3(0.9f, 1.8f, 0.9f), wallMat);
             Cylinder("RoundTable", new Vector3(3.2f, 0f, 5f), 0.8f, 0.8f, deskMat);
             Cylinder("WaterCooler", new Vector3(11f, 0f, 4.2f), 0.3f, 1.1f, coolerMat);
+
+            AddRoutinePoint("Cooler", new Vector3(11f, 0f, 3.4f), RoutineKind.Water, "Hydration time.");
+            AddRoutinePoint("Kitchen", new Vector3(6f, 0f, 6.5f), RoutineKind.Coffee, "Need coffee...");
 
             BuildBanana(new Vector3(6f, 1.15f, 7.5f));
             BuildWetSignPickup(new Vector3(10.2f, 0.7f, 3.2f));

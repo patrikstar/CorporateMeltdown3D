@@ -24,6 +24,9 @@ MonoBehaviour:
   investigateWait: 3
   slipStockDelta: -3
   slipLabel: GUARD DOWN!
+  routine: 0
+  routineMinInterval: 25
+  routineMaxInterval: 60
   scoldsInsteadOfCatching: 0
   scoldPhrases: []
   scoldCooldown: 8

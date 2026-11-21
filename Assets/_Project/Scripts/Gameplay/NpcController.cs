@@ -85,6 +85,8 @@ namespace CorporateMeltdown.Gameplay
         private float baseSpeed;
         private float arriveWait = -1f;
         private bool ready;
+        private HumanoidAnimator animator;
+        private Seat currentSeat;
 
         public NpcState State { get; private set; } = NpcState.Patrol;
         public float SlipStockDelta => slipStockDelta;
@@ -139,6 +141,8 @@ namespace CorporateMeltdown.Gameplay
             foreach (Transform child in transform)
                 if (child != visual) kids.Add(child);
             foreach (Transform child in kids) child.SetParent(visual, true);
+
+            animator = GetComponentInChildren<HumanoidAnimator>();
         }
 
         private void OnEnable()
@@ -151,6 +155,7 @@ namespace CorporateMeltdown.Gameplay
 
         private void OnDisable()
         {
+            ReleaseSeat();
             All.Remove(this);
             AutoDoor.Actors.Remove(transform);
             GameEvents.PrankScored -= OnPrankScored;
@@ -241,6 +246,38 @@ namespace CorporateMeltdown.Gameplay
             SendTo(position, speedMultiplier, waitAfter);
         }
 
+        /// <summary>Сходить по делам (кулер, кофемашина, туалет): встаёт, идёт, ждёт и возвращается к маршруту.</summary>
+        public void GoOnErrand(Vector3 position, float waitSeconds, float speedMultiplier = 1f)
+        {
+            if (!ready || dormant) return;
+            if (State != NpcState.Waiting && State != NpcState.Patrol) return;
+
+            ReleaseSeat();
+            if (animator != null) animator.StandUp();
+            SendTo(position, speedMultiplier, waitSeconds);
+        }
+
+        /// <summary>Присесть на свободное место на время: идёт к месту, садится и через seconds идёт дальше по маршруту.</summary>
+        public bool SitOn(Seat seat, float seconds)
+        {
+            if (!ready || dormant || seat == null || animator == null || seat.IsOccupied) return false;
+            if (State != NpcState.Waiting && State != NpcState.Patrol) return false;
+
+            ReleaseSeat();
+            currentSeat = seat;
+            seat.Reservation = this;
+            animator.SitAt(seat.transform.position, seat.Yaw);
+            SendTo(seat.transform.position, 1f, seconds);
+            return true;
+        }
+
+        private void ReleaseSeat()
+        {
+            if (currentSeat == null) return;
+            if (currentSeat.Reservation == this) currentSeat.Reservation = null;
+            currentSeat = null;
+        }
+
         /// <summary>Эвакуация: встаёт из-за стола, бежит в точку сбора, ждёт и возвращается к своему маршруту.</summary>
         public void Evacuate(Vector3 assemblyPoint, float waitSeconds)
         {
@@ -270,6 +307,16 @@ namespace CorporateMeltdown.Gameplay
         private void GoToCurrent()
         {
             if (route.Count == 0 || route[index].point == null) return;
+
+            // Если идти далеко, встаём и отпускаем временное место. Рабочий за своим столом (цель рядом) остаётся сидеть.
+            Vector3 toPoint = route[index].point.position - transform.position;
+            toPoint.y = 0f;
+            if (toPoint.magnitude > 0.8f)
+            {
+                ReleaseSeat();
+                if (animator != null) animator.StandUp();
+            }
+
             agent.isStopped = false;
             agent.speed = baseSpeed;
             agent.SetDestination(route[index].point.position);
@@ -440,6 +487,14 @@ namespace CorporateMeltdown.Gameplay
 
             if (flat.magnitude > viewDistance) return false;
             if (Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
+
+            // Сидящего игрока не замечают те, кто смотрит ему в спину.
+            PlayerController pc = PlayerController.Instance;
+            if (pc != null && pc.IsSeated && target == pc.transform)
+            {
+                Vector3 toNpc = -flat;
+                if (toNpc.sqrMagnitude > 0.01f && Vector3.Dot(target.forward, toNpc.normalized) < -0.25f) return false;
+            }
 
             return !Physics.Linecast(eye, aim, sightBlockers, QueryTriggerInteraction.Ignore);
         }

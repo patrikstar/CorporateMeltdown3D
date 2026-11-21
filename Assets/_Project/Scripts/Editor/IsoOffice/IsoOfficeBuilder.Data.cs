@@ -139,6 +139,9 @@ namespace CorporateMeltdown.EditorTools
             p.speed = 1.5f;
             p.slipStockDelta = -1f;
             p.slipLabel = "OOPS!";
+            p.routine = NpcRoutineKind.Worker;
+            p.routineMinInterval = 25f;
+            p.routineMaxInterval = 60f;
             p.chatterPhrases = ChatterFor("Worker");
             Save(p);
             return p;
@@ -150,6 +153,9 @@ namespace CorporateMeltdown.EditorTools
             p.speed = 1.6f;
             p.slipStockDelta = -1f;
             p.slipLabel = "OOPS!";
+            p.routine = NpcRoutineKind.Walker;
+            p.routineMinInterval = 20f;
+            p.routineMaxInterval = 45f;
             p.chatterPhrases = ChatterFor("Runner");
             Save(p);
             return p;

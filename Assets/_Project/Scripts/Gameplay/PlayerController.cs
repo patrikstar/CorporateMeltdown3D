@@ -30,6 +30,11 @@ namespace CorporateMeltdown.Gameplay
         private Vector3 placePoint;
         private ItemKind placeKind;
         private PrankTarget pendingTarget;
+        private Seat seat;
+
+        public static PlayerController Instance { get; private set; }
+
+        public bool IsSeated => seat != null;
 
         public void Configure(Material peel, Material wet)
         {
@@ -39,7 +44,71 @@ namespace CorporateMeltdown.Gameplay
 
         private void Awake()
         {
+            Instance = this;
             agent = GetComponent<NavMeshAgent>();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        // ---------- сидение ----------
+
+        /// <summary>Сесть на стул, диван или кровать. Агент отключается, пока игрок сидит.</summary>
+        public void Sit(Seat target)
+        {
+            if (target == null || seat == target) return;
+            if (seat != null) Stand();
+
+            pending = Pending.None;
+            pendingPickup = null;
+            pendingTarget = null;
+            if (agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+
+            seat = target;
+            seat.Occupant = transform;
+            agent.enabled = false;
+            transform.SetPositionAndRotation(seat.SitPosition, Quaternion.Euler(0f, seat.Yaw, 0f));
+
+            HumanoidAnimator anim = GetComponentInChildren<HumanoidAnimator>();
+            if (anim != null) anim.SetSeated(true, seat.Kind == SeatKind.Chair);
+        }
+
+        /// <summary>Встать с места и включить навигацию.</summary>
+        public void Stand()
+        {
+            if (seat == null) return;
+
+            Vector3 stand = seat.StandPosition;
+            if (NavMesh.SamplePosition(stand, out NavMeshHit hit, 2f, NavMesh.AllAreas)) stand = hit.position;
+
+            seat.Occupant = null;
+            seat = null;
+
+            transform.position = stand;
+            agent.enabled = true;
+            if (!agent.isOnNavMesh) agent.Warp(stand);
+
+            HumanoidAnimator anim = GetComponentInChildren<HumanoidAnimator>();
+            if (anim != null) anim.SetSeated(false);
+        }
+
+        private void OnGUI()
+        {
+            if (seat == null || Event.current.type != EventType.Repaint) return;
+
+            float H = Screen.height;
+            int fs = Mathf.RoundToInt(H * 0.03f);
+            string text = NpcController.All.Count > 0
+                ? "Sitting: hidden from anyone behind you. Tap the floor to stand up."
+                : "Tap the floor to stand up.";
+            Vector2 size = UiKit.Measure(text, fs);
+            float w = size.x + fs * 1.4f;
+            float h = fs * 1.7f;
+            var r = new Rect((Screen.width - w) * 0.5f, H * 0.74f, w, h);
+            UiKit.PanelOutlined(r, new Color(0.07f, 0.08f, 0.12f, 0.85f), new Color(0.45f, 1f, 0.55f, 0.5f), 2f, h * 0.45f);
+            UiKit.Text(r, text, fs, new Color(0.7f, 1f, 0.75f));
         }
 
         private void Start()
@@ -118,11 +187,13 @@ namespace CorporateMeltdown.Gameplay
                     d.y = 0f;
                     if (d.magnitude <= pendingTarget.Reach)
                     {
-                        bool used = pendingTarget.TryUse();
-                        if (used && pendingTarget.NeedsItem && Inventory.Instance != null)
+                        // TryUse может сбросить pendingTarget (например, игрок сел), поэтому берём локальную копию.
+                        PrankTarget used = pendingTarget;
+                        bool ok = used.TryUse();
+                        if (ok && used.NeedsItem && Inventory.Instance != null)
                             Inventory.Instance.ConsumeSelected();
 
-                        agent.ResetPath();
+                        if (agent.enabled && agent.isOnNavMesh) agent.ResetPath();
                         pending = Pending.None;
                         pendingTarget = null;
                     }
@@ -143,6 +214,15 @@ namespace CorporateMeltdown.Gameplay
 
             Inventory inventory = Inventory.Instance;
             if (inventory != null && inventory.TryHandleTap(screenPosition)) return;
+
+            // Сидящий игрок: тап по своему месту ничего не делает, любой другой тап сначала поднимает его.
+            if (seat != null)
+            {
+                if (cam == null) cam = Camera.main;
+                if (cam == null) return;
+                if (FindTarget(cam.ScreenPointToRay(screenPosition)) == seat) return;
+                Stand();
+            }
 
             if (!agent.enabled || !agent.isOnNavMesh) return;
 

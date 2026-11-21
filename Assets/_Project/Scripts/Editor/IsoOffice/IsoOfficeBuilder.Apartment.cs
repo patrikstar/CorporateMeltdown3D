@@ -106,10 +106,14 @@ namespace CorporateMeltdown.EditorTools
             Box("TV", new Vector3(-3f, 1.1f, 5.7f), new Vector3(1.5f, 0.85f, 0.08f), monitorMat);
             Box("Sofa", new Vector3(-3f, 0.3f, 1.4f), new Vector3(3f, 0.6f, 1f), ColorMat(Col(0x7a5c7a)));
             Box("SofaBack", new Vector3(-3f, 0.75f, 0.95f), new Vector3(3f, 0.9f, 0.22f), ColorMat(Col(0x6a4d6a)));
+            AddSeat(new Vector3(-3.7f, 0f, 1.45f), 0f, SeatKind.Sofa, 0.05f);
+            AddSeat(new Vector3(-2.3f, 0f, 1.45f), 0f, SeatKind.Sofa, 0.05f);
             Cylinder("CoffeeTable", new Vector3(-3f, 0f, 3.2f), 0.55f, 0.4f, deskMat);
 
             // Спальная зона у окна.
             Box("Bed", new Vector3(6.5f, 0.3f, 3.6f), new Vector3(2.2f, 0.6f, 3.2f), ColorMat(Col(0x4a6a8a)));
+            AddSeat(new Vector3(5.9f, 0f, 3.0f), 270f, SeatKind.Bed, 0.2f);
+            AddSeat(new Vector3(5.9f, 0f, 4.2f), 270f, SeatKind.Bed, 0.2f);
             Box("Pillow", new Vector3(6.5f, 0.68f, 4.9f), new Vector3(1.4f, 0.16f, 0.5f), white);
             Box("Blanket", new Vector3(6.5f, 0.64f, 3.1f), new Vector3(2.1f, 0.08f, 2f), ColorMat(Col(0x8aa7c7)));
             Box("Nightstand", new Vector3(8.3f, 0.3f, 5f), new Vector3(0.8f, 0.6f, 0.8f), deskMat);
