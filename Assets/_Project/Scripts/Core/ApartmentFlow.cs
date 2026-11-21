@@ -12,12 +12,14 @@ namespace CorporateMeltdown.Core
     {
         public static event Action PlanRequested;
         public static event Action StashRequested;
+        public static event Action WardrobeRequested;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             PlanRequested = null;
             StashRequested = null;
+            WardrobeRequested = null;
         }
 
         public static bool CanLoadApartment => Application.CanStreamedLevelBeLoaded(SceneNames.Apartment);
@@ -60,6 +62,12 @@ namespace CorporateMeltdown.Core
         {
             if (PlanRequested != null) PlanRequested();
             else ApartmentHud.Toast("Office plan: coming soon");
+        }
+
+        public static void RequestWardrobe()
+        {
+            if (WardrobeRequested != null) WardrobeRequested();
+            else ApartmentHud.Toast("Wardrobe: coming soon");
         }
 
         public static void RequestStash()

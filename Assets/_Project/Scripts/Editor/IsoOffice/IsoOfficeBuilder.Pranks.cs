@@ -57,8 +57,6 @@ namespace CorporateMeltdown.EditorTools
         {
             AddRoutinePoint("Coffee", new Vector3(6.4f, 0f, 12.2f), RoutineKind.Coffee, "Need coffee...", "Mmm, caffeine.");
             AddRoutinePoint("Cooler", new Vector3(13.2f, 0f, 4.3f), RoutineKind.Water, "Hydration time.", "Ahh, cold water.");
-            AddRoutinePoint("ToiletM", new Vector3(-6f, 0f, -9.5f), RoutineKind.Restroom);
-            AddRoutinePoint("ToiletW", new Vector3(-2f, 0f, -9.5f), RoutineKind.Restroom);
 
             // Кофемашина: триггер для тапа, индикатор меняет цвет, когда в ней соль.
             var coffee = new GameObject("CoffeeMachine Target");

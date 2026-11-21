@@ -42,7 +42,7 @@ namespace CorporateMeltdown.EditorTools
 
             Box("Floor", new Vector3(0f, -0.05f, 0f), new Vector3(ApHalfX * 2f, 0.1f, ApHalfZ * 2f), ColorMat(Col(0x9b7b5a)));
             Rug("Rug_Living", -3f, 2.2f, 5.6f, 3.6f, ColorMat(Col(0x5b6b8c)));
-            Rug("Rug_Bed", 6.5f, 3.4f, 3.4f, 4.6f, ColorMat(Col(0x7d8f6a)));
+            Rug("Rug_Bed", 5.3f, 3.4f, 3.4f, 4.6f, ColorMat(Col(0x7d8f6a)));
 
             Wall("Back_Z", -ApHalfX, ApHalfZ, ApHalfX, ApHalfZ, Tall, wallMat);
             Wall("Back_X", ApHalfX, -ApHalfZ, ApHalfX, ApHalfZ, Tall, wallMat);
@@ -58,6 +58,7 @@ namespace CorporateMeltdown.EditorTools
             var systems = new GameObject("Systems");
             systems.AddComponent<GameInput>();
             systems.AddComponent<ApartmentHud>();
+            systems.AddComponent<WardrobeViewer>();
             systems.AddComponent<StashViewer>().SetIcons(new List<Inventory.ItemIconEntry>
             {
                 new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) },
@@ -111,11 +112,11 @@ namespace CorporateMeltdown.EditorTools
             Cylinder("CoffeeTable", new Vector3(-3f, 0f, 3.2f), 0.55f, 0.4f, deskMat);
 
             // Спальная зона у окна.
-            Box("Bed", new Vector3(6.5f, 0.3f, 3.6f), new Vector3(2.2f, 0.6f, 3.2f), ColorMat(Col(0x4a6a8a)));
-            AddSeat(new Vector3(5.9f, 0f, 3.0f), 270f, SeatKind.Bed, 0.2f);
-            AddSeat(new Vector3(5.9f, 0f, 4.2f), 270f, SeatKind.Bed, 0.2f);
-            Box("Pillow", new Vector3(6.5f, 0.68f, 4.9f), new Vector3(1.4f, 0.16f, 0.5f), white);
-            Box("Blanket", new Vector3(6.5f, 0.64f, 3.1f), new Vector3(2.1f, 0.08f, 2f), ColorMat(Col(0x8aa7c7)));
+            Box("Bed", new Vector3(5.3f, 0.3f, 3.6f), new Vector3(2.2f, 0.6f, 3.2f), ColorMat(Col(0x4a6a8a)));
+            AddSeat(new Vector3(4.7f, 0f, 3.0f), 270f, SeatKind.Bed, 0.2f);
+            AddSeat(new Vector3(4.7f, 0f, 4.2f), 270f, SeatKind.Bed, 0.2f);
+            Box("Pillow", new Vector3(5.3f, 0.68f, 4.9f), new Vector3(1.4f, 0.16f, 0.5f), white);
+            Box("Blanket", new Vector3(5.3f, 0.64f, 3.1f), new Vector3(2.1f, 0.08f, 2f), ColorMat(Col(0x8aa7c7)));
             Box("Nightstand", new Vector3(8.3f, 0.3f, 5f), new Vector3(0.8f, 0.6f, 0.8f), deskMat);
             Cylinder("NightLamp", new Vector3(8.3f, 0.6f, 5f), 0.12f, 0.35f, ColorMat(Col(0xf5d77a)));
             GameObject window = Box("Window", new Vector3(5f, 1.7f, 5.93f), new Vector3(2f, 1.3f, 0.05f), glassMat);
@@ -131,6 +132,14 @@ namespace CorporateMeltdown.EditorTools
             // Кухонный уголок.
             Box("KitchenCounter", new Vector3(8.4f, 0.5f, -4.4f), new Vector3(1f, 1f, 2f), deskMat);
             Box("Fridge", new Vector3(8.4f, 0.9f, -2.7f), new Vector3(0.9f, 1.8f, 0.9f), wallMat);
+
+            // Шкаф для одежды: у восточной стены, на расстоянии от шкафа со снаряжением (кровать сдвинута к окну).
+            Box("ClothesWardrobe", new Vector3(8.3f, 1.15f, 3.3f), new Vector3(1.2f, 2.3f, 0.9f), ColorMat(Col(0x8a5a8a)));
+            Box("ClothesWardrobeTop", new Vector3(8.3f, 2.33f, 3.3f), new Vector3(1.3f, 0.06f, 0.95f), ColorMat(Col(0x6e466e)));
+            Box("ClothesWardrobeSeam", new Vector3(7.69f, 1.15f, 3.3f), new Vector3(0.02f, 2.1f, 0.03f), dark);
+            Box("ClothesHandleA", new Vector3(7.68f, 1.1f, 3.2f), new Vector3(0.03f, 0.3f, 0.03f), ColorMat(Col(0xb8c0c8)));
+            Box("ClothesHandleB", new Vector3(7.68f, 1.1f, 3.4f), new Vector3(0.03f, 0.3f, 0.03f), ColorMat(Col(0xb8c0c8)));
+            Box("ClothesSleeve", new Vector3(7.68f, 0.42f, 3.52f), new Vector3(0.03f, 0.5f, 0.2f), ColorMat(Col(0xf1c40f)));
 
             Plant(new Vector3(-8.2f, 0f, 5.2f));
             Plant(new Vector3(3.2f, 0f, 5.3f));
@@ -149,10 +158,15 @@ namespace CorporateMeltdown.EditorTools
                 new Color(0.5f, 0.8f, 1f), new Vector3(-1.9f, 3.1f, 1.5f), 2.4f,
                 new Vector3(-1.9f, 1.2f, 1.1f), new Vector3(3.4f, 2.6f, 2.2f));
 
+            // Шкаф для одежды: выбор костюма.
+            Hotspot("Hotspot_Wardrobe", new Vector3(7.0f, 0f, 3.3f), HotspotKind.Wardrobe, "WARDROBE: OUTFITS",
+                new Color(0.9f, 0.6f, 1f), new Vector3(1.3f, 2.9f, 0f), 2.2f,
+                new Vector3(1.3f, 1.2f, 0f), new Vector3(1.7f, 2.4f, 0.9f));
+
             // Шкаф со снаряжением.
-            Hotspot("Hotspot_Stash", new Vector3(6.6f, 0f, -0.2f), HotspotKind.Stash, "GEAR",
+            Hotspot("Hotspot_Stash", new Vector3(6.6f, 0f, -0.2f), HotspotKind.Stash, "GEAR CLOSET",
                 new Color(1f, 0.7f, 0.4f), new Vector3(1.7f, 2.7f, 0f), 2.4f,
-                new Vector3(1.6f, 1.2f, 0f), new Vector3(2.6f, 2.4f, 3f));
+                new Vector3(1.6f, 1.2f, 0f), new Vector3(2.4f, 2.4f, 2.4f));
         }
 
         private static void Hotspot(string name, Vector3 pos, HotspotKind kind, string label, Color accent,

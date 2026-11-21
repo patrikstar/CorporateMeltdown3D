@@ -26,6 +26,7 @@ namespace CorporateMeltdown.Core
             instance = this;
             if (GetComponent<PlanViewer>() == null) gameObject.AddComponent<PlanViewer>();
             if (GetComponent<StashViewer>() == null) gameObject.AddComponent<StashViewer>();
+            if (GetComponent<WardrobeViewer>() == null) gameObject.AddComponent<WardrobeViewer>();
         }
 
         private void OnDisable()

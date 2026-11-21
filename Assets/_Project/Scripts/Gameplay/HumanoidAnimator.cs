@@ -17,6 +17,8 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private Transform armR;
         [SerializeField] private bool seated;
 
+        // Множитель к stepRate: общий «темп» шагов без пересборки сцен (в сценах stepRate уже сериализован).
+        private const float StepRateScale = 0.6f;
         [SerializeField] private float stepRate = 4.5f;
         [SerializeField] private float legSwing = 35f;
         [SerializeField] private float armSwing = 30f;
@@ -154,7 +156,7 @@ namespace CorporateMeltdown.Gameplay
             if (agent != null && agent.enabled && agent.isOnNavMesh) speed = agent.velocity.magnitude;
 
             blend = Mathf.MoveTowards(blend, Mathf.Clamp01(speed / 1.2f), Time.deltaTime * 6f);
-            phase += speed * stepRate * Time.deltaTime;
+            phase += speed * stepRate * StepRateScale * Time.deltaTime;
 
             float s = Mathf.Sin(phase);
             float knee = Mathf.Max(0f, Mathf.Cos(phase)) * 45f * blend;

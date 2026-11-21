@@ -4,7 +4,7 @@ using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
-    public enum HotspotKind { Door, PlanBoard, Stash }
+    public enum HotspotKind { Door, PlanBoard, Stash, Wardrobe }
 
     /// <summary>
     /// Точка взаимодействия в квартире. Переиспользует механику PrankTarget: тап по триггеру, игрок
@@ -50,6 +50,7 @@ namespace CorporateMeltdown.Gameplay
                 case HotspotKind.Door: ApartmentFlow.StartLevel(); break;
                 case HotspotKind.PlanBoard: ApartmentFlow.RequestPlan(); break;
                 case HotspotKind.Stash: ApartmentFlow.RequestStash(); break;
+                case HotspotKind.Wardrobe: ApartmentFlow.RequestWardrobe(); break;
             }
             return true;
         }

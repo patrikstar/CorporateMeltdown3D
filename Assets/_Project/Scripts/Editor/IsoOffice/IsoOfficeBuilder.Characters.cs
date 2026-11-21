@@ -20,7 +20,9 @@ namespace CorporateMeltdown.EditorTools
         private struct HumanoidLook
         {
             public Color shirt, pants, skin, hair, accent;
-            public bool female, tie, cap;
+            public bool female, tie, cap, glasses, badge, wig, customizable;
+            public float build;      // ширина корпуса, 0 = стандарт (1.0)
+            public int hairStyle;    // 0 короткие, 1 лысина, 2 кудри, 3 пучок (для женщин)
         }
 
         private static readonly Dictionary<string, Material> colorMats = new Dictionary<string, Material>();
@@ -53,7 +55,8 @@ namespace CorporateMeltdown.EditorTools
             return new HumanoidLook
             {
                 shirt = new Color(0.2f, 0.75f, 0.95f), pants = new Color(0.15f, 0.2f, 0.4f),
-                skin = Skins[1], hair = Hairs[1], cap = true, accent = new Color(0.1f, 0.4f, 0.7f)
+                skin = Skins[1], hair = Hairs[1], cap = true, accent = new Color(0.1f, 0.4f, 0.7f),
+                tie = true, glasses = true, wig = true, customizable = true
             };
         }
 
@@ -62,7 +65,7 @@ namespace CorporateMeltdown.EditorTools
             return new HumanoidLook
             {
                 shirt = new Color(0.8f, 0.2f, 0.2f), pants = new Color(0.15f, 0.15f, 0.2f),
-                skin = Skins[2], hair = Hairs[0], cap = true, accent = new Color(0.55f, 0.1f, 0.1f)
+                skin = Skins[2], hair = Hairs[0], cap = true, accent = new Color(0.55f, 0.1f, 0.1f), build = 1.25f
             };
         }
 
@@ -71,7 +74,7 @@ namespace CorporateMeltdown.EditorTools
             return new HumanoidLook
             {
                 shirt = new Color(0.55f, 0.3f, 0.8f), pants = new Color(0.3f, 0.17f, 0.45f),
-                skin = Skins[0], hair = Hairs[3], tie = true, accent = new Color(0.95f, 0.8f, 0.2f)
+                skin = Skins[0], hair = Hairs[3], tie = true, accent = new Color(0.95f, 0.8f, 0.2f), build = 1.3f, glasses = true
             };
         }
 
@@ -80,7 +83,7 @@ namespace CorporateMeltdown.EditorTools
             return new HumanoidLook
             {
                 shirt = new Color(0.95f, 0.6f, 0.2f), pants = new Color(0.25f, 0.2f, 0.2f),
-                skin = Skins[3], hair = Hairs[2], female = true
+                skin = Skins[3], hair = Hairs[2], female = true, glasses = true, hairStyle = 3, build = 0.92f
             };
         }
 
@@ -100,7 +103,9 @@ namespace CorporateMeltdown.EditorTools
             {
                 shirt = shirts[i % shirts.Length], pants = pants[i % pants.Length],
                 skin = Skins[i % Skins.Length], hair = Hairs[(i * 2) % Hairs.Length],
-                female = i % 3 == 1, tie = i % 4 == 0, accent = new Color(0.7f, 0.15f, 0.2f)
+                female = i % 3 == 1, tie = i % 4 == 0, accent = new Color(0.7f, 0.15f, 0.2f),
+                glasses = i % 2 == 0, badge = true, build = 0.9f + 0.12f * (i % 4),
+                hairStyle = i % 3 == 1 ? (i % 2 == 0 ? 3 : 0) : (i % 5 == 3 ? 1 : (i % 5 == 2 ? 2 : 0))
             };
         }
 
@@ -116,7 +121,7 @@ namespace CorporateMeltdown.EditorTools
             {
                 shirt = shirts[i % shirts.Length], pants = new Color(0.25f, 0.27f, 0.35f),
                 skin = Skins[(i + 1) % Skins.Length], hair = Hairs[(i + 3) % Hairs.Length],
-                female = i % 2 == 1
+                female = i % 2 == 1, build = 0.95f, hairStyle = i % 2 == 1 ? 3 : (i % 3 == 0 ? 2 : 0)
             };
         }
 
@@ -142,53 +147,129 @@ namespace CorporateMeltdown.EditorTools
             Material shoe = ColorMat(new Color(0.1f, 0.1f, 0.12f));
             Material eye = ColorMat(Color.black);
 
-            // Корпус и таз.
-            Part(model, PrimitiveType.Cube, new Vector3(0f, 1.22f, 0f), new Vector3(0.44f, 0.56f, 0.26f), shirt);
-            Part(model, PrimitiveType.Cube, new Vector3(0f, 0.97f, 0f), new Vector3(0.38f, 0.16f, 0.25f), pants);
+            float bd = look.build > 0f ? look.build : 1f;
+            Material white = ColorMat(Color.white);
+            Material dark = ColorMat(new Color(0.12f, 0.12f, 0.14f));
 
-            // Голова, волосы, лицо.
-            Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.64f, 0f), new Vector3(0.27f, 0.29f, 0.27f), skin);
-            Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.70f, -0.03f), new Vector3(0.285f, 0.19f, 0.27f), hair);
-            Part(model, PrimitiveType.Cube, new Vector3(0f, 1.62f, 0.135f), new Vector3(0.05f, 0.05f, 0.07f), skin);
-            Part(model, PrimitiveType.Cube, new Vector3(-0.05f, 1.65f, 0.125f), new Vector3(0.035f, 0.035f, 0.02f), eye);
-            Part(model, PrimitiveType.Cube, new Vector3(0.05f, 1.65f, 0.125f), new Vector3(0.035f, 0.035f, 0.02f), eye);
+            // Корпус: грудь, талия и таз скруглены, плечи шире талии.
+            Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.29f, 0f), new Vector3(0.40f * bd, 0.46f, 0.28f * (0.9f + 0.1f * bd)), shirt);
+            Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.08f, 0.005f), new Vector3(0.36f * bd, 0.32f, 0.26f * (0.9f + 0.1f * bd)), shirt);
+            Part(model, PrimitiveType.Sphere, new Vector3(0f, 0.96f, 0f), new Vector3(0.38f * bd, 0.24f, 0.27f * (0.9f + 0.1f * bd)), pants);
 
-            if (look.female)
+            // Шея, голова (крупная, мультяшная), уши, нос, глаза, рот.
+            Part(model, PrimitiveType.Cylinder, new Vector3(0f, 1.52f, 0f), new Vector3(0.11f, 0.05f, 0.11f), skin);
+            Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.69f, 0f), new Vector3(0.34f, 0.35f, 0.33f), skin);
+            Part(model, PrimitiveType.Sphere, new Vector3(-0.17f, 1.68f, 0f), new Vector3(0.05f, 0.08f, 0.05f), skin);
+            Part(model, PrimitiveType.Sphere, new Vector3(0.17f, 1.68f, 0f), new Vector3(0.05f, 0.08f, 0.05f), skin);
+            Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.65f, 0.165f), new Vector3(0.06f, 0.06f, 0.06f), skin);
+            foreach (float ex in new[] { -0.075f, 0.075f })
             {
-                Part(model, PrimitiveType.Cube, new Vector3(0f, 1.55f, -0.11f), new Vector3(0.28f, 0.36f, 0.1f), hair);
-                Part(model, PrimitiveType.Cube, new Vector3(0f, 0.84f, 0f), new Vector3(0.5f, 0.3f, 0.32f), pants);
+                Part(model, PrimitiveType.Sphere, new Vector3(ex, 1.70f, 0.145f), new Vector3(0.085f, 0.095f, 0.05f), white);
+                Part(model, PrimitiveType.Sphere, new Vector3(ex, 1.70f, 0.165f), new Vector3(0.045f, 0.055f, 0.03f), dark);
+                Part(model, PrimitiveType.Cube, new Vector3(ex, 1.775f, 0.14f), new Vector3(0.09f, 0.018f, 0.03f), hair);
+            }
+            Part(model, PrimitiveType.Cube, new Vector3(0f, 1.585f, 0.14f), new Vector3(0.08f, 0.016f, 0.03f), ColorMat(new Color(0.55f, 0.25f, 0.25f)));
+
+            // Причёска.
+            if (look.hairStyle != 1)
+            {
+                Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.78f, -0.035f), new Vector3(0.355f, 0.21f, 0.36f), hair);
+                Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.67f, -0.1f), new Vector3(0.33f, 0.28f, 0.2f), hair);
+            }
+            else
+            {
+                Part(model, PrimitiveType.Sphere, new Vector3(-0.15f, 1.7f, -0.05f), new Vector3(0.07f, 0.12f, 0.1f), hair);
+                Part(model, PrimitiveType.Sphere, new Vector3(0.15f, 1.7f, -0.05f), new Vector3(0.07f, 0.12f, 0.1f), hair);
             }
 
-            if (look.tie)
-                Part(model, PrimitiveType.Cube, new Vector3(0f, 1.28f, 0.135f), new Vector3(0.07f, 0.32f, 0.02f), ColorMat(look.accent));
+            if (look.hairStyle == 2) Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.84f, -0.03f), new Vector3(0.42f, 0.24f, 0.42f), hair);
+            if (look.female)
+            {
+                if (look.hairStyle == 3)
+                    Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.93f, -0.07f), new Vector3(0.15f, 0.15f, 0.15f), hair);
+                else
+                    Part(model, PrimitiveType.Sphere, new Vector3(0f, 1.52f, -0.1f), new Vector3(0.32f, 0.42f, 0.16f), hair);
 
+                // Юбка.
+                Part(model, PrimitiveType.Cylinder, new Vector3(0f, 0.83f, 0f), new Vector3(0.46f * bd, 0.15f, 0.36f), pants);
+            }
+
+            Transform glassRoot = look.customizable ? Limb(model, "Glasses", Vector3.zero) : model;
+            if (look.glasses)
+            {
+                Part(glassRoot, PrimitiveType.Cube, new Vector3(0f, 1.70f, 0.172f), new Vector3(0.20f, 0.012f, 0.012f), dark);
+                foreach (float gx in new[] { -0.075f, 0.075f })
+                {
+                    Part(glassRoot, PrimitiveType.Cube, new Vector3(gx, 1.75f, 0.172f), new Vector3(0.105f, 0.012f, 0.012f), dark);
+                    Part(glassRoot, PrimitiveType.Cube, new Vector3(gx, 1.65f, 0.172f), new Vector3(0.105f, 0.012f, 0.012f), dark);
+                    Part(glassRoot, PrimitiveType.Cube, new Vector3(gx * 1.7f, 1.70f, 0.172f), new Vector3(0.012f, 0.11f, 0.012f), dark);
+                    Part(glassRoot, PrimitiveType.Cube, new Vector3(gx * 0.3f, 1.70f, 0.172f), new Vector3(0.012f, 0.11f, 0.012f), dark);
+                }
+            }
+
+            Transform tieRoot = look.customizable ? Limb(model, "Tie", Vector3.zero) : model;
+            if (look.tie)
+            {
+                Part(tieRoot, PrimitiveType.Cube, new Vector3(0f, 1.45f, 0.14f), new Vector3(0.09f, 0.05f, 0.04f), ColorMat(look.accent));
+                Part(tieRoot, PrimitiveType.Cube, new Vector3(0f, 1.30f, 0.15f), new Vector3(0.07f, 0.28f, 0.02f), ColorMat(look.accent));
+            }
+
+            if (look.badge)
+                Part(model, PrimitiveType.Cube, new Vector3(0.12f * bd, 1.30f, 0.14f), new Vector3(0.07f, 0.09f, 0.012f), white);
+
+            Transform capRoot = look.customizable ? Limb(model, "Cap", Vector3.zero) : model;
             if (look.cap)
             {
                 Material capMat = ColorMat(look.accent);
-                Part(model, PrimitiveType.Cube, new Vector3(0f, 1.78f, 0f), new Vector3(0.3f, 0.08f, 0.3f), capMat);
-                Part(model, PrimitiveType.Cube, new Vector3(0f, 1.76f, 0.17f), new Vector3(0.28f, 0.03f, 0.14f), capMat);
+                Part(capRoot, PrimitiveType.Sphere, new Vector3(0f, 1.82f, -0.01f), new Vector3(0.37f, 0.18f, 0.37f), capMat);
+                Part(capRoot, PrimitiveType.Cube, new Vector3(0f, 1.78f, 0.2f), new Vector3(0.3f, 0.025f, 0.15f), capMat);
             }
 
-            // Руки: рукав цвета рубашки и кисть цвета кожи, вращаются в плече.
-            Transform armL = Limb(model, "ArmL", new Vector3(-0.27f, 1.45f, 0f));
-            Transform armR = Limb(model, "ArmR", new Vector3(0.27f, 1.45f, 0f));
+            // Руки: плечо, рукав, предплечье и кисть, вращаются в плече.
+            float sx = 0.19f + 0.06f * bd;
+            Transform armL = Limb(model, "ArmL", new Vector3(-sx, 1.46f, 0f));
+            Transform armR = Limb(model, "ArmR", new Vector3(sx, 1.46f, 0f));
             foreach (Transform arm in new[] { armL, armR })
             {
-                Part(arm, PrimitiveType.Cube, new Vector3(0f, -0.17f, 0f), new Vector3(0.11f, 0.34f, 0.11f), shirt);
-                Part(arm, PrimitiveType.Cube, new Vector3(0f, -0.44f, 0f), new Vector3(0.09f, 0.22f, 0.09f), skin);
+                Part(arm, PrimitiveType.Sphere, Vector3.zero, new Vector3(0.14f, 0.14f, 0.14f), shirt);
+                Part(arm, PrimitiveType.Capsule, new Vector3(0f, -0.17f, 0f), new Vector3(0.115f, 0.19f, 0.115f), shirt);
+                Part(arm, PrimitiveType.Capsule, new Vector3(0f, -0.41f, 0f), new Vector3(0.095f, 0.13f, 0.095f), skin);
+                Part(arm, PrimitiveType.Sphere, new Vector3(0f, -0.56f, 0f), new Vector3(0.105f, 0.115f, 0.105f), skin);
             }
 
-            // Ноги: бедро и голень с коленом, ботинок.
-            Transform hipL = Limb(model, "HipL", new Vector3(-0.11f, 0.95f, 0f));
-            Transform hipR = Limb(model, "HipR", new Vector3(0.11f, 0.95f, 0f));
+            // Ноги: бедро, колено, голень, округлый ботинок.
+            float hx = 0.07f + 0.04f * bd;
+            Transform hipL = Limb(model, "HipL", new Vector3(-hx, 0.95f, 0f));
+            Transform hipR = Limb(model, "HipR", new Vector3(hx, 0.95f, 0f));
             Transform kneeL = null, kneeR = null;
             foreach (Transform hip in new[] { hipL, hipR })
             {
-                Part(hip, PrimitiveType.Cube, new Vector3(0f, -0.235f, 0f), new Vector3(0.16f, 0.47f, 0.16f), pants);
+                Part(hip, PrimitiveType.Capsule, new Vector3(0f, -0.235f, 0f), new Vector3(0.17f, 0.265f, 0.17f), pants);
                 Transform knee = Limb(hip, "Knee", new Vector3(0f, -0.47f, 0f));
-                Part(knee, PrimitiveType.Cube, new Vector3(0f, -0.22f, 0f), new Vector3(0.14f, 0.44f, 0.14f), pants);
-                Part(knee, PrimitiveType.Cube, new Vector3(0f, -0.46f, 0.05f), new Vector3(0.14f, 0.08f, 0.26f), shoe);
+                Part(knee, PrimitiveType.Capsule, new Vector3(0f, -0.21f, 0f), new Vector3(0.145f, 0.24f, 0.145f), pants);
+                Part(knee, PrimitiveType.Sphere, new Vector3(0f, -0.46f, 0.05f), new Vector3(0.17f, 0.1f, 0.3f), shoe);
                 if (hip == hipL) kneeL = knee; else kneeR = knee;
+            }
+
+            if (look.wig)
+            {
+                Transform wigRoot = Limb(model, "Wig", Vector3.zero);
+                Part(wigRoot, PrimitiveType.Sphere, new Vector3(0f, 1.84f, -0.03f), new Vector3(0.46f, 0.28f, 0.46f), hair);
+                Part(wigRoot, PrimitiveType.Sphere, new Vector3(-0.2f, 1.7f, -0.03f), new Vector3(0.18f, 0.2f, 0.2f), hair);
+                Part(wigRoot, PrimitiveType.Sphere, new Vector3(0.2f, 1.7f, -0.03f), new Vector3(0.18f, 0.2f, 0.2f), hair);
+            }
+
+            // Игрок: помечаем цветные части, чтобы их можно было перекрасить костюмом в рантайме.
+            if (look.customizable)
+            {
+                foreach (MeshRenderer mr in model.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    Material m = mr.sharedMaterial;
+                    if (m == shirt) mr.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Shirt;
+                    else if (m == pants) mr.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Pants;
+                    else if (m == hair) mr.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Hair;
+                    else if (m == ColorMat(look.accent)) mr.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Accent;
+                }
             }
 
             model.gameObject.AddComponent<HumanoidAnimator>().Configure(hipL, hipR, kneeL, kneeR, armL, armR, seated);
@@ -217,6 +298,7 @@ namespace CorporateMeltdown.EditorTools
             Transform t = BuildCharacter("Player", pos, PlayerLook());
             t.GetComponent<NavMeshAgent>().speed = 3.5f;
             t.gameObject.AddComponent<PlayerController>().Configure(bananaMat, wetMat);
+            t.gameObject.AddComponent<PlayerCostume>();
             return t;
         }
 

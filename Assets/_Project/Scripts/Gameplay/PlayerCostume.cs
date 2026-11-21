@@ -1,0 +1,78 @@
+using UnityEngine;
+using CorporateMeltdown.Core;
+
+namespace CorporateMeltdown.Gameplay
+{
+    /// <summary>Применяет выбранный костюм к модели игрока: перекрашивает части и включает аксессуары.</summary>
+    public class PlayerCostume : MonoBehaviour
+    {
+        private readonly Material[] mats = new Material[4];
+        private CostumePart[] parts;
+        private Transform cap, tie, glasses, wig;
+
+        private void Awake()
+        {
+            parts = GetComponentsInChildren<CostumePart>(true);
+            foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            {
+                switch (t.name)
+                {
+                    case "Cap": cap = t; break;
+                    case "Tie": tie = t; break;
+                    case "Glasses": glasses = t; break;
+                    case "Wig": wig = t; break;
+                }
+            }
+
+            // Свои материалы, чтобы не перекрашивать общие материалы NPC.
+            foreach (CostumePart p in parts)
+            {
+                int r = (int)p.Role;
+                Renderer rend = p.GetComponent<Renderer>();
+                if (rend == null) continue;
+                if (mats[r] == null) mats[r] = new Material(rend.sharedMaterial);
+                rend.sharedMaterial = mats[r];
+            }
+        }
+
+        private void OnEnable()
+        {
+            Costumes.Changed += Apply;
+            Apply();
+        }
+
+        private void OnDisable()
+        {
+            Costumes.Changed -= Apply;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Material m in mats)
+                if (m != null) Destroy(m);
+        }
+
+        private static void Tint(Material m, Color c)
+        {
+            if (m == null) return;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+        }
+
+        public void Apply()
+        {
+            if (parts == null) return;
+            CostumeDef d = Costumes.All[Costumes.Selected];
+
+            Tint(mats[(int)CostumeRole.Shirt], d.shirt);
+            Tint(mats[(int)CostumeRole.Pants], d.pants);
+            Tint(mats[(int)CostumeRole.Hair], d.hair);
+            Tint(mats[(int)CostumeRole.Accent], d.accent);
+
+            if (cap != null) cap.gameObject.SetActive(d.cap);
+            if (tie != null) tie.gameObject.SetActive(d.tie);
+            if (glasses != null) glasses.gameObject.SetActive(d.glasses);
+            if (wig != null) wig.gameObject.SetActive(d.wig);
+        }
+    }
+}

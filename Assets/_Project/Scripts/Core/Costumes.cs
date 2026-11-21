@@ -1,0 +1,122 @@
+using System;
+using UnityEngine;
+
+namespace CorporateMeltdown.Core
+{
+    /// <summary>Описание костюма. Только внешний вид: цвета одежды и аксессуары.</summary>
+    public struct CostumeDef
+    {
+        public string id, title, hint;
+        public Color shirt, pants, hair, accent;
+        public bool cap, tie, glasses, wig;
+        public string unlockCompany;   // id компании, за прохождение которой открывается (или пусто)
+        public int unlockCount;        // либо число пройденных компаний
+    }
+
+    /// <summary>Список костюмов, выбор игрока и условия открытия.</summary>
+    public static class Costumes
+    {
+        public static event Action Changed;
+
+        public static readonly CostumeDef[] All =
+        {
+            new CostumeDef
+            {
+                id = "intern", title = "Intern", hint = "The classic. Cap and a cheap shirt.",
+                shirt = new Color(0.2f, 0.75f, 0.95f), pants = new Color(0.15f, 0.2f, 0.4f),
+                hair = new Color(0.30f, 0.20f, 0.12f), accent = new Color(0.1f, 0.4f, 0.7f), cap = true
+            },
+            new CostumeDef
+            {
+                id = "janitor", title = "Janitor", hint = "Nobody looks at the cleaner.",
+                shirt = new Color(0.32f, 0.5f, 0.62f), pants = new Color(0.28f, 0.42f, 0.54f),
+                hair = new Color(0.12f, 0.10f, 0.09f), accent = new Color(0.95f, 0.78f, 0.2f), cap = true,
+                unlockCompany = "garage"
+            },
+            new CostumeDef
+            {
+                id = "hacker", title = "IT Guy", hint = "Hoodie, glasses, zero social skills.",
+                shirt = new Color(0.16f, 0.16f, 0.2f), pants = new Color(0.2f, 0.22f, 0.3f),
+                hair = new Color(0.85f, 0.70f, 0.30f), accent = new Color(0.2f, 0.9f, 0.4f), glasses = true,
+                unlockCompany = "acme"
+            },
+            new CostumeDef
+            {
+                id = "executive", title = "Executive", hint = "White shirt, red tie. Looks like he belongs here.",
+                shirt = new Color(0.93f, 0.93f, 0.96f), pants = new Color(0.12f, 0.12f, 0.16f),
+                hair = new Color(0.12f, 0.10f, 0.09f), accent = new Color(0.78f, 0.1f, 0.15f), tie = true,
+                unlockCount = 2
+            },
+            new CostumeDef
+            {
+                id = "clown", title = "Party Clown", hint = "Bright wig. Maximum chaos.",
+                shirt = new Color(1f, 0.85f, 0.2f), pants = new Color(0.85f, 0.2f, 0.3f),
+                hair = new Color(0.25f, 0.85f, 0.5f), accent = new Color(0.9f, 0.2f, 0.2f), wig = true,
+                unlockCount = 2
+            }
+        };
+
+        private const string Key = "costume";
+
+        public static int Selected
+        {
+            get
+            {
+                string id = PlayerPrefs.GetString(Key, All[0].id);
+                for (int i = 0; i < All.Length; i++)
+                    if (All[i].id == id && IsUnlocked(i)) return i;
+                return 0;
+            }
+        }
+
+        public static void Select(int index)
+        {
+            if (index < 0 || index >= All.Length || !IsUnlocked(index)) return;
+            PlayerPrefs.SetString(Key, All[index].id);
+            PlayerPrefs.Save();
+            if (Changed != null) Changed();
+        }
+
+        public static int CompaniesDone
+        {
+            get
+            {
+                CompanyDatabase db = CompanyDatabase.Instance;
+                if (db == null) return 0;
+                int n = 0;
+                foreach (CompanyDefinition c in db.companies)
+                    if (c != null && Progress.IsCompanyDone(c.id)) n++;
+                return n;
+            }
+        }
+
+        public static bool IsUnlocked(int index)
+        {
+            CostumeDef d = All[index];
+            if (!string.IsNullOrEmpty(d.unlockCompany)) return Progress.IsCompanyDone(d.unlockCompany);
+            if (d.unlockCount > 0) return CompaniesDone >= d.unlockCount;
+            return true;
+        }
+
+        public static string UnlockText(int index)
+        {
+            CostumeDef d = All[index];
+            if (!string.IsNullOrEmpty(d.unlockCompany))
+            {
+                CompanyDatabase db = CompanyDatabase.Instance;
+                if (db != null)
+                    foreach (CompanyDefinition c in db.companies)
+                        if (c != null && c.id == d.unlockCompany) return "Beat " + c.displayName;
+                return "Beat a company";
+            }
+            if (d.unlockCount > 0) return "Beat " + d.unlockCount + " companies";
+            return "";
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Changed = null;
+        }
+    }
+}

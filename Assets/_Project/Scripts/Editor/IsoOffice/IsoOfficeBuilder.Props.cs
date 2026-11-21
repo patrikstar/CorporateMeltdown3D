@@ -24,7 +24,7 @@ namespace CorporateMeltdown.EditorTools
             return g;
         }
 
-        private static void Part(Transform parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Material mat, bool keepCollider = false)
+        private static GameObject Part(Transform parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Material mat, bool keepCollider = false)
         {
             GameObject go = GameObject.CreatePrimitive(type);
             go.transform.SetParent(parent, false);
@@ -32,6 +32,7 @@ namespace CorporateMeltdown.EditorTools
             go.transform.localScale = scale;
             go.GetComponent<MeshRenderer>().sharedMaterial = mat;
             if (!keepCollider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            return go;
         }
 
         /// <summary>Стул: сиденье, спинка и стойка. Человек сидит лицом по направлению yaw, спинка сзади. Без коллайдеров.</summary>
@@ -162,13 +163,23 @@ namespace CorporateMeltdown.EditorTools
 
                 // Дверь на петле у перегородки z0, приоткрыта на разный угол.
                 float openDeg = i % 2 == 0 ? 55f : 20f;
-                float rad = openDeg * Mathf.Deg2Rad;
-                Vector3 dir = new Vector3(-Mathf.Sin(rad), 0f, -Mathf.Cos(rad));
-                Vector3 center = new Vector3(doorX, 0.85f, z0) + dir * (len * 0.5f);
 
-                GameObject door = Box("StallDoor", center, new Vector3(0.04f, 1.4f, len - 0.08f), stallMat);
-                door.transform.rotation = Quaternion.Euler(0f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, 0f);
-                Object.DestroyImmediate(door.GetComponent<Collider>()); // приоткрытая дверь не мешает проходу
+                // Дверь на петле: pivot в петле у перегородки, створка уходит по локальной +Z к следующей перегородке.
+                var pivot = new GameObject("StallDoor");
+                pivot.transform.SetParent(root, false);
+                pivot.transform.position = new Vector3(doorX, 0f, z0);
+
+                GameObject leaf = Part(pivot.transform, PrimitiveType.Cube, new Vector3(0f, 0.85f, len * 0.5f), new Vector3(0.04f, 1.4f, len - 0.08f), stallMat);
+                leaf.name = "Leaf";
+
+                // Закрытая дверь смотрит вдоль перегородок к z1; открытая отклонена наружу (в сторону -X).
+                float closedYaw = z1 < z0 ? 180f : 0f;
+                float openYaw = closedYaw + (z1 < z0 ? openDeg : -openDeg);
+                pivot.AddComponent<StallDoor>().Configure(openYaw, closedYaw,
+                    new Vector2(doorX + 0.15f, Mathf.Min(z0, z1) + 0.1f), new Vector2(wallInnerX, Mathf.Max(z0, z1) - 0.1f));
+
+                // Точка в кабинке для NPC: перед унитазом.
+                AddRoutinePoint("Stall", new Vector3(wallInnerX - 1.0f, 0f, (z0 + z1) * 0.5f), RoutineKind.Restroom);
 
                 Toilet(new Vector3(wallInnerX - 0.3f, 0f, (z0 + z1) * 0.5f), 270f);
             }
