@@ -1,0 +1,415 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using CorporateMeltdown.Gameplay;
+
+namespace CorporateMeltdown.Core
+{
+    /// <summary>
+    /// Новости компании. Каждое утро собирает расписание из случайных событий (встреча, презентация, сбор денег, объявление),
+    /// объявляет их в ленте, собирает сотрудников на место события и даёт множитель очков акций за пранки в нужное время.
+    /// Ночью отправляет сотрудников домой, а утром возвращает.
+    /// </summary>
+    public class NewsDirector : MonoBehaviour
+    {
+        public class FeedItem
+        {
+            public int day;
+            public float minuteOfDay;
+            public string text;
+            public Color color;
+            public bool important;
+            public float createdAt;
+        }
+
+        public static NewsDirector Instance { get; private set; }
+        public static event Action<FeedItem> ItemAdded;
+
+        private const int MaxFeed = 30;
+
+        private readonly List<NewsEvent> today = new List<NewsEvent>();
+        private readonly List<FeedItem> feed = new List<FeedItem>();
+
+        private GameClock clock;
+        private float nextFlavor;
+        private string lastPrank;
+        private float lastPrankTime = -100f;
+        private Light sun;
+        private float sunIntensity;
+        private Color sunColor;
+
+        public IReadOnlyList<FeedItem> Feed => feed;
+        public IReadOnlyList<NewsEvent> Today => today;
+        public GameClock Clock => clock;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+            ItemAdded = null;
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        private void OnEnable()
+        {
+            GameClock.NightFell += OnNightFell;
+            GameClock.MorningCame += OnMorning;
+        }
+
+        private void OnDisable()
+        {
+            GameClock.NightFell -= OnNightFell;
+            GameClock.MorningCame -= OnMorning;
+        }
+
+        private void Start()
+        {
+            clock = GameClock.Instance;
+
+            foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (l.type != LightType.Directional) continue;
+                sun = l;
+                sunIntensity = l.intensity;
+                sunColor = l.color;
+                break;
+            }
+
+            if (clock == null) return;
+            GenerateDay();
+            Add("Welcome to work! Check the news for today's schedule.", new Color(0.8f, 0.85f, 0.95f), false);
+            nextFlavor = clock.Absolute + UnityEngine.Random.Range(30f, 60f);
+        }
+
+        // ---------- пранки и множитель ----------
+
+        public static void NotePrank(string prankId)
+        {
+            if (Instance == null) return;
+            Instance.lastPrank = prankId;
+            Instance.lastPrankTime = Time.time;
+        }
+
+        /// <summary>Применяет множитель события к падению акций. Вызывается из GameEvents.RaisePrankScored.</summary>
+        public void Modify(ref float delta, ref string label)
+        {
+            if (delta >= 0f || clock == null || clock.IsNight) return;
+
+            float t = clock.Absolute;
+            bool recent = Time.time - lastPrankTime < 2f && lastPrank != null;
+            float best = 1f;
+            NewsEvent bestEvent = null;
+            bool bestBoosted = false;
+
+            foreach (NewsEvent ev in today)
+            {
+                bool during = t >= ev.start && t < ev.end;
+                bool prep = t >= ev.prepStart && t < ev.start;
+                if (!during && !prep) continue;
+
+                bool boosted = recent && Array.IndexOf(ev.template.boosted, lastPrank) >= 0;
+                float m = 1f;
+                if (during) m = ev.multiplier + (boosted ? 1f : 0f);
+                else if (boosted) m = ev.multiplier;
+
+                if (m > best)
+                {
+                    best = m;
+                    bestEvent = ev;
+                    bestBoosted = boosted;
+                }
+            }
+
+            if (bestEvent == null || best <= 1f) return;
+
+            delta *= best;
+            label = (string.IsNullOrEmpty(label) ? "" : label + " ") + "x" + best.ToString("0.#");
+            Add((bestBoosted ? "Perfect timing! " : "") + "Prank during \"" + bestEvent.Title + "\": stock damage x" + best.ToString("0.#") + "!",
+                new Color(0.5f, 1f, 0.6f), true);
+        }
+
+        // ---------- расписание ----------
+
+        private void GenerateDay()
+        {
+            today.Clear();
+            if (clock == null) return;
+
+            CompanyDefinition company = GameSession.Current;
+            int min = company != null ? company.newsEventsMin : 1;
+            int max = company != null ? Mathf.Max(min, company.newsEventsMax) : 2;
+            int count = UnityEngine.Random.Range(min, max + 1);
+
+            var available = new List<NewsTemplate>();
+            foreach (NewsTemplate tpl in NewsLibrary.Templates)
+                if (EventVenue.Find(tpl.venue) != null) available.Add(tpl);
+            if (available.Count == 0) return;
+
+            // Время начала: между 10:30 и 16:30, с зазором не меньше 90 минут.
+            var starts = new List<float>();
+            for (int attempt = 0; attempt < 60 && starts.Count < count; attempt++)
+            {
+                float s = Mathf.Round(UnityEngine.Random.Range(630f, 990f) / 5f) * 5f;
+                bool ok = true;
+                foreach (float other in starts)
+                    if (Mathf.Abs(other - s) < 90f) ok = false;
+                if (ok) starts.Add(s);
+            }
+            starts.Sort();
+
+            // Шаблоны: сначала перемешанный набор без повторов, дальше с повторами.
+            var order = new List<NewsTemplate>();
+            while (order.Count < starts.Count)
+            {
+                var bag = new List<NewsTemplate>(available);
+                for (int i = bag.Count - 1; i > 0; i--)
+                {
+                    int j = UnityEngine.Random.Range(0, i + 1);
+                    (bag[i], bag[j]) = (bag[j], bag[i]);
+                }
+                order.AddRange(bag);
+            }
+
+            float dayBase = (clock.Day - 1) * 1440f;
+            for (int i = 0; i < starts.Count; i++)
+            {
+                NewsTemplate tpl = order[i];
+                float mult = Mathf.Round(UnityEngine.Random.Range(tpl.multMin, tpl.multMax) * 2f) / 2f;
+                float start = dayBase + starts[i];
+                today.Add(new NewsEvent
+                {
+                    template = tpl,
+                    multiplier = mult,
+                    start = start,
+                    end = start + tpl.durationMinutes,
+                    prepStart = start - tpl.leadMinutes,
+                    announceAt = Mathf.Max(dayBase + GameClock.DayStart + 3f, start - tpl.leadMinutes - 90f)
+                });
+            }
+        }
+
+        private void Update()
+        {
+            if (clock == null) return;
+            UpdateLight();
+
+            if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
+            if (clock.IsNight) return;
+
+            float t = clock.Absolute;
+
+            foreach (NewsEvent ev in today)
+            {
+                if (ev.ended) continue;
+                string at = GameClock.Format(ev.start);
+
+                if (!ev.announced && t >= ev.announceAt)
+                {
+                    ev.announced = true;
+                    string text = at + " - " + ev.Title + ". " + ev.template.description;
+                    if (ev.template.boosted.Length > 0) text += " Stock damage x" + ev.multiplier.ToString("0.#") + ". Hint: " + ev.template.boostedHint + ".";
+                    Add(text, new Color(1f, 0.85f, 0.4f), ev.Important);
+                }
+
+                if (ev.template.leadMinutes > 0f && !ev.prepAnnounced && t >= ev.prepStart && t < ev.start)
+                {
+                    ev.prepAnnounced = true;
+                    Add("Prep window for \"" + ev.Title + "\" is open: " + ev.template.boostedHint + " for x" + ev.multiplier.ToString("0.#") + ".",
+                        new Color(0.7f, 0.9f, 1f), false);
+                }
+
+                if (!ev.gathered && t >= ev.start - 15f)
+                {
+                    ev.gathered = true;
+                    Gather(ev);
+                }
+
+                if (!ev.reminded && t >= ev.start - 10f && t < ev.start)
+                {
+                    ev.reminded = true;
+                    Add(ev.Title + " starts in 10 minutes.", new Color(0.85f, 0.9f, 1f), false);
+                }
+
+                if (!ev.started && t >= ev.start)
+                {
+                    ev.started = true;
+                    Add(ev.Title + " is on! Stock damage x" + ev.multiplier.ToString("0.#") + " until " + GameClock.Format(ev.end) + ".",
+                        new Color(1f, 0.7f, 0.35f), true);
+                }
+
+                if (ev.started && t >= ev.end)
+                {
+                    ev.ended = true;
+                    Add(ev.Title + " is over.", new Color(0.75f, 0.78f, 0.85f), false);
+                }
+            }
+
+            if (t >= nextFlavor)
+            {
+                nextFlavor = t + UnityEngine.Random.Range(50f, 90f);
+                Add(NewsLibrary.Flavor[UnityEngine.Random.Range(0, NewsLibrary.Flavor.Length)], new Color(0.78f, 0.82f, 0.9f), false);
+            }
+        }
+
+        /// <summary>Активное событие (идёт сейчас) или null.</summary>
+        public NewsEvent ActiveEvent
+        {
+            get
+            {
+                if (clock == null) return null;
+                foreach (NewsEvent ev in today)
+                    if (clock.Absolute >= ev.start && clock.Absolute < ev.end) return ev;
+                return null;
+            }
+        }
+
+        /// <summary>Ближайшее событие, которое ещё не закончилось.</summary>
+        public NewsEvent NextEvent
+        {
+            get
+            {
+                foreach (NewsEvent ev in today)
+                    if (!ev.ended && (clock == null || clock.Absolute < ev.end)) return ev;
+                return null;
+            }
+        }
+
+        // ---------- сотрудники ----------
+
+        private static List<NpcController> Roster()
+        {
+            var list = new List<NpcController>(FindObjectsByType<NpcController>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+            return list;
+        }
+
+        private void Gather(NewsEvent ev)
+        {
+            EventVenue venue = EventVenue.Find(ev.template.venue);
+            if (venue == null) return;
+
+            var bosses = new List<NpcController>();
+            var others = new List<NpcController>();
+            foreach (NpcController n in NpcController.All)
+            {
+                switch (n.Role)
+                {
+                    case NpcRole.Boss: bosses.Add(n); break;
+                    case NpcRole.Guard: break;
+                    case NpcRole.Secretary:
+                        if (ev.template.attendees == AttendeeRule.Everyone) others.Add(n);
+                        break;
+                    default: others.Add(n); break;
+                }
+            }
+
+            for (int i = others.Count - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                (others[i], others[j]) = (others[j], others[i]);
+            }
+
+            var attendees = new List<NpcController>();
+            AttendeeRule rule = ev.template.attendees;
+            if (rule != AttendeeRule.Workers) attendees.AddRange(bosses);
+
+            int room = Mathf.Max(0, ev.template.maxAttendees - attendees.Count);
+            if (rule == AttendeeRule.BossAndSome) room = Mathf.Min(room, 3);
+            for (int i = 0; i < others.Count && i < room; i++) attendees.Add(others[i]);
+
+            float rate = GameClock.DayRate;
+            for (int i = 0; i < attendees.Count; i++)
+            {
+                float stay = Mathf.Max(5f, (ev.end - clock.Absolute) / rate + 3f);
+                attendees[i].GoOnErrand(venue.Spot(i, attendees.Count), stay, 1f);
+            }
+        }
+
+        private Vector3 ExitPosition
+        {
+            get
+            {
+                GameManager gm = GameManager.Instance;
+                return gm != null ? gm.ExitPosition : Vector3.zero;
+            }
+        }
+
+        private void OnNightFell()
+        {
+            Add("Working day is over. Staff go home, and security starts its night patrol.", new Color(0.6f, 0.7f, 1f), true);
+            foreach (NewsEvent ev in today) ev.ended = true;
+
+            Vector3 exit = ExitPosition;
+            foreach (NpcController n in Roster())
+            {
+                if (n.Role == NpcRole.Guard) n.SetNight(true);
+                else StartCoroutine(SendHomeLater(n, exit, UnityEngine.Random.Range(0f, 6f)));
+            }
+        }
+
+        private IEnumerator SendHomeLater(NpcController n, Vector3 exit, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (n != null) n.GoHome(exit);
+        }
+
+        private void OnMorning()
+        {
+            GenerateDay();
+            Add("Good morning! Day " + clock.Day + " begins. " + today.Count + " event(s) planned today.", new Color(1f, 0.9f, 0.55f), true);
+            nextFlavor = clock.Absolute + UnityEngine.Random.Range(30f, 60f);
+
+            foreach (NpcController n in Roster())
+            {
+                if (n.Role == NpcRole.Guard) n.SetNight(false);
+                else StartCoroutine(ReturnLater(n, UnityEngine.Random.Range(0f, 5f)));
+            }
+        }
+
+        private IEnumerator ReturnLater(NpcController n, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (n != null) n.ReturnToWork();
+        }
+
+        // ---------- лента ----------
+
+        private void Add(string text, Color color, bool important)
+        {
+            if (clock == null) return;
+
+            var item = new FeedItem
+            {
+                day = clock.Day,
+                minuteOfDay = clock.MinuteOfDay,
+                text = text,
+                color = color,
+                important = important,
+                createdAt = Time.unscaledTime
+            };
+            feed.Insert(0, item);
+            if (feed.Count > MaxFeed) feed.RemoveAt(feed.Count - 1);
+            if (ItemAdded != null) ItemAdded(item);
+        }
+
+        // ---------- освещение ----------
+
+        private void UpdateLight()
+        {
+            if (sun == null) return;
+
+            float dark = clock.Darkness;
+            sun.intensity = Mathf.Lerp(sunIntensity, sunIntensity * 0.3f, dark);
+            sun.color = Color.Lerp(sunColor, new Color(0.5f, 0.6f, 1f), dark);
+        }
+    }
+}

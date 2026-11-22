@@ -4,7 +4,9 @@ namespace CorporateMeltdown.Core
     {
         BananaPeel,
         WetFloorSign,
-        SaltShaker
+        SaltShaker,
+        BlankDrive,
+        FlashDrive
     }
 
     public static class ItemInfo
@@ -16,6 +18,8 @@ namespace CorporateMeltdown.Core
                 case ItemKind.BananaPeel: return "Banana\npeel";
                 case ItemKind.WetFloorSign: return "Wet floor\nsign";
                 case ItemKind.SaltShaker: return "Salt";
+                case ItemKind.BlankDrive: return "Blank\ndrive";
+                case ItemKind.FlashDrive: return "Virus\ndrive";
                 default: return kind.ToString();
             }
         }
@@ -27,6 +31,8 @@ namespace CorporateMeltdown.Core
                 case ItemKind.BananaPeel: return "A slippery trap for any walkway. The boss falls hardest.";
                 case ItemKind.WetFloorSign: return "Spills a puddle and catches up to two people.";
                 case ItemKind.SaltShaker: return "Spoils the coffee machine for the first person who drinks.";
+                case ItemKind.BlankDrive: return "Sit at an empty desk and copy the files. Stealing company data drops the stock.";
+                case ItemKind.FlashDrive: return "Build it at your home computer. Plug it into an empty office PC to hack it.";
                 default: return "";
             }
         }
@@ -37,6 +43,8 @@ namespace CorporateMeltdown.Core
             switch (kind)
             {
                 case ItemKind.SaltShaker: return "Tap the coffee machine";
+                case ItemKind.BlankDrive:
+                case ItemKind.FlashDrive: return "Tap an empty office computer";
                 default: return "Tap the floor to place it";
             }
         }

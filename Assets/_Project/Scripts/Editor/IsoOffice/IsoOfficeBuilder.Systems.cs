@@ -55,7 +55,9 @@ namespace CorporateMeltdown.EditorTools
             {
                 new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) },
                 new Inventory.ItemIconEntry { kind = ItemKind.WetFloorSign, icon = EnsureIcon("wet_floor_sign", DrawWetSignIcon) },
-                new Inventory.ItemIconEntry { kind = ItemKind.SaltShaker, icon = EnsureIcon("salt_shaker", DrawSaltIcon) }
+                new Inventory.ItemIconEntry { kind = ItemKind.SaltShaker, icon = EnsureIcon("salt_shaker", DrawSaltIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.BlankDrive, icon = EnsureIcon("blank_drive", DrawBlankDriveIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.FlashDrive, icon = EnsureIcon("flash_drive", DrawFlashDriveIcon) }
             });
 
             systems.AddComponent<StockTicker>();

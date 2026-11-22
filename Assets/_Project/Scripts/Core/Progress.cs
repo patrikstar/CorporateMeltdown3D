@@ -27,6 +27,25 @@ namespace CorporateMeltdown.Core
             }
         }
 
+        public const int MaxFlashDrives = 3;
+
+        /// <summary>Сколько готовых вирусных флешек лежит дома (делаются за компьютером в квартире).</summary>
+        public static int FlashDrives => PlayerPrefs.GetInt("flash_drives", 0);
+
+        public static bool AddFlashDrive()
+        {
+            if (FlashDrives >= MaxFlashDrives) return false;
+            PlayerPrefs.SetInt("flash_drives", FlashDrives + 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        public static void UseFlashDrive()
+        {
+            PlayerPrefs.SetInt("flash_drives", Mathf.Max(0, FlashDrives - 1));
+            PlayerPrefs.Save();
+        }
+
         public static bool IsPrankDone(string id)
         {
             return PlayerPrefs.GetInt("prank_done_" + id, 0) == 1;

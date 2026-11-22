@@ -55,6 +55,10 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildPrankTargets()
         {
+            AddVenue("Conference", new Vector3(-2f, 0f, 9f), VenueKind.Conference, 2.2f);
+            AddVenue("Kitchen", new Vector3(9.5f, 0f, 6.0f), VenueKind.Kitchen, 1.8f);
+            AddVenue("Lobby", new Vector3(0f, 0f, -2.3f), VenueKind.Lobby, 2.5f);
+
             AddRoutinePoint("Coffee", new Vector3(6.4f, 0f, 12.2f), RoutineKind.Coffee, "Need coffee...", "Mmm, caffeine.");
             AddRoutinePoint("Cooler", new Vector3(13.2f, 0f, 4.3f), RoutineKind.Water, "Hydration time.", "Ahh, cold water.");
 
@@ -169,6 +173,44 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
         }
+
+        /// <summary>Иконка флешки: корпус с металлическим разъёмом. accent задаёт цвет корпуса (пустая синяя, вирусная красная).</summary>
+        private static void DrawDriveIcon(Texture2D tex, Color accent, bool skull)
+        {
+            int size = tex.width;
+            Color outline = new Color(0.12f, 0.13f, 0.17f);
+            Color metal = new Color(0.78f, 0.8f, 0.84f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                    float dx = Mathf.Abs(x - 64f);
+
+                    bool body = y >= 12 && y <= 82 && dx <= 28f;
+                    bool plug = y > 82 && y <= 112 && dx <= 17f;
+                    if (!body && !plug) continue;
+
+                    Color c = plug ? metal : accent;
+                    if (body && (dx > 24f || y < 16 || y > 78)) c = outline;
+                    if (plug && (dx > 14f || y > 108)) c = outline;
+                    if (plug && y > 92 && y < 104 && (Mathf.Abs(x - 57f) < 3f || Mathf.Abs(x - 71f) < 3f)) c = outline;
+
+                    // Череп на вирусной флешке: белый круг с двумя глазами.
+                    if (skull && body)
+                    {
+                        float sx = x - 64f, sy = y - 44f;
+                        if (sx * sx + sy * sy < 17f * 17f) c = Color.white;
+                        if ((x - 57f) * (x - 57f) + (y - 47f) * (y - 47f) < 16f || (x - 71f) * (x - 71f) + (y - 47f) * (y - 47f) < 16f) c = outline;
+                    }
+                    tex.SetPixel(x, y, c);
+                }
+            }
+        }
+
+        private static void DrawBlankDriveIcon(Texture2D tex) { DrawDriveIcon(tex, new Color(0.3f, 0.55f, 0.95f), false); }
+
+        private static void DrawFlashDriveIcon(Texture2D tex) { DrawDriveIcon(tex, new Color(0.9f, 0.25f, 0.25f), true); }
 
         private static void BuildBanana(Vector3 pos)
         {

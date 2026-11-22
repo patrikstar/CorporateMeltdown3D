@@ -19,11 +19,14 @@ namespace CorporateMeltdown.Core
 
         public static void RaisePrankPerformed(string prankId)
         {
+            NewsDirector.NotePrank(prankId);
             PrankPerformed?.Invoke(prankId);
         }
 
         public static void RaisePrankScored(float stockDelta, string label)
         {
+            // Множитель события (встреча, презентация...) применяется здесь, до того как цена акций изменится.
+            if (NewsDirector.Instance != null) NewsDirector.Instance.Modify(ref stockDelta, ref label);
             PrankScored?.Invoke(stockDelta, label);
         }
 

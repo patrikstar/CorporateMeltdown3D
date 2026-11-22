@@ -85,6 +85,13 @@ namespace CorporateMeltdown.Gameplay
         private float baseSpeed;
         private float arriveWait = -1f;
         private bool ready;
+        private NpcRole role;
+        private Vector3 spawnPos;
+        private float spawnYaw;
+        private bool leaving;
+        private bool pendingHome;
+        private Vector3 homePoint;
+        private bool nightBoost;
         private HumanoidAnimator animator;
         private Seat currentSeat;
 
@@ -92,12 +99,14 @@ namespace CorporateMeltdown.Gameplay
         public float SlipStockDelta => slipStockDelta;
         public string SlipLabel => slipLabel;
         public bool RespondsToAlarms => respondsToAlarms;
+        public NpcRole Role => role;
 
         // ---------- настройка ----------
 
         /// <summary>Применяет данные роли из ассета. Реплики передаются в NpcDialogue.</summary>
         public void ApplyProfile(NpcProfile p)
         {
+            role = p.role;
             canSeePlayer = p.canSeePlayer;
             viewDistance = p.viewDistance;
             viewAngle = p.viewAngle;
@@ -132,6 +141,8 @@ namespace CorporateMeltdown.Gameplay
             agent = GetComponent<NavMeshAgent>();
             dialogue = GetComponent<NpcDialogue>();
             baseSpeed = agent.speed;
+            spawnPos = transform.position;
+            spawnYaw = transform.eulerAngles.y;
 
             // Всю графику переносим в дочерний объект: его можно наклонять и подбрасывать,
             // не трогая сам объект с NavMeshAgent.
@@ -278,6 +289,85 @@ namespace CorporateMeltdown.Gameplay
             currentSeat = null;
         }
 
+        // ---------- смена дня и события ----------
+
+        /// <summary>Конец рабочего дня: идёт к выходу и исчезает. Если занят, уйдёт, как освободится.</summary>
+        public void GoHome(Vector3 exitPosition)
+        {
+            if (!ready || leaving) return;
+
+            if (State == NpcState.Stunned || State == NpcState.Alerted || State == NpcState.Scolding)
+            {
+                pendingHome = true;
+                homePoint = exitPosition;
+                return;
+            }
+
+            leaving = true;
+            dormant = false;
+            ReleaseSeat();
+            if (animator != null) animator.StandUp();
+            dialogue.Say("Time to go home!", 2f);
+            SendTo(exitPosition, 1.15f, 0.01f);
+        }
+
+        private void Vanish()
+        {
+            if (cone != null) cone.SetVisible(false);
+            dialogue.Hide();
+            gameObject.SetActive(false);
+        }
+
+        /// <summary>Утро: возвращается на своё место и к своему маршруту.</summary>
+        public void ReturnToWork()
+        {
+            pendingHome = false;
+
+            if (!leaving && gameObject.activeInHierarchy) return; // и не уходил
+
+            leaving = false;
+            gameObject.SetActive(true);
+            if (!ready) return;
+
+            agent.Warp(spawnPos);
+            transform.rotation = Quaternion.Euler(0f, spawnYaw, 0f);
+            index = 0;
+            State = NpcState.Patrol;
+            if (animator != null) animator.ResetSeat();
+            if (cone != null && canSeePlayer) cone.SetVisible(true);
+            GoToCurrent();
+        }
+
+        /// <summary>Ночью охранник просыпается и патрулирует быстрее; утром всё возвращается.</summary>
+        public void SetNight(bool night)
+        {
+            if (role != NpcRole.Guard || !ready) return;
+
+            if (night)
+            {
+                if (dormant)
+                {
+                    dormant = false;
+                    if (cone != null && State != NpcState.Stunned) cone.SetVisible(true);
+                    if (State == NpcState.Waiting && route.Count > 0)
+                    {
+                        index = route.Count - 1;
+                        waitUntil = 0f;
+                    }
+                }
+                if (!nightBoost)
+                {
+                    nightBoost = true;
+                    baseSpeed *= 1.2f;
+                }
+            }
+            else if (nightBoost)
+            {
+                nightBoost = false;
+                baseSpeed /= 1.2f;
+            }
+        }
+
         /// <summary>Эвакуация: встаёт из-за стола, бежит в точку сбора, ждёт и возвращается к своему маршруту.</summary>
         public void Evacuate(Vector3 assemblyPoint, float waitSeconds)
         {
@@ -368,6 +458,12 @@ namespace CorporateMeltdown.Gameplay
                 case NpcState.Investigating:
                     if (!agent.pathPending && agent.remainingDistance <= arriveDistance + 0.4f)
                     {
+                        if (leaving)
+                        {
+                            Vanish();
+                            return;
+                        }
+
                         // Добежал до места: осматривается, потом идёт дальше по патрулю.
                         agent.speed = baseSpeed;
                         BeginWait(arriveWait > 0f ? arriveWait : investigateWait);
@@ -389,6 +485,15 @@ namespace CorporateMeltdown.Gameplay
             }
 
             bool free = State != NpcState.Stunned && State != NpcState.Alerted && State != NpcState.Scolding;
+
+            // Конец рабочего дня: если в момент команды NPC был занят (падал), уходим домой, как только освободится.
+            if (pendingHome && free && State != NpcState.Investigating)
+            {
+                pendingHome = false;
+                GoHome(homePoint);
+                return;
+            }
+
             dialogue.TryChatter(target, free);
 
             if (canSeePlayer && !dormant && free && CanSeeTarget())

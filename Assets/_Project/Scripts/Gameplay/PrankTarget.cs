@@ -16,6 +16,12 @@ namespace CorporateMeltdown.Gameplay
         public virtual bool NeedsItem => false;
         public virtual ItemKind RequiredItem => ItemKind.BananaPeel;
 
+        /// <summary>Подходит ли выбранный предмет этому объекту. Для нескольких предметов переопределяется.</summary>
+        public virtual bool Accepts(ItemKind kind)
+        {
+            return NeedsItem && kind == RequiredItem;
+        }
+
         /// <summary>Применить пранк. true, если сработало (тогда предмет, если он нужен, тратится).</summary>
         public abstract bool TryUse();
     }

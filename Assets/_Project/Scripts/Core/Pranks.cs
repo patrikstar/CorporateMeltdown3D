@@ -11,6 +11,8 @@ namespace CorporateMeltdown.Core
         public const string SaltCoffee = "salt";
         public const string ServerCable = "cable";
         public const string FireAlarm = "alarm";
+        public const string Hack = "hack";
+        public const string Copy = "copy";
     }
 
     /// <summary>

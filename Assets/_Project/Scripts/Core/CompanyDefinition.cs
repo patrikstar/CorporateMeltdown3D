@@ -16,5 +16,8 @@ namespace CorporateMeltdown.Core
         public Color accent = Color.white;
         [Tooltip("Имя сцены уровня (как в SceneNames).")] public string sceneName;
         [Tooltip("План офиса для доски в квартире.")] public OfficePlan plan;
+        [Header("News events per day")]
+        public int newsEventsMin = 1;
+        public int newsEventsMax = 2;
     }
 }

@@ -116,7 +116,7 @@ namespace CorporateMeltdown.Core
         private void Update()
         {
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame && !PlanViewer.BlocksPause && !StashViewer.BlocksPause && !WardrobeViewer.BlocksPause)
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && !PlanViewer.BlocksPause && !StashViewer.BlocksPause && !WardrobeViewer.BlocksPause && !HackTerminal.BlocksPause)
             {
                 consumedFrame = Time.frameCount;
                 SetOpen(!open);
@@ -131,7 +131,7 @@ namespace CorporateMeltdown.Core
 
         private void OnTapped(Vector2 screenPosition)
         {
-            if (PlanViewer.IsOpen || StashViewer.IsOpen || WardrobeViewer.IsOpen) return;
+            if (PlanViewer.IsOpen || StashViewer.IsOpen || WardrobeViewer.IsOpen || HackTerminal.IsOpen) return;
             Vector2 gui = ToGui(screenPosition);
 
             if (!open)

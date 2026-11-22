@@ -179,7 +179,8 @@ namespace CorporateMeltdown.Core
             if (icon != null) GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit, true);
             else UiKit.Text(iconRect, kind.ToString().Substring(0, 1), Mathf.RoundToInt(iconSize * 0.6f), Color.white);
 
-            UiKit.Text(new Rect(r.x, r.y + r.height * 0.45f, r.width, r.height * 0.1f), ItemInfo.DisplayName(kind).Replace("\n", " "),
+            UiKit.Text(new Rect(r.x, r.y + r.height * 0.45f, r.width, r.height * 0.1f),
+                ItemInfo.DisplayName(kind).Replace("\n", " ") + (kind == ItemKind.FlashDrive ? " x" + Progress.FlashDrives : ""),
                 Mathf.RoundToInt(H * 0.03f), Color.white);
             UiKit.Text(new Rect(r.x + r.width * 0.08f, r.y + r.height * 0.55f, r.width * 0.84f, r.height * 0.27f), ItemInfo.Description(kind),
                 Mathf.RoundToInt(H * 0.0225f), new Color(0.78f, 0.81f, 0.88f), TextAnchor.UpperCenter, false, true, false);

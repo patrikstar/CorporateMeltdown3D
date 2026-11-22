@@ -63,7 +63,9 @@ namespace CorporateMeltdown.EditorTools
             {
                 new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) },
                 new Inventory.ItemIconEntry { kind = ItemKind.WetFloorSign, icon = EnsureIcon("wet_floor_sign", DrawWetSignIcon) },
-                new Inventory.ItemIconEntry { kind = ItemKind.SaltShaker, icon = EnsureIcon("salt_shaker", DrawSaltIcon) }
+                new Inventory.ItemIconEntry { kind = ItemKind.SaltShaker, icon = EnsureIcon("salt_shaker", DrawSaltIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.BlankDrive, icon = EnsureIcon("blank_drive", DrawBlankDriveIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.FlashDrive, icon = EnsureIcon("flash_drive", DrawFlashDriveIcon) }
             });
 
             var navGo = new GameObject("NavMesh");
@@ -156,7 +158,12 @@ namespace CorporateMeltdown.EditorTools
             // Доска с планом офиса.
             Hotspot("Hotspot_Plan", new Vector3(1.9f, 0f, 4.3f), HotspotKind.PlanBoard, "OFFICE PLAN",
                 new Color(0.5f, 0.8f, 1f), new Vector3(-1.9f, 3.1f, 1.5f), 2.4f,
-                new Vector3(-1.9f, 1.2f, 1.1f), new Vector3(3.4f, 2.6f, 2.2f));
+                new Vector3(-1.9f, 2.0f, 1.5f), new Vector3(3.4f, 1.5f, 0.6f));
+
+            // Домашний компьютер на рабочем столе: мини-игра, в награду вирусная флешка.
+            Hotspot("Hotspot_Computer", new Vector3(0f, 0f, 3.7f), HotspotKind.Computer, "COMPUTER: BUILD VIRUS",
+                new Color(0.4f, 1f, 0.55f), new Vector3(0f, 1.7f, 1.2f), 2.0f,
+                new Vector3(0f, 1.0f, 1.5f), new Vector3(2.0f, 1.2f, 1.2f));
 
             // Шкаф для одежды: выбор костюма.
             Hotspot("Hotspot_Wardrobe", new Vector3(7.0f, 0f, 3.3f), HotspotKind.Wardrobe, "WARDROBE: OUTFITS",

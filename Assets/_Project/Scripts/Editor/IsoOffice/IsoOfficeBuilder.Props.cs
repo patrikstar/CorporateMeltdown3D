@@ -46,9 +46,21 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>Компьютер на столе: монитор, подставка, клавиатура и системник. Пользователь сидит со стороны yaw.</summary>
-        private static void Computer(Vector3 deskTop, float yaw)
+        private static void Computer(Vector3 deskTop, float yaw, bool hackable = false)
         {
             Transform g = Group("Computer", deskTop, yaw);
+            GameObject screen = Part(g, PrimitiveType.Cube, new Vector3(0f, 0.33f, -0.175f), new Vector3(0.5f, 0.28f, 0.01f), ColorMat(new Color(0.12f, 0.3f, 0.4f)));
+
+            if (hackable)
+            {
+                // Тап по монитору: триггер вокруг компьютера. Скрипт на группе, поэтому склейка статики её пропускает.
+                var trigger = g.gameObject.AddComponent<BoxCollider>();
+                trigger.isTrigger = true;
+                trigger.center = new Vector3(0.1f, 0.3f, -0.05f);
+                trigger.size = new Vector3(1.2f, 0.7f, 0.6f);
+                g.gameObject.AddComponent<ComputerTarget>().Configure(screen.GetComponent<MeshRenderer>());
+            }
+
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.32f, -0.2f), new Vector3(0.55f, 0.34f, 0.04f), monitorMat);
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.1f, -0.2f), new Vector3(0.08f, 0.2f, 0.08f), monitorMat);
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.015f, 0.12f), new Vector3(0.42f, 0.03f, 0.14f), keyboardMat);
@@ -63,6 +75,15 @@ namespace CorporateMeltdown.EditorTools
             go.transform.SetParent(root, false);
             go.transform.position = floorPos;
             go.AddComponent<RoutinePoint>().Configure(kind, kind == RoutineKind.Restroom ? 8f : 5f, kind == RoutineKind.Restroom ? 14f : 9f, lines);
+        }
+
+        /// <summary>Место сбора на событие (переговорная, кухня, холл). Участники встают по кругу радиуса radius.</summary>
+        private static void AddVenue(string name, Vector3 floorPos, VenueKind kind, float radius)
+        {
+            var go = new GameObject("Venue_" + name);
+            go.transform.SetParent(root, false);
+            go.transform.position = floorPos;
+            go.AddComponent<EventVenue>().Configure(kind, radius);
         }
 
         private static void AddSeat(Vector3 floorPos, float yaw, SeatKind kind, float sitHeight)
@@ -385,7 +406,7 @@ namespace CorporateMeltdown.EditorTools
                 {
                     foreach (float dx in new[] { -1f, 1f })
                     {
-                        Computer(new Vector3(cx + dx, 0.75f, rowOffset - 1.7f), 0f);
+                        Computer(new Vector3(cx + dx, 0.75f, rowOffset - 1.7f), 0f, true);
                         Chair(new Vector3(cx + dx, 0f, rowOffset - 0.9f), 180f);
                     }
                 }
@@ -395,7 +416,7 @@ namespace CorporateMeltdown.EditorTools
             Computer(new Vector3(-12.8f, 1.1f, -12f), 0f);
 
             // Кабинет босса.
-            Computer(new Vector3(-14f, 0.8f, 9f), 0f);
+            Computer(new Vector3(-14f, 0.8f, 9f), 0f, true);
             Chair(new Vector3(-14f, 0f, 10.3f), 180f);
 
             // Переговорная: стулья вокруг стола.
@@ -421,7 +442,7 @@ namespace CorporateMeltdown.EditorTools
             // Annex: компьютеры и стулья.
             foreach (float x in new[] { 3.5f, 7f, 14f, 17.5f })
             {
-                Computer(new Vector3(x, 0.75f, -12.5f), 0f);
+                Computer(new Vector3(x, 0.75f, -12.5f), 0f, true);
                 Chair(new Vector3(x, 0f, -11.7f), 180f);
             }
 

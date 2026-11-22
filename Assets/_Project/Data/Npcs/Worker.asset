@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f09c35d841cd84da88fcc796135953a1, type: 3}
   m_Name: Worker
   m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Gameplay.NpcProfile
+  role: 0
   speed: 1.5
   canSeePlayer: 0
   viewDistance: 6

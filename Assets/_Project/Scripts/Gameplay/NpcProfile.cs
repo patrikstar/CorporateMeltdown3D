@@ -2,6 +2,9 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Gameplay
 {
+    /// <summary>Роль NPC для событий и смены дня: кто идёт на встречу, кто уходит домой, кто патрулирует ночью.</summary>
+    public enum NpcRole { Worker, Runner, Boss, Secretary, Guard }
+
     /// <summary>
     /// Данные роли NPC: скорость, зрение, реакция на пранки и реплики. Один профиль на архетип
     /// (охранник, босс, секретарь, сотрудник...). Ассеты лежат в Assets/_Project/Data/Npcs.
@@ -9,6 +12,9 @@ namespace CorporateMeltdown.Gameplay
     [CreateAssetMenu(menuName = "CorporateMeltdown/NPC Profile", fileName = "NpcProfile")]
     public class NpcProfile : ScriptableObject
     {
+        [Header("Identity")]
+        public NpcRole role = NpcRole.Worker;
+
         [Header("Movement")]
         public float speed = 1.5f;
 

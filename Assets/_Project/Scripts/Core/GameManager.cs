@@ -25,6 +25,9 @@ namespace CorporateMeltdown.Core
         public int Lives => livesLeft;
         public int StartLives => startLives;
 
+        /// <summary>Куда уходят сотрудники в конце дня (выход из офиса).</summary>
+        public Vector3 ExitPosition => exitPoint != null ? exitPoint.position : (player != null ? player.position : Vector3.zero);
+
         /// <summary>Сбрасывает жизни: следующий уровень начнётся с полным запасом.</summary>
         public static void ResetLives()
         {
@@ -49,6 +52,15 @@ namespace CorporateMeltdown.Core
             Instance = this;
             if (livesLeft < 0) livesLeft = startLives;
             if (GetComponent<HudView>() == null) gameObject.AddComponent<HudView>();
+
+            // Часы дня, события и лента новостей: только в уровнях компаний (не в обучении).
+            string scene = SceneManager.GetActiveScene().name;
+            if (scene == SceneNames.Warmup || scene == SceneNames.Office)
+            {
+                if (GetComponent<GameClock>() == null) gameObject.AddComponent<GameClock>();
+                if (GetComponent<NewsDirector>() == null) gameObject.AddComponent<NewsDirector>();
+                if (GetComponent<NewsFeedView>() == null) gameObject.AddComponent<NewsFeedView>();
+            }
         }
 
         private void OnEnable()

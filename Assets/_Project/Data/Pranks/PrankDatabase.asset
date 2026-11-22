@@ -20,6 +20,8 @@ MonoBehaviour:
     pranks:
     - {fileID: 11400000, guid: fbb749cc8de5c41e99f9966877fdc9ff, type: 2}
     - {fileID: 11400000, guid: 3d4b9f880eaac411c981357d29a84cb0, type: 2}
+    - {fileID: 11400000, guid: a20a4a748feef4fa7ade826c1a320c69, type: 2}
+    - {fileID: 11400000, guid: d88ebdcbceb5745bdb117acdd452a9be, type: 2}
   - sceneName: Office
     pranks:
     - {fileID: 11400000, guid: fbb749cc8de5c41e99f9966877fdc9ff, type: 2}
@@ -27,3 +29,5 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6dbd8677e84794dceaae3ac4ad7f5cd1, type: 2}
     - {fileID: 11400000, guid: bd953364bf4024d82bfae1b336476eca, type: 2}
     - {fileID: 11400000, guid: 80b64c31ceb8e4e3cbca2d2729ccf04a, type: 2}
+    - {fileID: 11400000, guid: a20a4a748feef4fa7ade826c1a320c69, type: 2}
+    - {fileID: 11400000, guid: d88ebdcbceb5745bdb117acdd452a9be, type: 2}

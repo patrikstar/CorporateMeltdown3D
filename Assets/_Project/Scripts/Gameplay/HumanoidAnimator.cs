@@ -62,6 +62,17 @@ namespace CorporateMeltdown.Gameplay
 
         public bool IsSeated => seated;
 
+        /// <summary>Вернуть позу «дома» после телепорта на место: сидит, если у человека есть своё рабочее место.</summary>
+        public void ResetSeat()
+        {
+            seatPos = baseSeatPos;
+            seatYaw = baseSeatYaw;
+            homeSeated = baseHomeSeated;
+            awayFromSeat = true;
+            seated = baseHomeSeated;
+            transform.localPosition = seated ? new Vector3(0f, -0.42f, 0f) : Vector3.zero;
+        }
+
         /// <summary>Временное место (стул, диван): NPC сядет, когда дойдёт и остановится рядом.</summary>
         public void SitAt(Vector3 position, float yaw)
         {

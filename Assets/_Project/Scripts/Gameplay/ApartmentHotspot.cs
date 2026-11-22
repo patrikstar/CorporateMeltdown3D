@@ -4,7 +4,7 @@ using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
-    public enum HotspotKind { Door, PlanBoard, Stash, Wardrobe }
+    public enum HotspotKind { Door, PlanBoard, Stash, Wardrobe, Computer }
 
     /// <summary>
     /// Точка взаимодействия в квартире. Переиспользует механику PrankTarget: тап по триггеру, игрок
@@ -43,6 +43,23 @@ namespace CorporateMeltdown.Gameplay
             All.Remove(this);
         }
 
+        /// <summary>Домашний компьютер: мини-игра, в награду готовая вирусная флешка (до MaxFlashDrives).</summary>
+        private static void BuildVirus()
+        {
+            if (Progress.FlashDrives >= Progress.MaxFlashDrives)
+            {
+                ApartmentHud.Toast("The drive case is full (" + Progress.MaxFlashDrives + "). Use one at work first.");
+                return;
+            }
+
+            HackTerminal.OpenMemory("BUILDING A VIRUS", 3, 3, 3, mistakes =>
+            {
+                if (mistakes < 0) return;
+                Progress.AddFlashDrive();
+                ApartmentHud.Toast("Virus drive ready! Take it from the gear closet.");
+            });
+        }
+
         public override bool TryUse()
         {
             switch (kind)
@@ -51,6 +68,7 @@ namespace CorporateMeltdown.Gameplay
                 case HotspotKind.PlanBoard: ApartmentFlow.RequestPlan(); break;
                 case HotspotKind.Stash: ApartmentFlow.RequestStash(); break;
                 case HotspotKind.Wardrobe: ApartmentFlow.RequestWardrobe(); break;
+                case HotspotKind.Computer: BuildVirus(); break;
             }
             return true;
         }

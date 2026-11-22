@@ -20,3 +20,5 @@ MonoBehaviour:
   accent: {r: 0.45, g: 0.85, b: 0.55, a: 1}
   sceneName: Warmup
   plan: {fileID: 11400000, guid: fa99e0a467dc54387b2ac95457a6c9d4, type: 2}
+  newsEventsMin: 1
+  newsEventsMax: 2

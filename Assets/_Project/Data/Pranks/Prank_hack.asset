@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defb0ccaa339748f2b46027c61cf276c, type: 3}
+  m_Name: Prank_hack
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Core.PrankDefinition
+  id: hack
+  title: Hack Attack
+  hint: 'Build a virus drive at your home computer. At work, select it and tap an empty office computer: you sit down, upload the virus, and the next employee who comes back panics.'
+  accent: {r: 0.4, g: 1, b: 0.55, a: 1}

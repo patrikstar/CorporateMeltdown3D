@@ -72,7 +72,9 @@ namespace CorporateMeltdown.EditorTools
             inventory.SetIcons(new List<Inventory.ItemIconEntry>
             {
                 new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) },
-                new Inventory.ItemIconEntry { kind = ItemKind.WetFloorSign, icon = EnsureIcon("wet_floor_sign", DrawWetSignIcon) }
+                new Inventory.ItemIconEntry { kind = ItemKind.WetFloorSign, icon = EnsureIcon("wet_floor_sign", DrawWetSignIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.BlankDrive, icon = EnsureIcon("blank_drive", DrawBlankDriveIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.FlashDrive, icon = EnsureIcon("flash_drive", DrawFlashDriveIcon) }
             });
             systems.AddComponent<StockTicker>();
             systems.AddComponent<PrankList>().Configure(BuildPrankDatabase());
@@ -98,7 +100,7 @@ namespace CorporateMeltdown.EditorTools
             foreach (float x in new[] { -6f, -1f, 4f })
             {
                 Box("Desk", new Vector3(x, 0.375f, -5.5f), new Vector3(1.8f, 0.75f, 0.9f), deskMat);
-                Computer(new Vector3(x, 0.75f, -5.5f), 0f);
+                Computer(new Vector3(x, 0.75f, -5.5f), 0f, true);
                 Chair(new Vector3(x, 0f, -4.7f), 180f);
             }
             Box("Cabinet", new Vector3(9.5f, 0.8f, -7.4f), new Vector3(2.5f, 1.6f, 0.5f), partMat);
@@ -110,9 +112,10 @@ namespace CorporateMeltdown.EditorTools
             Plant(new Vector3(0f, 0f, 1.2f));
 
             // Кабинет босса.
-            Box("BossDesk", new Vector3(-6f, 0.4f, 6.2f), new Vector3(3f, 0.8f, 1.4f), deskMat);
-            Computer(new Vector3(-6f, 0.8f, 6.2f), 0f);
-            Chair(new Vector3(-6f, 0f, 7.3f), 180f);
+            // Стол сдвинут от задней стены, чтобы за ним мог пройти игрок (проход за стулом должен быть не уже 1,5 м).
+            Box("BossDesk", new Vector3(-6f, 0.4f, 5.4f), new Vector3(3f, 0.8f, 1.4f), deskMat);
+            Computer(new Vector3(-6f, 0.8f, 5.4f), 0f, true);
+            Chair(new Vector3(-6f, 0f, 6.5f), 180f);
             Box("BossShelf", new Vector3(-10.4f, 1f, 6f), new Vector3(0.6f, 2f, 3.4f), deskMat);
             Plant(new Vector3(-2.2f, 0f, 7.2f));
 
@@ -121,6 +124,9 @@ namespace CorporateMeltdown.EditorTools
             Box("Fridge", new Vector3(10.8f, 0.9f, 7.2f), new Vector3(0.9f, 1.8f, 0.9f), wallMat);
             Cylinder("RoundTable", new Vector3(3.2f, 0f, 5f), 0.8f, 0.8f, deskMat);
             Cylinder("WaterCooler", new Vector3(11f, 0f, 4.2f), 0.3f, 1.1f, coolerMat);
+
+            AddVenue("Kitchen", new Vector3(7f, 0f, 5.2f), VenueKind.Kitchen, 1.8f);
+            AddVenue("Lobby", new Vector3(2f, 0f, -1.5f), VenueKind.Lobby, 2.5f);
 
             AddRoutinePoint("Cooler", new Vector3(11f, 0f, 3.4f), RoutineKind.Water, "Hydration time.");
             AddRoutinePoint("Kitchen", new Vector3(6f, 0f, 6.5f), RoutineKind.Coffee, "Need coffee...");
@@ -137,10 +143,10 @@ namespace CorporateMeltdown.EditorTools
 
             // Босс: кабинет, коридор, кухня и обратно.
             BuildNpc("Boss",
-                new Vector3(-6f, 0f, 4.2f),
+                new Vector3(-6f, 0f, 3.7f),
                 new[]
                 {
-                    new Vector3(-6f, 0f, 4.2f), new Vector3(-6f, 0f, 0.3f),
+                    new Vector3(-6f, 0f, 3.7f), new Vector3(-6f, 0f, 0.3f),
                     new Vector3(6f, 0f, 0.3f), new Vector3(6f, 0f, 4.5f),
                     new Vector3(6f, 0f, 0.3f), new Vector3(-6f, 0f, 0.3f)
                 },

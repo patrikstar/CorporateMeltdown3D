@@ -52,6 +52,7 @@ namespace CorporateMeltdown.EditorTools
         private static NpcProfile GuardProfile(bool tutorial)
         {
             NpcProfile p = Profile(tutorial ? "TutorialGuard" : "Guard");
+            p.role = NpcRole.Guard;
             p.speed = tutorial ? 2f : 2.2f;
             p.canSeePlayer = true;
             p.viewDistance = tutorial ? 5f : 6f;
@@ -72,6 +73,7 @@ namespace CorporateMeltdown.EditorTools
         private static NpcProfile BossProfile(bool full)
         {
             NpcProfile p = Profile(full ? "Boss" : "TutorialBoss");
+            p.role = NpcRole.Boss;
             p.speed = full ? 1.6f : 1.5f;
             p.canSeePlayer = full;
             p.viewDistance = 5f;
@@ -98,6 +100,7 @@ namespace CorporateMeltdown.EditorTools
         private static NpcProfile WarmupBossProfile()
         {
             NpcProfile p = Profile("WarmupBoss");
+            p.role = NpcRole.Boss;
             p.speed = 1.4f;
             p.canSeePlayer = false;
             p.slipStockDelta = -12f;
@@ -112,6 +115,7 @@ namespace CorporateMeltdown.EditorTools
         private static NpcProfile SecretaryProfile()
         {
             NpcProfile p = Profile("Secretary");
+            p.role = NpcRole.Secretary;
             p.speed = 1.5f;
             p.canSeePlayer = true;
             p.viewDistance = 6f;
@@ -136,6 +140,7 @@ namespace CorporateMeltdown.EditorTools
         private static NpcProfile WorkerProfile()
         {
             NpcProfile p = Profile("Worker");
+            p.role = NpcRole.Worker;
             p.speed = 1.5f;
             p.slipStockDelta = -1f;
             p.slipLabel = "OOPS!";
@@ -150,6 +155,7 @@ namespace CorporateMeltdown.EditorTools
         private static NpcProfile RunnerProfile()
         {
             NpcProfile p = Profile("Runner");
+            p.role = NpcRole.Runner;
             p.speed = 1.6f;
             p.slipStockDelta = -1f;
             p.slipLabel = "OOPS!";
@@ -197,12 +203,19 @@ namespace CorporateMeltdown.EditorTools
                 "With no item selected, tap the red button on the right wall. Everyone runs to the exit, but security comes to the button, so flee!",
                 new Color(1f, 0.45f, 0.4f));
 
+            PrankDefinition hack = Prank(PrankIds.Hack, "Hack Attack",
+                "Build a virus drive at your home computer. At work, select it and tap an empty office computer: you sit down, upload the virus, and the next employee who comes back panics.",
+                new Color(0.4f, 1f, 0.55f));
+            PrankDefinition copy = Prank(PrankIds.Copy, "Data Theft",
+                "Take a blank drive from the gear closet, select it and tap an empty office computer. Win the memory game to copy the company data and drop the stock.",
+                new Color(0.4f, 0.65f, 1f));
+
             PrankDatabase db = EnsureAsset<PrankDatabase>("Assets/_Project/Data/Pranks", "PrankDatabase");
             db.levels = new List<PrankDatabase.LevelEntry>
             {
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Tutorial, pranks = new List<PrankDefinition> { bananaTraining } },
-                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warmup, pranks = new List<PrankDefinition> { banana, wet } },
-                new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm } }
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warmup, pranks = new List<PrankDefinition> { banana, wet, hack, copy } },
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm, hack, copy } }
             };
             Save(db);
             AssetDatabase.SaveAssets();
@@ -272,6 +285,11 @@ namespace CorporateMeltdown.EditorTools
                 "The big league",
                 "A full-size corporate office with security, a secretary at the front desk and a boss who never sits still. Plenty of room for creative mischief, and plenty of ways to get caught.",
                 3, new Color(1f, 0.55f, 0.35f), SceneNames.Office);
+
+            garage.newsEventsMin = 1;
+            garage.newsEventsMax = 2;
+            acme.newsEventsMin = 4;
+            acme.newsEventsMax = 6;
 
             garage.plan = GaragePlan();
             acme.plan = AcmePlan();

@@ -20,3 +20,5 @@ MonoBehaviour:
   accent: {r: 1, g: 0.55, b: 0.35, a: 1}
   sceneName: Office
   plan: {fileID: 11400000, guid: 53fb684433e6f4050a0a225bcbdac5d5, type: 2}
+  newsEventsMin: 4
+  newsEventsMax: 6

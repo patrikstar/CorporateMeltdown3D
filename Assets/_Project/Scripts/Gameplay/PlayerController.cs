@@ -94,9 +94,35 @@ namespace CorporateMeltdown.Gameplay
             if (anim != null) anim.SetSeated(false);
         }
 
+        private static string notice;
+        private static float noticeUntil;
+
+        /// <summary>Короткое сообщение игроку посреди экрана (например, «Кто-то сидит за этим компьютером»).</summary>
+        public static void Notify(string text)
+        {
+            notice = text;
+            noticeUntil = Time.unscaledTime + 2.4f;
+        }
+
+        private void DrawNotice()
+        {
+            if (string.IsNullOrEmpty(notice) || Time.unscaledTime > noticeUntil) return;
+
+            float H = Screen.height;
+            int fs = Mathf.RoundToInt(H * 0.034f);
+            Vector2 size = UiKit.Measure(notice, fs);
+            float w = size.x + fs * 1.4f;
+            float h = fs * 1.7f;
+            var r = new Rect((Screen.width - w) * 0.5f, H * 0.2f, w, h);
+            UiKit.PanelOutlined(r, new Color(0.07f, 0.08f, 0.12f, 0.9f), new Color(1f, 0.7f, 0.4f, 0.7f), 2f, h * 0.45f);
+            UiKit.Text(r, notice, fs, new Color(1f, 0.85f, 0.6f));
+        }
+
         private void OnGUI()
         {
-            if (seat == null || Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint) return;
+            DrawNotice();
+            if (seat == null || HackTerminal.IsOpen) return;
 
             float H = Screen.height;
             int fs = Mathf.RoundToInt(H * 0.03f);
@@ -238,7 +264,7 @@ namespace CorporateMeltdown.Gameplay
 
                 // Предмет для объекта (соль для кофемашины): тап по объекту.
                 PrankTarget itemTarget = FindTarget(ray);
-                if (itemTarget != null && itemTarget.NeedsItem && itemTarget.RequiredItem == selectedKind)
+                if (itemTarget != null && itemTarget.Accepts(selectedKind))
                 {
                     StartUse(itemTarget);
                     return;

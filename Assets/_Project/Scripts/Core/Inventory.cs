@@ -71,6 +71,18 @@ namespace CorporateMeltdown.Core
             selected = -1;
         }
 
+        /// <summary>Убирает из сумки один предмет указанного вида (например, использованную флешку).</summary>
+        public bool Consume(ItemKind kind)
+        {
+            int index = items.IndexOf(kind);
+            if (index < 0) return false;
+
+            items.RemoveAt(index);
+            if (selected == index) selected = -1;
+            else if (selected > index) selected--;
+            return true;
+        }
+
         public void ClearSelection()
         {
             selected = -1;
