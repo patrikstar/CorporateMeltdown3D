@@ -1,0 +1,71 @@
+# Corporate Meltdown
+
+A comedic stealth-puzzle game for Android, built with Unity 6 and URP. You sneak through a corporate office, set up pranks and watch the company's stock price fall. Push it from $100 down to $90, then walk out of the front door before anyone catches you.
+
+> Work in progress: the game is still being developed.
+
+<!--
+Screenshots: put the images in docs/screenshots and replace this comment with:
+
+| Office | Apartment | Hacking |
+|---|---|---|
+| ![Office](docs/screenshots/office.png) | ![Apartment](docs/screenshots/apartment.png) | ![Hacking](docs/screenshots/hacking.png) |
+-->
+
+## Gameplay
+
+- **Plan at home.** Between jobs you return to your apartment, where you study the office plan, pack up to two items, change costume and build virus drives on your computer.
+- **Prank the office.** Banana peels, wet floors, salty coffee, a pulled server cable, a fire alarm, data theft and a virus attack. Each one moves the stock price.
+- **Stay out of sight.** The boss, the secretary and security have vision cones that walls block. You have three lives.
+- **Pick your moment.** Each working day has its own random schedule of meetings, presentations and other events. A prank at the right time multiplies the damage.
+
+There are two companies to take down, **Startup Garage** (warm-up) and **ACME Corp** (full-size office), plus an interactive tutorial. Beating them unlocks new costumes.
+
+## Technical highlights
+
+- **Scenes built from code.** Editor scripts generate every game scene, including rooms, furniture, characters, NPC routes and item icons. One menu command rebuilds them all, so level changes are made and reviewed as C# code.
+- **NPC behaviour.** A state machine on top of NavMesh handles patrolling, investigating, alarms and falls. Daily routines cover desk work, coffee, water and toilet breaks.
+- **Data-driven design.** Companies, pranks, NPC profiles and office plans are ScriptableObjects.
+- **Loose coupling.** Gameplay systems talk through a small static event bus (`GameEvents`).
+- **One input layer.** `GameInput` turns touch and mouse into tap, drag and zoom events, so the rest of the code does not depend on the device.
+- **Procedural animation.** Characters are made of primitives and animated in code, without animation clips.
+- **Mobile optimisation.** Static geometry is combined by material and map tile, character meshes are merged by material, and one component draws all world labels.
+
+## Tech stack
+
+| | |
+|---|---|
+| Engine | Unity 6000.6.9f1 |
+| Rendering | Universal Render Pipeline 17.6 |
+| Language | C# |
+| Packages | Input System 1.20, AI Navigation 2.0 |
+| UI | UI Toolkit (HUD) and IMGUI (menus and panels) |
+| Target | Android 8.0+ (API 26), ARM64, IL2CPP |
+
+## Running the project
+
+1. Clone the repository and open it in Unity **6000.6.9f1**.
+2. Open `Assets/_Project/Scenes/MainMenu.unity` and press Play.
+
+After changing the scene builders or the data they generate, run **CorporateMeltdown → Build ALL Scenes** from the Unity menu bar.
+
+To build for Android, use **File → Build Profiles → Android → Build**.
+
+**Controls:** tap to move and interact, drag to pan the camera, pinch to zoom. In the editor, use the mouse and the scroll wheel.
+
+## Project structure
+
+```
+Assets/_Project/
+├── Scripts/
+│   ├── Core/       game state, progress, inventory, news and events, UI
+│   ├── Gameplay/   player, NPCs, prank targets, traps, camera
+│   └── Editor/     scene builders and build tools
+├── Data/           ScriptableObjects: companies, NPCs, pranks, plans
+├── Scenes/         generated scenes
+└── Art/            generated item icons
+```
+
+## License
+
+No license is granted. The source is published for viewing as part of my portfolio. All rights reserved.
