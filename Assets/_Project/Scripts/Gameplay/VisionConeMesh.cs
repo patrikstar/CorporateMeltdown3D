@@ -117,11 +117,12 @@ namespace CorporateMeltdown.Gameplay
                 vertices[i + 1] = new Vector3(p.x, floorY, p.z);
             }
 
+            // По часовой стрелке, если смотреть сверху: иначе лицевая сторона смотрит в пол и камера конус не видит.
             for (int i = 0; i < rays; i++)
             {
                 triangles[i * 3] = 0;
-                triangles[i * 3 + 1] = i + 2;
-                triangles[i * 3 + 2] = i + 1;
+                triangles[i * 3 + 1] = i + 1;
+                triangles[i * 3 + 2] = i + 2;
             }
 
             mesh.Clear();

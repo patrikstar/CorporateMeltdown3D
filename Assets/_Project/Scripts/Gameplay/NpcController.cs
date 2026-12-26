@@ -43,6 +43,7 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private float turnSpeed = 360f;
 
         [Header("Role (from NpcProfile)")]
+        [SerializeField] private NpcRole role;
         [SerializeField] private bool canSeePlayer = true;
         [SerializeField] private bool dormantUntilPrank;
         [SerializeField] private float slipStockDelta = -1f;
@@ -85,7 +86,6 @@ namespace CorporateMeltdown.Gameplay
         private float baseSpeed;
         private float arriveWait = -1f;
         private bool ready;
-        private NpcRole role;
         private Vector3 spawnPos;
         private float spawnYaw;
         private bool leaving;
