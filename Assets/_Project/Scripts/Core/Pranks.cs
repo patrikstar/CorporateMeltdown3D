@@ -13,6 +13,8 @@ namespace CorporateMeltdown.Core
         public const string FireAlarm = "alarm";
         public const string Hack = "hack";
         public const string Copy = "copy";
+        public const string FallingBoxes = "boxes";
+        public const string Conveyor = "conveyor";
     }
 
     /// <summary>

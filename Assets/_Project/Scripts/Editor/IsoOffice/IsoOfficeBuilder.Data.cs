@@ -215,7 +215,8 @@ namespace CorporateMeltdown.EditorTools
             {
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Tutorial, pranks = new List<PrankDefinition> { bananaTraining } },
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Warmup, pranks = new List<PrankDefinition> { banana, wet, hack, copy } },
-                new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm, hack, copy } }
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm, hack, copy } },
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warehouse, pranks = WarehousePranks(hack, copy) }
             };
             Save(db);
             AssetDatabase.SaveAssets();
@@ -286,20 +287,29 @@ namespace CorporateMeltdown.EditorTools
                 "A full-size corporate office with security, a secretary at the front desk and a boss who never sits still. Plenty of room for creative mischief, and plenty of ways to get caught.",
                 3, new Color(1f, 0.55f, 0.35f), SceneNames.Office);
 
+            CompanyDefinition warehouse = Company("warehouse", "Big Box Logistics",
+                "Handle with care",
+                "A busy warehouse with long racks, a conveyor and a forklift that never slows down. One guard is on patrol from the first minute, so use the aisles to stay out of sight.",
+                4, new Color(0.95f, 0.78f, 0.25f), SceneNames.Warehouse);
+
             garage.newsEventsMin = 1;
             garage.newsEventsMax = 2;
             acme.newsEventsMin = 4;
             acme.newsEventsMax = 6;
+            warehouse.newsEventsMin = 3;
+            warehouse.newsEventsMax = 5;
 
             garage.plan = GaragePlan();
             acme.plan = AcmePlan();
+            warehouse.plan = WarehousePlan();
             Save(garage);
             Save(acme);
+            Save(warehouse);
 
             EnsureFolder("Assets/_Project", "Resources");
             const string path = "Assets/_Project/Resources/CompanyDatabase.asset";
             CompanyDatabase db = LoadOrCreate<CompanyDatabase>(path);
-            db.companies = new List<CompanyDefinition> { garage, acme };
+            db.companies = new List<CompanyDefinition> { garage, acme, warehouse };
             Save(db);
             AssetDatabase.SaveAssets();
             return db;

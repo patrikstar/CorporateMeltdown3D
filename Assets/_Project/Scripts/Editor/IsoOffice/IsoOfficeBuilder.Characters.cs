@@ -356,8 +356,8 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>NPC с маршрутом: точки и паузы на них. Если canSee, то у него есть конус зрения.</summary>
-        private static void BuildNpc(string name, Vector3 spawn, Vector3[] points, float[] waits, float yaw, HumanoidLook look,
-            NpcProfile profile, Transform player, bool seated = false, float speed = -1f)
+        private static Transform BuildNpc(string name, Vector3 spawn, Vector3[] points, float[] waits, float yaw, HumanoidLook look,
+            NpcProfile profile, Transform player, bool seated = false, float speed = -1f, string label = null)
         {
             Transform t = BuildCharacter(name, spawn, look, seated);
             t.rotation = Quaternion.Euler(0f, yaw, 0f);
@@ -390,7 +390,8 @@ namespace CorporateMeltdown.EditorTools
             if (profile.routine != NpcRoutineKind.None)
                 t.gameObject.AddComponent<NpcRoutine>().Configure(profile.routine, profile.routineMinInterval, profile.routineMaxInterval);
 
-            t.gameObject.AddComponent<NameTag>().Configure(LabelFor(name), player);
+            t.gameObject.AddComponent<NameTag>().Configure(label ?? LabelFor(name), player);
+            return t;
         }
 
         private static void BuildNpcs(Transform player)

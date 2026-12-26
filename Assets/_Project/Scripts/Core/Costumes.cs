@@ -42,6 +42,13 @@ namespace CorporateMeltdown.Core
             },
             new CostumeDef
             {
+                id = "loader", title = "Loader", hint = "Hi-vis shirt and a hard hat.",
+                shirt = new Color(1f, 0.55f, 0.1f), pants = new Color(0.24f, 0.28f, 0.36f),
+                hair = new Color(0.30f, 0.20f, 0.12f), accent = new Color(1f, 0.85f, 0.15f), cap = true,
+                unlockCompany = "warehouse"
+            },
+            new CostumeDef
+            {
                 id = "executive", title = "Executive", hint = "White shirt, red tie. Looks like he belongs here.",
                 shirt = new Color(0.93f, 0.93f, 0.96f), pants = new Color(0.12f, 0.12f, 0.16f),
                 hair = new Color(0.12f, 0.10f, 0.09f), accent = new Color(0.78f, 0.1f, 0.15f), tie = true,

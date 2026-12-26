@@ -305,6 +305,7 @@ namespace CorporateMeltdown.Core
                 {
                     case NpcRole.Boss: bosses.Add(n); break;
                     case NpcRole.Guard: break;
+                    case NpcRole.Driver: break; // погрузчик на встречи не ездит
                     case NpcRole.Secretary:
                         if (ev.template.attendees == AttendeeRule.Everyone) others.Add(n);
                         break;
