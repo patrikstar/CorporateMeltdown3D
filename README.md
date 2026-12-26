@@ -4,13 +4,13 @@ A comedic stealth-puzzle game for Android, built with Unity 6 and URP. You sneak
 
 > Work in progress: the game is still being developed.
 
-<!--
-Screenshots: put the images in docs/screenshots and replace this comment with:
+![A co-worker slips in the ACME Corp office](docs/screenshots/office.png)
 
-| Office | Apartment | Hacking |
-|---|---|---|
-| ![Office](docs/screenshots/office.png) | ![Apartment](docs/screenshots/apartment.png) | ![Hacking](docs/screenshots/hacking.png) |
--->
+| Plan the job | Hack a computer |
+|---|---|
+| ![Office plan with items, targets and patrol routes](docs/screenshots/plan.png) | ![Memory mini-game while copying data](docs/screenshots/hacking.png) |
+| **Prepare at home** | **Wait for the right moment** |
+| ![Apartment with the wardrobe, gear closet and computer](docs/screenshots/apartment.png) | ![Board meeting in the conference room](docs/screenshots/event.png) |
 
 ## Gameplay
 
@@ -48,6 +48,8 @@ There are two companies to take down, **Startup Garage** (warm-up) and **ACME Co
 2. Open `Assets/_Project/Scenes/MainMenu.unity` and press Play.
 
 After changing the scene builders or the data they generate, run **CorporateMeltdown → Build ALL Scenes** from the Unity menu bar.
+
+To retake the screenshots above, run **CorporateMeltdown → Take README Screenshots**. It plays through the scenes and saves the Game view to `docs/screenshots`.
 
 To build for Android, use **File → Build Profiles → Android → Build**.
 
