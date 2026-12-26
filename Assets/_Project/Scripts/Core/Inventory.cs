@@ -117,7 +117,8 @@ namespace CorporateMeltdown.Core
 
         private void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint) return;
+            // Терминал взлома занимает низ экрана, слоты легли бы поверх его кнопок.
+            if (Event.current.type != EventType.Repaint || HackTerminal.IsOpen) return;
 
             for (int i = 0; i < maxSlots; i++)
             {

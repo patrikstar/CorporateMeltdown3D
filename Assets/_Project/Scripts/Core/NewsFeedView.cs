@@ -51,24 +51,27 @@ namespace CorporateMeltdown.Core
 
         // ---------- раскладка ----------
 
-        private static float Margin => 16f;
+        private const float Gap = 8f;
 
+        // Часы и кнопка NEWS стоят столбиком слева от панели акций и вместе с ней одной высоты.
         private static Rect ClockRect
         {
             get
             {
-                float H = Screen.height;
-                float w = H * 0.34f;
-                return new Rect(Screen.width - w - Margin, Margin, w, H * 0.07f);
+                Rect stock = HudView.StockRect;
+                float w = Screen.height * 0.34f;
+                return new Rect(stock.x - Gap - w, stock.y, w, stock.height - ToggleHeight - Gap);
             }
         }
+
+        private static float ToggleHeight => Screen.height * 0.06f;
 
         private static Rect ToggleRect
         {
             get
             {
                 Rect c = ClockRect;
-                return new Rect(c.x, c.yMax + 8f, c.width, Screen.height * 0.06f);
+                return new Rect(c.x, c.yMax + Gap, c.width, ToggleHeight);
             }
         }
 
@@ -76,21 +79,27 @@ namespace CorporateMeltdown.Core
         {
             get
             {
-                Rect t = ToggleRect;
-                return new Rect(t.x, t.yMax + 8f, t.width, Screen.height * 0.06f);
+                Rect stock = HudView.StockRect;
+                return new Rect(stock.x, stock.yMax + Gap, stock.width, Screen.height * 0.06f);
             }
         }
+
+        /// <summary>Под чем висят лента и всплывающая новость.</summary>
+        private static Rect FeedAnchor => IsNight ? SkipRect : HudView.StockRect;
+
+        private static float FeedWidth => Mathf.Min(Screen.width * 0.46f, Screen.height * 0.62f);
 
         private Rect PanelRect
         {
             get
             {
                 float H = Screen.height;
-                Rect anchor = IsNight ? SkipRect : ToggleRect;
-                float w = Mathf.Min(Screen.width * 0.46f, H * 0.62f);
-                float x = Screen.width - w - Margin;
-                float y = anchor.yMax + 8f;
-                return new Rect(x, y, w, Mathf.Max(H * 0.2f, H * 0.62f - (y - Margin)));
+                Rect anchor = FeedAnchor;
+                float w = FeedWidth;
+                float y = anchor.yMax + Gap;
+                // Терминал взлома начинается на 0.56 высоты: лента не должна закрывать его кнопку CANCEL.
+                float bottom = H * (HackTerminal.IsOpen ? 0.545f : 0.63f);
+                return new Rect(anchor.xMax - w, y, w, bottom - y);
             }
         }
 
@@ -184,11 +193,11 @@ namespace CorporateMeltdown.Core
 
             float H = Screen.height;
             float a = Mathf.Clamp01((toastUntil - Time.unscaledTime) / 0.6f);
-            Rect anchor = IsNight ? SkipRect : ToggleRect;
-            float w = Mathf.Min(Screen.width * 0.46f, H * 0.62f);
+            Rect anchor = FeedAnchor;
+            float w = FeedWidth;
             int fs = Mathf.RoundToInt(H * 0.024f);
             float h = UiKit.MeasureHeight(toast.text, fs, w - fs * 1.2f, false) + fs * 1.2f;
-            var r = new Rect(Screen.width - w - Margin, anchor.yMax + 8f, w, h);
+            var r = new Rect(anchor.xMax - w, anchor.yMax + Gap, w, h);
 
             Color c = toast.color;
             UiKit.PanelOutlined(r, new Color(0.07f, 0.08f, 0.12f, 0.92f * a), new Color(c.r, c.g, c.b, 0.8f * a), 2f, fs * 0.6f);

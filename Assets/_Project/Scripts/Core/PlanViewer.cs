@@ -220,8 +220,6 @@ namespace CorporateMeltdown.Core
                 var rect = new Rect(a.x, a.y, b.x - a.x, b.y - a.y);
                 UiKit.PanelOutlined(new Rect(rect.x + 2f, rect.y + 2f, rect.width - 4f, rect.height - 4f), r.color,
                     new Color(1f, 1f, 1f, 0.35f), 2f, 6f);
-                int fs = Mathf.Clamp(Mathf.RoundToInt(Mathf.Min(rect.width * 0.11f, H * 0.026f)), 12, 40);
-                UiKit.Text(new Rect(rect.x, rect.y + 4f, rect.width, fs * 1.6f), r.name, fs, new Color(1f, 1f, 1f, 0.85f));
             }
 
             // Маршруты.
@@ -239,8 +237,21 @@ namespace CorporateMeltdown.Core
                 }
             }
 
-            // Значки.
             float size = H * 0.05f;
+
+            // Названия комнат: поверх маршрутов. Если вверху комнаты стоит значок, название уходит вниз.
+            foreach (PlanRoom r in plan.rooms)
+            {
+                Vector2 a = t.ToScreen(new Vector2(r.center.x - r.size.x * 0.5f, r.center.y + r.size.y * 0.5f));
+                Vector2 b = t.ToScreen(new Vector2(r.center.x + r.size.x * 0.5f, r.center.y - r.size.y * 0.5f));
+                int fs = Mathf.Clamp(Mathf.RoundToInt(Mathf.Min((b.x - a.x) * 0.11f, H * 0.026f)), 12, 40);
+                float w = UiKit.Measure(r.name, fs).x;
+                var label = new Rect((a.x + b.x - w) * 0.5f, a.y + 4f, w, fs * 1.6f);
+                if (CoveredByMarker(label, t, size)) label.y = b.y - label.height - 4f;
+                UiKit.Text(label, r.name, fs, new Color(1f, 1f, 1f, 0.85f));
+            }
+
+            // Значки.
             for (int i = 0; i < plan.markers.Count; i++)
             {
                 PlanMarker m = plan.markers[i];
@@ -251,6 +262,16 @@ namespace CorporateMeltdown.Core
                 UiKit.PanelOutlined(r, new Color(0.07f, 0.08f, 0.12f, 0.95f), isSel ? Color.white : c, isSel ? 4f : 2f, size * 0.3f);
                 UiKit.Text(r, KindLetter(m.kind), Mathf.RoundToInt(size * 0.55f), c);
             }
+        }
+
+        private bool CoveredByMarker(Rect label, MapTransform t, float size)
+        {
+            foreach (PlanMarker m in plan.markers)
+            {
+                Vector2 p = t.ToScreen(m.position);
+                if (label.Overlaps(new Rect(p.x - size * 0.5f, p.y - size * 0.5f, size, size))) return true;
+            }
+            return false;
         }
 
         private void DrawSide()
@@ -274,9 +295,12 @@ namespace CorporateMeltdown.Core
 
             float y = RowRect(Mathf.Max(0, plan.markers.Count - 1)).yMax + H * 0.015f;
 
-            // Заметка выбранного объекта.
+            // Заметка выбранного объекта: занимает место, которое остаётся до легенды у нижнего края карточки.
             Rect side = SidePanel;
-            var note = new Rect(side.x, y, side.width, H * 0.2f);
+            float legendGap = H * 0.015f;
+            float legendRow = H * 0.04f;
+            float noteSpace = side.yMax - plan.routes.Count * legendRow - legendGap - y;
+            var note = new Rect(side.x, y, side.width, Mathf.Min(H * 0.2f, noteSpace));
             UiKit.PanelOutlined(note, new Color(0.07f, 0.08f, 0.12f, 0.95f), new Color(1f, 1f, 1f, 0.12f), 2f, H * 0.02f);
             string text = selected >= 0 ? plan.markers[selected].note : "Tap an item on the plan or in the list to read about it.";
             Color tc = selected >= 0 ? new Color(1f, 0.92f, 0.6f) : new Color(0.65f, 0.68f, 0.75f);
@@ -284,13 +308,13 @@ namespace CorporateMeltdown.Core
                 tc, TextAnchor.UpperLeft, false, true, false);
 
             // Легенда маршрутов.
-            float ly = note.yMax + H * 0.02f;
+            float ly = note.yMax + legendGap;
             foreach (PlanRoute route in plan.routes)
             {
                 UiKit.Panel(new Rect(side.x, ly + H * 0.012f, H * 0.05f, 4f), route.color, 2f);
                 UiKit.Text(new Rect(side.x + H * 0.065f, ly - H * 0.005f, side.width - H * 0.065f, H * 0.04f), route.label,
                     Mathf.RoundToInt(H * 0.022f), new Color(0.82f, 0.85f, 0.92f), TextAnchor.MiddleLeft, false);
-                ly += H * 0.04f;
+                ly += legendRow;
             }
         }
     }
