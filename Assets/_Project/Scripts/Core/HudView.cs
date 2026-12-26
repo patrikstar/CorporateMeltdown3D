@@ -11,6 +11,17 @@ namespace CorporateMeltdown.Core
     public class HudView : MonoBehaviour
     {
         private const float PW = 475f, PH = 162f;
+        private const float StockRight = 16f, StockTop = 12f;
+
+        /// <summary>Панель акций в координатах OnGUI: по ней выравниваются часы и новости.</summary>
+        public static Rect StockRect
+        {
+            get
+            {
+                float s = Screen.height / 1080f; // HUD масштабируется по высоте экрана, см. Ui
+                return new Rect(Screen.width - (StockRight + PW) * s, StockTop * s, PW * s, PH * s);
+            }
+        }
 
         private VisualElement[] hearts;
         private Label price, change, goal, labelPill, securityPill;
@@ -54,10 +65,9 @@ namespace CorporateMeltdown.Core
         private void BuildStock(VisualElement root)
         {
             var panel = new VisualElement { pickingMode = PickingMode.Ignore };
-            // right: 16, top: 12
             panel.style.position = Position.Absolute;
-            panel.style.right = 16f;
-            panel.style.top = 12f;
+            panel.style.right = StockRight;
+            panel.style.top = StockTop;
             panel.style.width = PW;
             panel.style.height = PH;
             panel.style.backgroundColor = Ui.PanelBg;

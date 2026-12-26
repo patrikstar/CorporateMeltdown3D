@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CorporateMeltdown.Core
@@ -13,6 +14,7 @@ namespace CorporateMeltdown.Core
         private string toast;
         private float toastUntil;
         private Camera cam;
+        private readonly List<Rect> occupied = new List<Rect>();
 
         public static void Toast(string text)
         {
@@ -42,9 +44,9 @@ namespace CorporateMeltdown.Core
             // Пока открыто окно (план, шкафы), подписи точек и баннер не рисуем, чтобы они не лезли поверх.
             bool fullscreenOpen = PlanViewer.IsOpen || StashViewer.IsOpen;
             if (!fullscreenOpen) DrawJobBanner(H);
-            if (!fullscreenOpen && !WardrobeViewer.IsOpen) DrawHotspotLabels(H);
+            if (fullscreenOpen || WardrobeViewer.IsOpen || HackTerminal.IsOpen) return;
 
-            if (fullscreenOpen || WardrobeViewer.IsOpen) return;
+            DrawHotspotLabels(H);
 
             if (Time.unscaledTime < toastUntil && !string.IsNullOrEmpty(toast))
             {
@@ -57,11 +59,16 @@ namespace CorporateMeltdown.Core
             }
         }
 
+        // Слева: по центру над комнатой висят подписи шкафов.
+        private static Rect BannerRect(float H)
+        {
+            return new Rect(16f, 14f, H * 0.62f, H * 0.13f);
+        }
+
         private static void DrawJobBanner(float H)
         {
             CompanyDefinition c = ApartmentFlow.Target;
-            float w = H * 0.8f;
-            var r = new Rect((Screen.width - w) * 0.5f, 14f, w, H * 0.13f);
+            Rect r = BannerRect(H);
             Color accent = c != null ? c.accent : Color.white;
 
             UiKit.PanelOutlined(r, new Color(0.07f, 0.08f, 0.12f, 0.88f), new Color(accent.r, accent.g, accent.b, 0.6f), 2f, r.height * 0.3f);
@@ -79,6 +86,9 @@ namespace CorporateMeltdown.Core
             if (cam == null) cam = Camera.main;
             if (cam == null) return;
 
+            occupied.Clear();
+            occupied.Add(BannerRect(H));
+
             for (int i = 0; i < Gameplay.ApartmentHotspot.All.Count; i++)
             {
                 Gameplay.ApartmentHotspot h = Gameplay.ApartmentHotspot.All[i];
@@ -90,10 +100,24 @@ namespace CorporateMeltdown.Core
                 float w = size.x + fs * 1.2f;
                 float ph = fs * 1.7f;
                 var r = new Rect(sp.x - w * 0.5f, Screen.height - sp.y - ph * 0.5f, w, ph);
+                r = PushBelowOccupied(r, H * 0.008f);
+                occupied.Add(r);
                 Color c = h.Accent;
                 UiKit.PanelOutlined(r, new Color(0.07f, 0.08f, 0.12f, 0.88f), new Color(c.r, c.g, c.b, 0.8f), 2f, ph * 0.45f);
                 UiKit.Text(r, h.Label, fs, c);
             }
+        }
+
+        /// <summary>Камера ходит за игроком, и подписи наезжают на плашку и друг на друга: сдвигаем их вниз до свободного места.</summary>
+        private Rect PushBelowOccupied(Rect r, float gap)
+        {
+            for (int i = 0; i < occupied.Count; i++)
+            {
+                if (!occupied[i].Overlaps(r)) continue;
+                r.y = occupied[i].yMax + gap;
+                i = -1; // на новом месте проверяем всё заново; r.y только растёт, цикл конечен
+            }
+            return r;
         }
 
         private static void DrawPill(string text, float y, int fontSize, Color textColor, float alpha)
