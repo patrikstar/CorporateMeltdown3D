@@ -63,6 +63,13 @@ namespace CorporateMeltdown.Core
                 description = "The boss makes an announcement and everyone listens.",
                 leadMinutes = 0f, durationMinutes = 25f, multMin = 2f, multMax = 3f,
                 boosted = new[] { PrankIds.Banana, PrankIds.FireAlarm }, boostedHint = "Everyone is on their feet: slips hurt more"
+            },
+            new NewsTemplate
+            {
+                id = "inspection", title = "Safety inspection", venue = VenueKind.LoadingDock, attendees = AttendeeRule.BossAndSome, maxAttendees = 4,
+                description = "The boss shows an inspector how safe the loading dock is.",
+                leadMinutes = 45f, durationMinutes = 45f, multMin = 2f, multMax = 3f,
+                boosted = new[] { PrankIds.FallingBoxes, PrankIds.Conveyor, PrankIds.WetFloor }, boostedHint = "Falling boxes or a broken conveyor look terrible"
             }
         };
 

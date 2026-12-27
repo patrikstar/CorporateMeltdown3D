@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Gameplay
 {
-    public enum VenueKind { Conference, Kitchen, Lobby }
+    public enum VenueKind { Conference, Kitchen, Lobby, LoadingDock }
 
     /// <summary>Место сбора на событие (переговорная, кухня, холл). Ставится в билдере на пол.</summary>
     public class EventVenue : MonoBehaviour

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>Роль NPC для событий и смены дня: кто идёт на встречу, кто уходит домой, кто патрулирует ночью.</summary>
-    public enum NpcRole { Worker, Runner, Boss, Secretary, Guard }
+    public enum NpcRole { Worker, Runner, Boss, Secretary, Guard, Driver }
 
     /// <summary>
     /// Данные роли NPC: скорость, зрение, реакция на пранки и реплики. Один профиль на архетип

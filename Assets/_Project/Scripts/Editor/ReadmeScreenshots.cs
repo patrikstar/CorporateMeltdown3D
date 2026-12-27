@@ -257,7 +257,7 @@ namespace CorporateMeltdown.EditorTools
         {
             CompanyDatabase db = CompanyDatabase.Instance;
             if (db == null || db.companies.Count == 0) throw new InvalidOperationException("no companies, run Build ALL Scenes");
-            GameSession.Selected = db.companies[db.companies.Count - 1];
+            GameSession.Selected = db.ForScene(SceneNames.Office);
             yield return Load(SceneNames.Apartment);
             yield return Wait(1.5f);
         }

@@ -9,6 +9,7 @@ namespace CorporateMeltdown.Core
         public const string Tutorial = "Tutorial";
         public const string Office = "Office";
         public const string Warmup = "Warmup";
+        public const string Warehouse = "Warehouse";
         public const string Apartment = "Apartment";
     }
 
