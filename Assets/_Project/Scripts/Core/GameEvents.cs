@@ -30,6 +30,14 @@ namespace CorporateMeltdown.Core
             PrankScored?.Invoke(stockDelta, label);
         }
 
+        /// <summary>NPC упал из-за пранка. На это реагируют свидетели (NpcReactions).</summary>
+        public static event Action<NpcController> NpcSlipped;
+
+        public static void RaiseNpcSlipped(NpcController npc)
+        {
+            NpcSlipped?.Invoke(npc);
+        }
+
         /// <summary>Тревога: кто-то закричал в указанной точке. Охрана бежит туда.</summary>
         public static event Action<Vector3> AlarmRaised;
 

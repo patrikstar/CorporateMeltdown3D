@@ -63,8 +63,8 @@ namespace CorporateMeltdown.Gameplay
                 }
                 if (Time.time - t < drinkDelay) continue;
 
-                npc.Say("BLEH! Who salted my coffee?!", 2.6f);
                 npc.Slip(stunSeconds);
+                npc.Say("BLEH! Who salted my coffee?!", 2.6f); // после Slip: он прячет облачко
                 GameEvents.RaisePrankPerformed(PrankIds.SaltCoffee);
                 GameEvents.RaisePrankScored(npc.SlipStockDelta, "SALTY COFFEE!");
 

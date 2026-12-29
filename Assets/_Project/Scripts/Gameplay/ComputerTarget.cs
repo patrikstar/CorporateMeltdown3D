@@ -170,8 +170,8 @@ namespace CorporateMeltdown.Gameplay
 
             if (Time.time - arrivedAt < reactDelay) return;
 
-            near.Say("MY COMPUTER! IT'S HACKED!!", 2.8f);
             near.Slip(2.8f);
+            near.Say("MY COMPUTER! IT'S HACKED!!", 2.8f); // после Slip: он прячет облачко
             GameEvents.RaisePrankScored(near.SlipStockDelta, "PANIC!");
             watchOwner = false;
         }

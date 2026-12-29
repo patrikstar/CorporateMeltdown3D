@@ -39,6 +39,7 @@ namespace CorporateMeltdown.Gameplay
                 if (d.magnitude > complainRadius) continue;
 
                 npc.Say(Complaints[Random.Range(0, Complaints.Length)], 2.8f);
+                npc.Gesture(NpcGesture.Facepalm, 2.4f);
             }
 
             for (int i = 0; i < NpcController.All.Count; i++)

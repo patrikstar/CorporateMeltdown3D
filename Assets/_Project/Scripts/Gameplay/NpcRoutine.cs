@@ -52,6 +52,14 @@ namespace CorporateMeltdown.Gameplay
 
             if (GameManager_NotPlaying()) return;
 
+            // На событии, в эвакуации и во время реакции личные дела откладываются.
+            if (npc.IsBusy)
+            {
+                errand = null;
+                if (Time.time >= nextDecision) ScheduleNext(0.3f);
+                return;
+            }
+
             // Реплика у кулера/кофемашины, когда дошёл.
             if (errand != null && npc.State == NpcState.Waiting)
             {
@@ -61,6 +69,7 @@ namespace CorporateMeltdown.Gameplay
                 {
                     string line = errand.RandomLine;
                     if (line != null && Random.value < 0.6f) npc.Say(line, 2.2f);
+                    if (errand.Kind != RoutineKind.Restroom) npc.Gesture(NpcGesture.Drink, 3.5f);
                     errand = null;
                 }
             }

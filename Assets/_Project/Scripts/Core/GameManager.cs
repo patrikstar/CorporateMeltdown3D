@@ -60,6 +60,7 @@ namespace CorporateMeltdown.Core
                 if (GetComponent<GameClock>() == null) gameObject.AddComponent<GameClock>();
                 if (GetComponent<NewsDirector>() == null) gameObject.AddComponent<NewsDirector>();
                 if (GetComponent<NewsFeedView>() == null) gameObject.AddComponent<NewsFeedView>();
+                if (GetComponent<Gameplay.NpcReactions>() == null) gameObject.AddComponent<Gameplay.NpcReactions>();
             }
         }
 

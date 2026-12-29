@@ -93,12 +93,26 @@ namespace CorporateMeltdown.Gameplay
         private bool nightBoost;
         private HumanoidAnimator animator;
         private Seat currentSeat;
+        private bool inEvent;            // идёт на событие компании или стоит на нём
+        private bool urgent;             // эвакуация, вызов, уход домой: на событие не зовём
+        private Vector3 eventLook;
+        private float eventStillSince;
+        private bool reacting;
+        private float reactUntil;
+        private Vector3 reactPoint;
+        private bool faceBase;           // довернуться к scanBaseYaw
 
         public NpcState State { get; private set; } = NpcState.Patrol;
         public float SlipStockDelta => slipStockDelta;
         public string SlipLabel => slipLabel;
         public bool RespondsToAlarms => respondsToAlarms;
         public NpcRole Role => role;
+        public bool InEvent => inEvent;
+        public bool AtEvent => inEvent && State == NpcState.Waiting;
+        public bool IsReacting => reacting;
+        public bool IsBusy => inEvent || urgent || reacting;
+        public bool CanReact => ready && !dormant && !urgent && !leaving && !reacting && isActiveAndEnabled
+            && (State == NpcState.Waiting || State == NpcState.Patrol || State == NpcState.Investigating);
 
         // ---------- настройка ----------
 
@@ -226,6 +240,11 @@ namespace CorporateMeltdown.Gameplay
             if (!ready || State == NpcState.Stunned || State == NpcState.Alerted) return;
 
             dialogue.Hide();
+            if (animator != null) animator.StopGesture();
+            inEvent = false;
+            urgent = false;
+            reacting = false;
+            faceBase = false;
 
             stunTotal = Mathf.Max(seconds, fallDuration + getUpDuration + 0.5f);
             stunStart = Time.time;
@@ -233,6 +252,7 @@ namespace CorporateMeltdown.Gameplay
             State = NpcState.Stunned;
             agent.isStopped = true;
             agent.ResetPath();
+            GameEvents.RaiseNpcSlipped(this);
         }
 
         /// <summary>Сказать фразу в облачке над головой.</summary>
@@ -241,10 +261,74 @@ namespace CorporateMeltdown.Gameplay
             dialogue.Say(line, seconds);
         }
 
+        /// <summary>Жест поверх текущей позы.</summary>
+        public void Gesture(NpcGesture kind, float seconds)
+        {
+            if (animator != null && State != NpcState.Stunned) animator.PlayGesture(kind, seconds);
+        }
+
+        // ---------- события компании ----------
+
+        /// <summary>
+        /// Позвать на событие: бросает личные дела, идёт на место и стоит, пока не вызовут LeaveEvent.
+        /// false, если сейчас занят (упал, эвакуация, ругается): EventGathering позовёт ещё раз.
+        /// </summary>
+        public bool JoinEvent(Vector3 spot, Vector3 lookAt)
+        {
+            if (!CanReact || pendingHome) return false;
+
+            ReleaseSeat();
+            if (animator != null) animator.StandUp();
+            if (!SendTo(spot, 1f, float.MaxValue)) return false;
+
+            inEvent = true;
+            eventLook = lookAt;
+            eventStillSince = Time.time;
+            return true;
+        }
+
+        /// <summary>Куда смотреть, стоя на событии (на говорящего или в центр).</summary>
+        public void LookInEvent(Vector3 point)
+        {
+            eventLook = point;
+        }
+
+        /// <summary>Событие закончилось: возвращается к маршруту или за стол.</summary>
+        public void LeaveEvent()
+        {
+            if (!inEvent) return;
+            inEvent = false;
+            if (State != NpcState.Waiting && State != NpcState.Investigating) return;
+
+            EndReaction();
+            GoToCurrent();
+        }
+
+        /// <summary>Свидетель пранка: останавливается, поворачивается к точке и жестикулирует. Сидящие не поворачиваются.</summary>
+        public bool ReactTo(Vector3 point, NpcGesture kind, float seconds)
+        {
+            if (!CanReact) return false;
+
+            reacting = true;
+            reactUntil = Time.time + seconds;
+            reactPoint = point;
+            agent.isStopped = true;
+            Gesture(kind, seconds);
+            return true;
+        }
+
+        private void EndReaction()
+        {
+            if (!reacting) return;
+            reacting = false;
+            if (State == NpcState.Waiting) faceBase = true;
+            else if (State == NpcState.Patrol || State == NpcState.Investigating) agent.isStopped = false;
+        }
+
         /// <summary>Отправляет NPC проверить точку (например, пранк с сервером). Работает независимо от respondsToAlarms.</summary>
         public void CallTo(Vector3 position, float speedMultiplier = 1.4f, float waitAfter = -1f)
         {
-            SendTo(position, speedMultiplier, waitAfter);
+            if (SendTo(position, speedMultiplier, waitAfter)) urgent = true;
         }
 
         /// <summary>Сходить по делам (кулер, кофемашина, туалет): встаёт, идёт, ждёт и возвращается к маршруту.</summary>
@@ -298,7 +382,7 @@ namespace CorporateMeltdown.Gameplay
             ReleaseSeat();
             if (animator != null) animator.StandUp();
             dialogue.Say("Time to go home!", 2f);
-            SendTo(exitPosition, 1.15f, 0.01f);
+            if (SendTo(exitPosition, 1.15f, 0.01f)) urgent = true;
         }
 
         private void Vanish()
@@ -315,6 +399,7 @@ namespace CorporateMeltdown.Gameplay
             if (!leaving && gameObject.activeInHierarchy) return; // и не уходил
 
             leaving = false;
+            urgent = false;
             gameObject.SetActive(true);
             if (!ready) return;
 
@@ -361,22 +446,40 @@ namespace CorporateMeltdown.Gameplay
             if (!ready) return;
             if (State == NpcState.Stunned || State == NpcState.Alerted || State == NpcState.Scolding) return;
 
-            HumanoidAnimator animator = GetComponentInChildren<HumanoidAnimator>();
             if (animator != null) animator.StandUp();
-            SendTo(assemblyPoint, 1.7f, waitSeconds);
+            if (!SendTo(assemblyPoint, 1.7f, waitSeconds)) return;
+            urgent = true;
+            Gesture(NpcGesture.HandsUp, 4f);
         }
 
-        private void SendTo(Vector3 position, float speedMultiplier, float waitAfter)
+        /// <summary>false, если NPC сейчас не может идти или рядом с точкой нет NavMesh.</summary>
+        private bool SendTo(Vector3 position, float speedMultiplier, float waitAfter)
         {
-            if (!ready) return;
-            if (State == NpcState.Stunned || State == NpcState.Alerted || State == NpcState.Scolding) return;
-            if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) return;
+            if (!ready) return false;
+            if (State == NpcState.Stunned || State == NpcState.Alerted || State == NpcState.Scolding) return false;
+            if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) return false;
 
+            inEvent = false;
+            urgent = false;
+            reacting = false;
+            faceBase = false;
             arriveWait = waitAfter;
             agent.speed = baseSpeed * speedMultiplier;
             agent.isStopped = false;
             agent.SetDestination(hit.position);
             State = NpcState.Investigating;
+            return true;
+        }
+
+        /// <summary>На событии тесно: если место занято соседом, NPC останавливается рядом, а не толкается вечно.</summary>
+        private bool StuckNearEventSpot()
+        {
+            if (!inEvent || reacting || agent.velocity.sqrMagnitude > 0.04f)
+            {
+                eventStillSince = Time.time;
+                return false;
+            }
+            return agent.remainingDistance < 2.5f && Time.time - eventStillSince > 1.5f;
         }
 
         // ---------- поведение ----------
@@ -384,6 +487,11 @@ namespace CorporateMeltdown.Gameplay
         private void GoToCurrent()
         {
             if (route.Count == 0 || route[index].point == null) return;
+
+            inEvent = false;
+            urgent = false;
+            reacting = false;
+            faceBase = false;
 
             // Если идти далеко, встаём и отпускаем временное место. Рабочий за своим столом (цель рядом) остаётся сидеть.
             Vector3 toPoint = route[index].point.position - transform.position;
@@ -403,6 +511,9 @@ namespace CorporateMeltdown.Gameplay
         private void StartScold()
         {
             State = NpcState.Scolding;
+            inEvent = false;
+            reacting = false;
+            faceBase = false;
             agent.isStopped = true;
             scoldUntil = Time.time + scoldDuration;
             nextScoldTime = Time.time + scoldCooldown;
@@ -429,11 +540,21 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
+            if (reacting && Time.time >= reactUntil) EndReaction();
+
             switch (State)
             {
                 case NpcState.Patrol:
                     if (route.Count > 0 && !agent.pathPending && agent.remainingDistance <= arriveDistance)
+                    {
                         BeginWait(route[index].waitSeconds);
+                        if (route.Count == 1)
+                        {
+                            // Вернулся на постоянный пост: смотрит туда же, куда в начале уровня.
+                            scanBaseYaw = spawnYaw;
+                            faceBase = true;
+                        }
+                    }
                     break;
 
                 case NpcState.Stunned:
@@ -441,7 +562,7 @@ namespace CorporateMeltdown.Gameplay
                     break;
 
                 case NpcState.Investigating:
-                    if (!agent.pathPending && agent.remainingDistance <= arriveDistance + 0.4f)
+                    if (!agent.pathPending && (agent.remainingDistance <= arriveDistance + 0.4f || StuckNearEventSpot()))
                     {
                         if (leaving)
                         {
@@ -461,7 +582,7 @@ namespace CorporateMeltdown.Gameplay
                     break;
 
                 case NpcState.Waiting:
-                    if (!dormant && Time.time >= waitUntil)
+                    if (!dormant && !reacting && Time.time >= waitUntil)
                     {
                         index = (index + 1) % route.Count;
                         GoToCurrent();
@@ -479,7 +600,7 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            dialogue.TryChatter(target, free);
+            dialogue.TryChatter(target, free && !IsBusy);
 
             if (canSeePlayer && !dormant && free && CanSeeTarget())
             {
@@ -540,6 +661,12 @@ namespace CorporateMeltdown.Gameplay
         {
             if (!ready || State == NpcState.Stunned) return;
 
+            if (reacting)
+            {
+                if (animator == null || !animator.IsSeated) TurnTo(reactPoint);
+                return;
+            }
+
             // Поворачиваем NPC по направлению движения.
             Vector3 v = agent.velocity;
             v.y = 0f;
@@ -548,12 +675,39 @@ namespace CorporateMeltdown.Gameplay
                 Quaternion want = Quaternion.LookRotation(v.normalized, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * Time.deltaTime);
             }
+            else if (AtEvent)
+            {
+                TurnTo(eventLook);
+            }
             else if (State == NpcState.Waiting && scanAngle > 0f && !dormant)
             {
                 // Стоит на месте и водит взглядом из стороны в сторону.
                 float yaw = scanBaseYaw + Mathf.Sin((Time.time - waitStart) * scanSpeed) * scanAngle;
-                transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+                TurnToYaw(yaw);
             }
+            else if (faceBase && State == NpcState.Waiting)
+            {
+                if ((animator != null && animator.IsSeated) || TurnToYaw(scanBaseYaw)) faceBase = false;
+            }
+        }
+
+        private void TurnTo(Vector3 point)
+        {
+            Vector3 d = point - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude > 0.01f) TurnToYaw(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+        }
+
+        /// <summary>Плавный поворот. true, когда довернулся.</summary>
+        private bool TurnToYaw(float yaw)
+        {
+            Quaternion want = Quaternion.Euler(0f, yaw, 0f);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * Time.deltaTime);
+            return Quaternion.Angle(transform.rotation, want) < 0.5f;
+        }
+
+        private void UpdateCone()
+        {
         }
 
         private bool CanSeeTarget()

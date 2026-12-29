@@ -38,10 +38,14 @@ namespace CorporateMeltdown.Core
         private Light sun;
         private float sunIntensity;
         private Color sunColor;
+        private EventGathering gathering;
 
         public IReadOnlyList<FeedItem> Feed => feed;
         public IReadOnlyList<NewsEvent> Today => today;
         public GameClock Clock => clock;
+
+        /// <summary>Шаблон события, на которое сейчас собраны сотрудники, или null.</summary>
+        public NewsTemplate GatheringTemplate => gathering != null ? gathering.Template : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -250,9 +254,12 @@ namespace CorporateMeltdown.Core
                 if (ev.started && t >= ev.end)
                 {
                     ev.ended = true;
+                    EndGathering();
                     Add(ev.Title + " is over.", new Color(0.75f, 0.78f, 0.85f), false);
                 }
             }
+
+            if (gathering != null) gathering.Tick(ActiveEvent != null);
 
             if (t >= nextFlavor)
             {
@@ -327,12 +334,15 @@ namespace CorporateMeltdown.Core
             if (rule == AttendeeRule.BossAndSome) room = Mathf.Min(room, 3);
             for (int i = 0; i < others.Count && i < room; i++) attendees.Add(others[i]);
 
-            float rate = GameClock.DayRate;
-            for (int i = 0; i < attendees.Count; i++)
-            {
-                float stay = Mathf.Max(5f, (ev.end - clock.Absolute) / rate + 3f);
-                attendees[i].GoOnErrand(venue.Spot(i, attendees.Count), stay, 1f);
-            }
+            EndGathering();
+            gathering = new EventGathering(ev.template, venue, attendees);
+        }
+
+        private void EndGathering()
+        {
+            if (gathering == null) return;
+            gathering.End();
+            gathering = null;
         }
 
         private Vector3 ExitPosition
@@ -348,6 +358,7 @@ namespace CorporateMeltdown.Core
         {
             Add("Working day is over. Staff go home, and security starts its night patrol.", new Color(0.6f, 0.7f, 1f), true);
             foreach (NewsEvent ev in today) ev.ended = true;
+            EndGathering();
 
             Vector3 exit = ExitPosition;
             foreach (NpcController n in Roster())

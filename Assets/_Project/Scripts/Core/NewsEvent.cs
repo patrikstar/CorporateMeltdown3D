@@ -18,6 +18,10 @@ namespace CorporateMeltdown.Core
         public float multMin, multMax;
         public string[] boosted = new string[0];
         public string boostedHint;       // короткая подсказка для ленты
+        public string[] leadLines = new string[0];   // босс ведёт событие
+        public string[] staffLines = new string[0];  // остальные участники
+        public string[] prankLines = new string[0];  // свидетели пранка на этом событии
+        public bool applause;                        // боссу иногда хлопают
     }
 
     /// <summary>Событие дня с конкретным временем и множителем.</summary>
@@ -41,36 +45,58 @@ namespace CorporateMeltdown.Core
                 id = "meeting", title = "Board meeting", venue = VenueKind.Conference, attendees = AttendeeRule.BossAndSome, maxAttendees = 3,
                 description = "The boss and a few staff gather in the conference room.",
                 leadMinutes = 90f, durationMinutes = 60f, multMin = 2f, multMax = 3f,
-                boosted = new[] { PrankIds.Hack, PrankIds.Copy }, boostedHint = "Hack or copy the boss's PC before it starts"
+                boosted = new[] { PrankIds.Hack, PrankIds.Copy }, boostedHint = "Hack or copy the boss's PC before it starts",
+                leadLines = new[] { "Let's circle back to synergy.", "Who approved this budget?!", "Next slide, please.", "We need to do more with less." },
+                staffLines = new[] { "Can we take this offline?", "I have a hard stop soon.", "Per my last email...", "Great point, boss.", "Sorry, I was on mute." },
+                prankLines = new[] { "Is this on the agenda?", "Put that in the minutes!" }
             },
             new NewsTemplate
             {
                 id = "presentation", title = "Investor presentation", venue = VenueKind.Conference, attendees = AttendeeRule.BossAndAll, maxAttendees = 6,
                 description = "Everyone is called to present the quarter to investors.",
                 leadMinutes = 60f, durationMinutes = 45f, multMin = 3f, multMax = 4f,
-                boosted = new[] { PrankIds.FireAlarm, PrankIds.Hack, PrankIds.ServerCable }, boostedHint = "Fire alarm or a hacked PC is worth the most"
+                boosted = new[] { PrankIds.FireAlarm, PrankIds.Hack, PrankIds.ServerCable }, boostedHint = "Fire alarm or a hacked PC is worth the most",
+                leadLines = new[] { "This line goes up. Trust me.", "We are disrupting disruption!", "Ignore the red numbers.", "Our growth is mostly emotional." },
+                staffLines = new[] { "Smile at the investors!", "Who made this chart?", "Is that number real?", "Very innovative." },
+                prankLines = new[] { "Not in front of the investors!", "It's part of the demo!" },
+                applause = true
             },
             new NewsTemplate
             {
                 id = "fundraiser", title = "Charity bake sale", venue = VenueKind.Kitchen, attendees = AttendeeRule.Workers, maxAttendees = 4,
                 description = "Staff gather in the kitchen for cake and coffee.",
                 leadMinutes = 30f, durationMinutes = 40f, multMin = 2f, multMax = 3f,
-                boosted = new[] { PrankIds.SaltCoffee, PrankIds.WetFloor }, boostedHint = "Spoil the coffee or wet the floor"
+                boosted = new[] { PrankIds.SaltCoffee, PrankIds.WetFloor }, boostedHint = "Spoil the coffee or wet the floor",
+                staffLines = new[] { "Who baked this?", "Is it gluten-free?", "It's for charity, take two!", "I'm only here for the cake.", "Best meeting of the week." },
+                prankLines = new[] { "Save the cake!", "Not the muffins!" }
             },
             new NewsTemplate
             {
                 id = "announcement", title = "All-hands announcement", venue = VenueKind.Lobby, attendees = AttendeeRule.Everyone, maxAttendees = 8,
                 description = "The boss makes an announcement and everyone listens.",
                 leadMinutes = 0f, durationMinutes = 25f, multMin = 2f, multMax = 3f,
-                boosted = new[] { PrankIds.Banana, PrankIds.FireAlarm }, boostedHint = "Everyone is on their feet: slips hurt more"
+                boosted = new[] { PrankIds.Banana, PrankIds.FireAlarm }, boostedHint = "Everyone is on their feet: slips hurt more",
+                leadLines = new[] { "We are a family here!", "No bonuses. But pizza!", "Exciting changes are coming!", "Weekends are a mindset." },
+                staffLines = new[] { "Are we getting fired?", "Did he say pizza?", "Could've been an email.", "I should update my resume." },
+                prankLines = new[] { "Is that one of the changes?", "Now that's an announcement!" },
+                applause = true
             },
             new NewsTemplate
             {
                 id = "inspection", title = "Safety inspection", venue = VenueKind.LoadingDock, attendees = AttendeeRule.BossAndSome, maxAttendees = 4,
                 description = "The boss shows an inspector how safe the loading dock is.",
                 leadMinutes = 45f, durationMinutes = 45f, multMin = 2f, multMax = 3f,
-                boosted = new[] { PrankIds.FallingBoxes, PrankIds.Conveyor, PrankIds.WetFloor }, boostedHint = "Falling boxes or a broken conveyor look terrible"
+                boosted = new[] { PrankIds.FallingBoxes, PrankIds.Conveyor, PrankIds.WetFloor }, boostedHint = "Falling boxes or a broken conveyor look terrible",
+                leadLines = new[] { "Zero accidents this week. So far.", "That dent was always there.", "Every box is perfectly stable.", "Safety is our middle name." },
+                staffLines = new[] { "Where's my hard hat?", "Nobody touch anything!", "Is the inspector writing that down?", "Those boxes look wobbly." },
+                prankLines = new[] { "Don't write that down!", "That never happens here!" }
             }
+        };
+
+        /// <summary>Пока ждут начала события.</summary>
+        public static readonly string[] WaitingLines =
+        {
+            "Is everyone here?", "When do we start?", "Did you read the invite?", "I left my soup in the microwave."
         };
 
         public static readonly string[] Flavor =

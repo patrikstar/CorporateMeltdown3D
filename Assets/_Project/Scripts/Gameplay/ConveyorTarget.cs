@@ -94,7 +94,9 @@ namespace CorporateMeltdown.Gameplay
 
                 Vector3 d = npc.transform.position - (beltStart + beltEnd) * 0.5f;
                 d.y = 0f;
-                if (d.magnitude <= panicRadius) npc.Say(Shouts[Random.Range(0, Shouts.Length)], 2.8f);
+                if (d.magnitude > panicRadius) continue;
+                npc.Say(Shouts[Random.Range(0, Shouts.Length)], 2.8f);
+                if (npc.Role != NpcRole.Driver) npc.Gesture(NpcGesture.HandsUp, 2.4f);
             }
 
             GameEvents.RaisePrankPerformed(PrankIds.Conveyor);
