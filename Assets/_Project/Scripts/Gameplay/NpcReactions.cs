@@ -13,6 +13,7 @@ namespace CorporateMeltdown.Gameplay
     {
         private const float Radius = 7.5f;
         private const float EyeHeight = 1.5f;
+        private const float BossEyeHeight = 1f; // ниже перегородок (1.2): босс не видит сквозь стены
         private const float ReactSeconds = 2.6f;
         private const int MaxWitnesses = 5;
         private const int MaxSpeakers = 2;
@@ -76,11 +77,11 @@ namespace CorporateMeltdown.Gameplay
         private static List<NpcController> FindWitnesses(NpcController victim, Vector3 point)
         {
             var found = new List<NpcController>();
-            Vector3 eye = Vector3.up * EyeHeight;
             foreach (NpcController n in NpcController.All)
             {
                 if (n == victim || n.Role == NpcRole.Guard || n.Role == NpcRole.Driver || !n.CanReact) continue;
                 if (FlatSqr(n, point) > Radius * Radius) continue;
+                Vector3 eye = Vector3.up * (n.Role == NpcRole.Boss ? BossEyeHeight : EyeHeight);
                 if (Physics.Linecast(n.transform.position + eye, point + eye, ~0, QueryTriggerInteraction.Ignore)) continue;
                 found.Add(n);
             }
