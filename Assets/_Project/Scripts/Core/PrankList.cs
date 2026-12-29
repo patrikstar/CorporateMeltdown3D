@@ -52,7 +52,9 @@ namespace CorporateMeltdown.Core
 
         private Rect FieldRect => new Rect(16f, Screen.height * (SceneManager.GetActiveScene().name == SceneNames.Tutorial ? 0.22f : 0.13f), Screen.height * 0.26f, Screen.height * 0.05f);
 
-        private float RowHeight => Screen.height * 0.05f;
+        // Длинный список сжимается, чтобы не доходить до кнопки паузы, а подсказка встаёт справа от него.
+        private const int MaxRowsWithHintBelow = 8;
+        private float RowHeight => Mathf.Min(Screen.height * 0.05f, Screen.height * 0.7f / Mathf.Max(1, pranks.Count) - 3f);
         private float PanelWidth => Mathf.Min(Screen.width * 0.5f, Screen.height * 0.62f);
 
         private Rect RowRect(int i)
@@ -65,6 +67,13 @@ namespace CorporateMeltdown.Core
         {
             get
             {
+                if (pranks.Count > MaxRowsWithHintBelow)
+                {
+                    Rect first = RowRect(0);
+                    float w = Mathf.Min(PanelWidth, Screen.height * 0.46f);
+                    return new Rect(first.xMax + 8f, first.y, w, Screen.height * 0.24f);
+                }
+
                 Rect last = RowRect(Mathf.Max(0, pranks.Count - 1));
                 return new Rect(last.x, last.yMax + 6f, PanelWidth, Screen.height * 0.17f);
             }

@@ -15,7 +15,7 @@ A comedic stealth-puzzle game for Android, built with Unity 6 and URP. You sneak
 ## Gameplay
 
 - **Plan at home.** Between jobs you return to your apartment, where you study the office plan, pack up to two items, change costume and build virus drives on your computer.
-- **Prank the office.** Banana peels, wet floors, salty coffee, a pulled server cable, falling boxes, a runaway conveyor, a fire alarm, data theft and a virus attack. Each one moves the stock price.
+- **Prank the office.** Banana peels, wet floors, salty coffee, a pulled server cable, falling boxes, a runaway conveyor, a fire alarm, a mad printer, memes in the investor slides, fake emails from the boss, data theft and a virus attack. Each one moves the stock price.
 - **Stay out of sight.** The boss, the secretary and security notice you when you walk in front of them, but they can't see through walls. You have three lives.
 - **Pick your moment.** Each working day has its own random schedule of meetings, presentations and other events. A prank at the right time multiplies the damage.
 

@@ -45,7 +45,7 @@ namespace CorporateMeltdown.Core
                 id = "meeting", title = "Board meeting", venue = VenueKind.Conference, attendees = AttendeeRule.BossAndSome, maxAttendees = 3,
                 description = "The boss and a few staff gather in the conference room.",
                 leadMinutes = 90f, durationMinutes = 60f, multMin = 2f, multMax = 3f,
-                boosted = new[] { PrankIds.Hack, PrankIds.Copy }, boostedHint = "Hack or copy the boss's PC before it starts",
+                boosted = new[] { PrankIds.Hack, PrankIds.Copy, PrankIds.SlideSwap }, boostedHint = "Hack or copy a PC before it starts, or swap the slides",
                 leadLines = new[] { "Let's circle back to synergy.", "Who approved this budget?!", "Next slide, please.", "We need to do more with less." },
                 staffLines = new[] { "Can we take this offline?", "I have a hard stop soon.", "Per my last email...", "Great point, boss.", "Sorry, I was on mute." },
                 prankLines = new[] { "Is this on the agenda?", "Put that in the minutes!" }
@@ -55,7 +55,7 @@ namespace CorporateMeltdown.Core
                 id = "presentation", title = "Investor presentation", venue = VenueKind.Conference, attendees = AttendeeRule.BossAndAll, maxAttendees = 6,
                 description = "Everyone is called to present the quarter to investors.",
                 leadMinutes = 60f, durationMinutes = 45f, multMin = 3f, multMax = 4f,
-                boosted = new[] { PrankIds.FireAlarm, PrankIds.Hack, PrankIds.ServerCable }, boostedHint = "Fire alarm or a hacked PC is worth the most",
+                boosted = new[] { PrankIds.SlideSwap, PrankIds.FireAlarm, PrankIds.Hack, PrankIds.ServerCable }, boostedHint = "Swapped slides, a fire alarm or a hacked PC are worth the most",
                 leadLines = new[] { "This line goes up. Trust me.", "We are disrupting disruption!", "Ignore the red numbers.", "Our growth is mostly emotional." },
                 staffLines = new[] { "Smile at the investors!", "Who made this chart?", "Is that number real?", "Very innovative." },
                 prankLines = new[] { "Not in front of the investors!", "It's part of the demo!" },

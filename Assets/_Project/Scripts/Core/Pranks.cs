@@ -15,6 +15,9 @@ namespace CorporateMeltdown.Core
         public const string Copy = "copy";
         public const string FallingBoxes = "boxes";
         public const string Conveyor = "conveyor";
+        public const string SlideSwap = "slides";
+        public const string BossEmail = "email";
+        public const string Printer = "printer";
     }
 
     /// <summary>

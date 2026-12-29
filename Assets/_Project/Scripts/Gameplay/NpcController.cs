@@ -95,6 +95,7 @@ namespace CorporateMeltdown.Gameplay
         private Seat currentSeat;
         private bool inEvent;            // идёт на событие компании или стоит на нём
         private bool urgent;             // эвакуация, вызов, уход домой: на событие не зовём
+        private bool crowd;              // пришёл по письму и стоит в толпе (Summon)
         private Vector3 eventLook;
         private float eventStillSince;
         private bool reacting;
@@ -110,6 +111,7 @@ namespace CorporateMeltdown.Gameplay
         public bool InEvent => inEvent;
         public bool AtEvent => inEvent && State == NpcState.Waiting;
         public bool IsReacting => reacting;
+        public bool IsInCrowd => crowd && State == NpcState.Waiting;
         public bool IsBusy => inEvent || urgent || reacting;
         public bool CanReact => ready && !dormant && !urgent && !leaving && !reacting && isActiveAndEnabled
             && (State == NpcState.Waiting || State == NpcState.Patrol || State == NpcState.Investigating);
@@ -243,6 +245,7 @@ namespace CorporateMeltdown.Gameplay
             if (animator != null) animator.StopGesture();
             inEvent = false;
             urgent = false;
+            crowd = false;
             reacting = false;
             faceBase = false;
 
@@ -285,6 +288,31 @@ namespace CorporateMeltdown.Gameplay
             eventLook = lookAt;
             eventStillSince = Time.time;
             return true;
+        }
+
+        /// <summary>
+        /// Позвать письмом: бросает дела, идёт в толпу, стоит stay секунд лицом к lookAt и возвращается к своим делам.
+        /// false, если сейчас занят.
+        /// </summary>
+        public bool Summon(Vector3 spot, Vector3 lookAt, float stay)
+        {
+            if (!CanReact || pendingHome) return false;
+
+            ReleaseSeat();
+            if (animator != null) animator.StandUp();
+            if (!SendTo(spot, 1.25f, stay)) return false;
+
+            urgent = true;
+            crowd = true;
+            eventLook = lookAt;
+            eventStillSince = Time.time;
+            return true;
+        }
+
+        /// <summary>Лицо и костюм на время наливаются краской: босс в ярости.</summary>
+        public void Blush(float seconds)
+        {
+            if (animator != null) animator.Blush(seconds);
         }
 
         /// <summary>Куда смотреть, стоя на событии (на говорящего или в центр).</summary>
@@ -378,11 +406,27 @@ namespace CorporateMeltdown.Gameplay
             }
 
             leaving = true;
+            homePoint = exitPosition;
             dormant = false;
             ReleaseSeat();
             if (animator != null) animator.StandUp();
             dialogue.Say("Time to go home!", 2f);
             if (SendTo(exitPosition, 1.15f, 0.01f)) urgent = true;
+        }
+
+        /// <summary>Ушедший домой раньше времени возвращается: заходит через выход и идёт на своё место.</summary>
+        public void ComeBack()
+        {
+            pendingHome = false;
+            if (!leaving) return;
+
+            leaving = false;
+            urgent = false;
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
+            if (!ready || State == NpcState.Stunned) return; // упавший сам пойдёт к себе, когда встанет
+
+            index = 0;
+            GoToCurrent();
         }
 
         private void Vanish()
@@ -461,6 +505,7 @@ namespace CorporateMeltdown.Gameplay
 
             inEvent = false;
             urgent = false;
+            crowd = false;
             reacting = false;
             faceBase = false;
             arriveWait = waitAfter;
@@ -474,7 +519,7 @@ namespace CorporateMeltdown.Gameplay
         /// <summary>На событии тесно: если место занято соседом, NPC останавливается рядом, а не толкается вечно.</summary>
         private bool StuckNearEventSpot()
         {
-            if (!inEvent || reacting || agent.velocity.sqrMagnitude > 0.04f)
+            if ((!inEvent && !crowd) || reacting || agent.velocity.sqrMagnitude > 0.04f)
             {
                 eventStillSince = Time.time;
                 return false;
@@ -490,6 +535,7 @@ namespace CorporateMeltdown.Gameplay
 
             inEvent = false;
             urgent = false;
+            crowd = false;
             reacting = false;
             faceBase = false;
 
@@ -633,6 +679,13 @@ namespace CorporateMeltdown.Gameplay
                 waitStart = Time.time;
                 scanBaseYaw = transform.eulerAngles.y;
             }
+            else if (leaving)
+            {
+                // Упал по дороге домой: встаёт и идёт к выходу дальше.
+                State = NpcState.Waiting;
+                leaving = false;
+                GoHome(homePoint);
+            }
             else
             {
                 GoToCurrent();
@@ -675,7 +728,7 @@ namespace CorporateMeltdown.Gameplay
                 Quaternion want = Quaternion.LookRotation(v.normalized, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * Time.deltaTime);
             }
-            else if (AtEvent)
+            else if (AtEvent || IsInCrowd)
             {
                 TurnTo(eventLook);
             }

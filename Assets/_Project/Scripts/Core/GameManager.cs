@@ -61,6 +61,7 @@ namespace CorporateMeltdown.Core
                 if (GetComponent<NewsDirector>() == null) gameObject.AddComponent<NewsDirector>();
                 if (GetComponent<NewsFeedView>() == null) gameObject.AddComponent<NewsFeedView>();
                 if (GetComponent<Gameplay.NpcReactions>() == null) gameObject.AddComponent<Gameplay.NpcReactions>();
+                if (GetComponent<Gameplay.FakeEmail>() == null) gameObject.AddComponent<Gameplay.FakeEmail>();
             }
         }
 

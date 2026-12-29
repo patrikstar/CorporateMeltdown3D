@@ -95,7 +95,8 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        private float RowHeight => Screen.height * 0.055f;
+        // На большом плане строки сжимаются: под списком должны поместиться заметка и маршруты.
+        private float RowHeight => Mathf.Min(Screen.height * 0.055f, SidePanel.height * 0.66f / Mathf.Max(1, plan.markers.Count) - 4f);
 
         private Rect RowRect(int i)
         {
@@ -277,7 +278,7 @@ namespace CorporateMeltdown.Core
         private void DrawSide()
         {
             float H = Screen.height;
-            int fs = Mathf.RoundToInt(H * 0.026f);
+            int fs = Mathf.RoundToInt(Mathf.Min(H * 0.026f, RowHeight * 0.62f));
 
             for (int i = 0; i < plan.markers.Count; i++)
             {

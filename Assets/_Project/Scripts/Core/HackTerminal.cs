@@ -6,15 +6,16 @@ using UnityEngine.InputSystem;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// «Хакерский терминал»: панель внизу экрана с двумя режимами.
+    /// «Хакерский терминал»: панель внизу экрана с тремя режимами.
     /// Memory: повтори последовательность цветных кнопок (мини-игра для крафта флешки дома и копирования данных в офисе).
     /// Progress: шкала загрузки (вирус с флешки заливается в компьютер).
+    /// Choice: до трёх карточек на выбор (какое письмо разослать). Результат: номер карточки.
     /// Панель не закрывает персонажа и не ставит игру на паузу. Результат приходит в колбэк:
     /// число ошибок (0 и больше) при успехе, -1 при провале или отмене.
     /// </summary>
     public class HackTerminal : MonoBehaviour
     {
-        private enum Mode { Memory, Progress }
+        private enum Mode { Memory, Progress, Choice }
         private enum Phase { Intro, Showing, Input, Between, Result }
 
         private static HackTerminal active;
@@ -44,6 +45,11 @@ namespace CorporateMeltdown.Core
 
         // Progress.
         private float duration, progress;
+        private string doneText;
+
+        // Choice.
+        private string prompt;
+        private string[] options, notes;
 
         // Результат.
         private int resultValue;
@@ -82,13 +88,26 @@ namespace CorporateMeltdown.Core
         }
 
         /// <summary>Шкала загрузки на заданное число секунд. Колбэк: 0 при успехе или -1 при отмене.</summary>
-        public static void OpenProgress(string title, float seconds, Action<int> onDone)
+        public static void OpenProgress(string title, float seconds, Action<int> onDone, string doneText = "VIRUS UPLOADED")
         {
             HackTerminal t = Ensure();
             if (t.open) return;
             t.Begin(Mode.Progress, title, onDone);
             t.duration = Mathf.Max(0.5f, seconds);
             t.progress = 0f;
+            t.doneText = doneText;
+            t.phase = Phase.Input;
+        }
+
+        /// <summary>Выбор из карточек: заголовок и пояснение к каждой. Колбэк: номер карточки или -1 при отмене.</summary>
+        public static void OpenChoice(string title, string prompt, string[] options, string[] notes, Action<int> onDone)
+        {
+            HackTerminal t = Ensure();
+            if (t.open) return;
+            t.Begin(Mode.Choice, title, onDone);
+            t.prompt = prompt;
+            t.options = options;
+            t.notes = notes;
             t.phase = Phase.Input;
         }
 
@@ -167,13 +186,15 @@ namespace CorporateMeltdown.Core
                 return;
             }
 
+            if (mode == Mode.Choice) return;
+
             if (mode == Mode.Progress)
             {
                 progress += Time.deltaTime / duration;
                 if (progress >= 1f)
                 {
                     progress = 1f;
-                    Finish(true, "VIRUS UPLOADED");
+                    Finish(true, doneText);
                 }
                 return;
             }
@@ -225,6 +246,15 @@ namespace CorporateMeltdown.Core
             return new Rect(p.center.x - total * 0.5f + i * (size + gap), p.y + H * 0.17f, size, size);
         }
 
+        private static Rect OptionCard(int i, int count)
+        {
+            float H = Screen.height;
+            Rect p = Panel;
+            float gap = H * 0.02f;
+            float w = (p.width - gap * (count + 1)) / count;
+            return new Rect(p.x + gap + i * (w + gap), p.y + H * 0.15f, w, H * 0.25f);
+        }
+
         private static Rect CloseRect
         {
             get
@@ -247,6 +277,17 @@ namespace CorporateMeltdown.Core
             if (CloseRect.Contains(gui) && phase != Phase.Result)
             {
                 Close(-1);
+                return;
+            }
+
+            if (mode == Mode.Choice)
+            {
+                for (int i = 0; i < options.Length; i++)
+                {
+                    if (!OptionCard(i, options.Length).Contains(gui)) continue;
+                    Close(i);
+                    return;
+                }
                 return;
             }
 
@@ -292,6 +333,7 @@ namespace CorporateMeltdown.Core
         private string StatusText()
         {
             if (phase == Phase.Result) return resultText;
+            if (mode == Mode.Choice) return prompt;
             if (mode == Mode.Progress) return "Uploading... " + Mathf.RoundToInt(progress * 100f) + "%";
 
             switch (phase)
@@ -325,7 +367,19 @@ namespace CorporateMeltdown.Core
             UiKit.Text(new Rect(p.x, p.y + H * 0.075f, p.width, H * 0.07f), StatusText(), Mathf.RoundToInt(H * 0.04f),
                 fail ? new Color(1f, 0.5f, 0.45f) : new Color(0.85f, 1f, 0.9f));
 
-            if (mode == Mode.Memory)
+            if (mode == Mode.Choice)
+            {
+                for (int i = 0; i < options.Length; i++)
+                {
+                    Rect r = OptionCard(i, options.Length);
+                    UiKit.PanelOutlined(r, new Color(0.09f, 0.16f, 0.13f), new Color(accent.r, accent.g, accent.b, 0.45f), 2f, H * 0.02f);
+                    UiKit.Text(new Rect(r.x + H * 0.015f, r.y + H * 0.015f, r.width - H * 0.03f, H * 0.09f), options[i],
+                        Mathf.RoundToInt(H * 0.03f), Color.white, TextAnchor.MiddleCenter, true, true);
+                    UiKit.Text(new Rect(r.x + H * 0.015f, r.y + H * 0.115f, r.width - H * 0.03f, H * 0.125f), notes[i],
+                        Mathf.RoundToInt(H * 0.024f), new Color(0.75f, 0.88f, 0.8f), TextAnchor.UpperCenter, false, true, false);
+                }
+            }
+            else if (mode == Mode.Memory)
             {
                 int litPad = -1;
                 if (phase == Phase.Showing && showIndex < sequence.Count && Time.time >= stepStart && Time.time - stepStart < 0.45f)

@@ -450,10 +450,10 @@ namespace CorporateMeltdown.EditorTools
             return p;
         }
 
-        private static List<PrankDefinition> WarehousePranks(PrankDefinition hack, PrankDefinition copy)
+        private static List<PrankDefinition> WarehousePranks(params PrankDefinition[] shared)
         {
             // Те же id, что на других уровнях (общий прогресс), но подсказки описывают склад.
-            return new List<PrankDefinition>
+            var pranks = new List<PrankDefinition>
             {
                 WarehousePrank(PrankIds.Banana, "Banana Peel",
                     "Take the banana from the break room counter and place it in the top corridor for the boss, or between the racks to flip the forklift.",
@@ -472,10 +472,10 @@ namespace CorporateMeltdown.EditorTools
                     new Color(0.6f, 0.9f, 0.5f)),
                 WarehousePrank(PrankIds.FireAlarm, "Fire Alarm",
                     "With no item selected, tap the red button on the right wall near packing. Everyone runs to the exit, but both guards come to the button.",
-                    new Color(1f, 0.45f, 0.4f)),
-                hack,
-                copy
+                    new Color(1f, 0.45f, 0.4f))
             };
+            pranks.AddRange(shared);
+            return pranks;
         }
 
         private static PrankDefinition WarehousePrank(string id, string title, string hint, Color accent)

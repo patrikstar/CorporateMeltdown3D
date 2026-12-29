@@ -70,6 +70,12 @@ namespace CorporateMeltdown.Gameplay
         private float gestureWeight;
         private float bodyPitch, bodyYaw, bodyRoll;
 
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly Color BlushColor = new Color(1f, 0.38f, 0.32f);
+        private float blushStart, blushUntil;
+        private bool blushing;
+        private MaterialPropertyBlock tint;
+
         public void Configure(Joints j, Renderer[] bodySkins, bool isSeated)
         {
             skins = bodySkins;
@@ -186,6 +192,37 @@ namespace CorporateMeltdown.Gameplay
             gesture = kind;
             gestureStart = Time.time;
             gestureUntil = Time.time + seconds;
+        }
+
+        /// <summary>Персонаж краснеет на seconds секунд. Общий материал не меняется, другие NPC остаются прежними.</summary>
+        public void Blush(float seconds)
+        {
+            if (!blushing) blushStart = Time.time;
+            blushUntil = Time.time + seconds;
+            blushing = true;
+        }
+
+        private void UpdateBlush()
+        {
+            if (!blushing || skins == null) return;
+
+            float left = blushUntil - Time.time;
+            blushing = left > 0f;
+            float weight = Mathf.Clamp01(Mathf.Min((Time.time - blushStart) / 1.2f, left / 1.5f));
+            if (tint == null) tint = new MaterialPropertyBlock();
+
+            foreach (Renderer r in skins)
+            {
+                if (r == null) continue;
+                if (!blushing)
+                {
+                    r.SetPropertyBlock(null);
+                    continue;
+                }
+                Color normal = r.sharedMaterial != null ? r.sharedMaterial.GetColor(BaseColorId) : Color.white;
+                tint.SetColor(BaseColorId, Color.Lerp(normal, normal * BlushColor, weight));
+                r.SetPropertyBlock(tint);
+            }
         }
 
         public void StopGesture()
@@ -369,6 +406,7 @@ namespace CorporateMeltdown.Gameplay
             }
 
             SitBackIfHome();
+            UpdateBlush();
 
             // За кадром позу не считаем: её никто не увидит. Тень в кадре тоже считается видимой.
             if (!IsVisible()) return;

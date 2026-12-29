@@ -43,7 +43,9 @@ namespace CorporateMeltdown.EditorTools
                 PMark(PlanMarkerKind.Item, "Banana", 6f, 7.5f,
                     "On the kitchen counter. Place it on the boss's route; he falls when he steps on it."),
                 PMark(PlanMarkerKind.Item, "Wet Floor sign", 10.2f, 3.2f,
-                    "Next to the water cooler in the kitchen. Place it on a walkway to catch two people.")
+                    "Next to the water cooler in the kitchen. Place it on a walkway to catch two people."),
+                PMark(PlanMarkerKind.Target, "Printer", GaragePrinter.x, GaragePrinter.z,
+                    "Tap it with no item selected: it covers the hallway with paper right on the boss's route.")
             };
             p.routes = new List<PlanRoute>
             {
@@ -86,6 +88,12 @@ namespace CorporateMeltdown.EditorTools
                     "In the annex. Tap it with no item selected: workers panic and the boss goes to check."),
                 PMark(PlanMarkerKind.Target, "Fire alarm", 19.5f, 0.5f,
                     "The red button on the right wall. Everyone runs to the exit, but security comes to the button."),
+                PMark(PlanMarkerKind.Item, "Meme drive", OfficeMemeDrive.x, OfficeMemeDrive.z,
+                    "On the cabinet in the annex. Use it on the laptop in the conference room."),
+                PMark(PlanMarkerKind.Target, "Meeting laptop", OfficeLaptop.x, OfficeLaptop.z,
+                    "Plug in the meme drive before a board meeting or an investor presentation."),
+                PMark(PlanMarkerKind.Target, "Printer", OfficePrinter.x, OfficePrinter.z,
+                    "Tap it with no item selected: people slip on the paper, and security comes to the noise."),
                 PMark(PlanMarkerKind.Watch, "Security post", -18.2f, -4.2f,
                     "The guard stands here until your first prank, then starts patrolling the open space."),
                 PMark(PlanMarkerKind.Watch, "Reception", -12f, -10.5f,
