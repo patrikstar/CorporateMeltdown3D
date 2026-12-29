@@ -27,9 +27,10 @@ namespace CorporateMeltdown.EditorTools
             public float build;      // ширина корпуса, 0 = стандарт (1.0)
             public float belly;      // живот, 0..1
             public float height;     // рост, 0 = стандарт (1.0)
-            public int face;         // номер лица: от него зависят челюсть, нос, брови и глаза
+            public HeadType head;    // тип лица: круглое, вытянутое, квадратное и т. д.
+            public int face;         // номер лица: мелкие отличия внутри типа
             public bool beard, moustache;
-            public int hairStyle;    // 0 короткие, 1 лысина, 2 кудри, 3 пучок (для женщин)
+            public int hairStyle;    // 0 короткие, 1 лысина, 2 кудри, 3 пучок (для женщин), 4 ёжик или каре
         }
 
         private static readonly Dictionary<string, Material> colorMats = new Dictionary<string, Material>();
@@ -77,7 +78,7 @@ namespace CorporateMeltdown.EditorTools
             return new HumanoidLook
             {
                 shirt = new Color(0.8f, 0.2f, 0.2f), pants = new Color(0.15f, 0.15f, 0.2f),
-                skin = Skins[2], hair = Hairs[0], cap = true, accent = new Color(0.55f, 0.1f, 0.1f), build = 1.2f, height = 1.05f, collar = true, face = 22
+                skin = Skins[2], hair = Hairs[0], cap = true, accent = new Color(0.55f, 0.1f, 0.1f), build = 1.2f, height = 1.05f, collar = true, face = 22, head = HeadType.Square
             };
         }
 
@@ -87,7 +88,7 @@ namespace CorporateMeltdown.EditorTools
             {
                 shirt = new Color(0.55f, 0.3f, 0.8f), pants = new Color(0.3f, 0.17f, 0.45f),
                 skin = Skins[0], hair = Hairs[3], tie = true, accent = new Color(0.95f, 0.8f, 0.2f), build = 1.2f, belly = 1f,
-                glasses = true, longSleeves = true, suit = true, collar = true, eyes = EyeColors[1], face = 21, moustache = true, height = 1.02f
+                glasses = true, longSleeves = true, suit = true, collar = true, eyes = EyeColors[1], face = 21, head = HeadType.Heavy, moustache = true, height = 1.02f
             };
         }
 
@@ -97,7 +98,7 @@ namespace CorporateMeltdown.EditorTools
             {
                 shirt = new Color(0.95f, 0.6f, 0.2f), pants = new Color(0.25f, 0.2f, 0.2f),
                 skin = Skins[3], hair = Hairs[2], female = true, glasses = true, hairStyle = 3, build = 0.92f,
-                longSleeves = true, skirt = true, height = 0.95f, face = 23
+                longSleeves = true, skirt = true, height = 0.95f, face = 23, head = HeadType.Heart
             };
         }
 
@@ -113,6 +114,11 @@ namespace CorporateMeltdown.EditorTools
                 new Color(0.3f, 0.3f, 0.34f), new Color(0.38f, 0.3f, 0.24f), new Color(0.2f, 0.22f, 0.3f)
             };
 
+            HeadType[] heads =
+            {
+                HeadType.Long, HeadType.Oval, HeadType.Round, HeadType.Square, HeadType.Broad, HeadType.Gaunt, HeadType.Heavy, HeadType.Heart
+            };
+
             return new HumanoidLook
             {
                 shirt = shirts[i % shirts.Length], pants = pants[i % pants.Length],
@@ -120,9 +126,9 @@ namespace CorporateMeltdown.EditorTools
                 female = i % 3 == 1, tie = i % 4 == 0, accent = new Color(0.7f, 0.15f, 0.2f),
                 glasses = i % 2 == 0, badge = true, build = 0.92f + 0.08f * (i % 4), belly = i % 4 == 3 ? 0.7f : 0f,
                 longSleeves = i % 4 == 0 || i % 3 == 1, skirt = i % 6 == 4, collar = i % 5 != 2,
-                face = i + 1, beard = i % 8 == 3, moustache = i % 8 == 6,
+                face = i + 1, head = heads[i % heads.Length], beard = i % 8 == 3, moustache = i % 8 == 6,
                 height = (i % 3 == 1 ? 0.94f : 0.98f) + 0.02f * (i % 4),
-                hairStyle = i % 3 == 1 ? (i % 2 == 0 ? 3 : 0) : (i % 5 == 3 ? 1 : (i % 5 == 2 ? 2 : 0))
+                hairStyle = i % 3 == 1 ? (i % 2 == 0 ? 3 : i % 4 == 3 ? 4 : 0) : (i % 6 == 5 ? 4 : i % 5 == 3 ? 1 : (i % 5 == 2 ? 2 : 0))
             };
         }
 
@@ -134,11 +140,13 @@ namespace CorporateMeltdown.EditorTools
                 new Color(0.3f, 0.7f, 0.7f), new Color(0.65f, 0.5f, 0.85f)
             };
 
+            HeadType[] heads = { HeadType.Gaunt, HeadType.Round, HeadType.Broad, HeadType.Long };
+
             return new HumanoidLook
             {
                 shirt = shirts[i % shirts.Length], pants = new Color(0.25f, 0.27f, 0.35f),
                 skin = Skins[(i + 1) % Skins.Length], eyes = EyeColors[(i + 3) % 4], hair = Hairs[(i + 3) % Hairs.Length],
-                female = i % 2 == 1, build = 0.95f, longSleeves = i % 2 == 0, height = i % 2 == 1 ? 0.95f : 1.01f, face = 11 + i, beard = i == 2, hairStyle = i % 2 == 1 ? 3 : (i % 3 == 0 ? 2 : 0)
+                female = i % 2 == 1, build = 0.95f, longSleeves = i % 2 == 0, height = i % 2 == 1 ? 0.95f : 1.01f, face = 11 + i, head = heads[i % heads.Length], beard = i == 2, hairStyle = i % 4 == 3 ? 4 : i % 2 == 1 ? 3 : (i % 3 == 0 ? 2 : 0)
             };
         }
 

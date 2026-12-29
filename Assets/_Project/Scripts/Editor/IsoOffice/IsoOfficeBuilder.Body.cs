@@ -283,6 +283,7 @@ namespace CorporateMeltdown.EditorTools
         // HeadPart переносит их в узел Head и увеличивает в HeadScale раз.
         private static void HeadPart(BodyRig rig, Transform group, Mesh mesh, Color mat, BodyBone bone = BodyBone.Head)
         {
+            ShapeHead(mesh);
             Matrix4x4 place = Matrix4x4.TRS(new Vector3(0f, -HeadPivotY * HeadScale, 0f), Quaternion.identity, Vector3.one * HeadScale);
             if (group == null)
             {
@@ -317,10 +318,62 @@ namespace CorporateMeltdown.EditorTools
             return Loft(rings, 14);
         }
 
-        /// <summary>Черты лица. Собираются из номера look.face, поэтому у каждого сотрудника они свои и не меняются между сборками.</summary>
+        /// <summary>Тип лица. Задаёт форму головы и крупные черты, мелкие отличия добавляет номер look.face.</summary>
+        private enum HeadType { Oval, Round, Long, Square, Heart, Gaunt, Broad, Heavy }
+
+        /// <summary>Форма головы и черты лица. Почти все числа: множители, 1 = обычное лицо.</summary>
         private struct FaceShape
         {
-            public float jaw, nose, noseLength, brow, eye, smile;
+            // Голова: ширина челюсти, скул и лба, длина нижней части лица, высота макушки, вынос подбородка вперёд (м).
+            public float jaw, cheeks, forehead, length, crown, chinOut, chin;
+            // Нос: ширина, длина и вынос кончика (м), горбинка (м), крылья.
+            public float nose, noseLength, noseOut, hump, nostrils;
+            // Глаза, брови (толщина и сдвиги концов в метрах), рот.
+            public float eye, eyeGap, brow, browInner, browOuter, mouth, lips, smile, ears;
+        }
+
+        // Форма головы персонажа, которого строим сейчас. По ней HeadPart деформирует все детали головы.
+        private static FaceShape headShape;
+
+        private static FaceShape HeadShape(HeadType type)
+        {
+            var f = new FaceShape
+            {
+                jaw = 1f, cheeks = 1f, forehead = 1f, length = 1f, crown = 1f, chin = 1f, nose = 1f, nostrils = 1f,
+                eye = 1f, eyeGap = 1f, brow = 1f, mouth = 1f, lips = 1f, smile = 0.0022f, ears = 1f
+            };
+            switch (type)
+            {
+                case HeadType.Round:
+                    f.jaw = 1.20f; f.cheeks = 1.13f; f.forehead = 1.05f; f.length = 0.90f; f.crown = 0.95f; f.chin = 0.8f; f.chinOut = -0.003f;
+                    f.nose = 1.12f; f.noseLength = -0.007f; f.noseOut = -0.002f; f.eye = 1.10f; f.browOuter = -0.002f; f.browInner = 0.002f; f.smile = 0.0045f; f.mouth = 1.06f;
+                    break;
+                case HeadType.Long:
+                    f.jaw = 0.93f; f.cheeks = 0.92f; f.forehead = 0.94f; f.length = 1.15f; f.crown = 1.14f; f.chin = 1.1f; f.chinOut = 0.004f;
+                    f.nose = 0.90f; f.noseLength = 0.007f; f.noseOut = 0.004f; f.hump = 0.002f; f.eyeGap = 0.95f; f.mouth = 0.90f; f.ears = 1.15f; f.browInner = 0.002f;
+                    break;
+                case HeadType.Square:
+                    f.jaw = 1.27f; f.cheeks = 1.04f; f.forehead = 1.03f; f.length = 1.04f; f.crown = 0.93f; f.chin = 1.25f; f.chinOut = 0.004f;
+                    f.nose = 1.20f; f.nostrils = 1.15f; f.eye = 0.92f; f.brow = 1.35f; f.browInner = -0.002f; f.mouth = 1.12f; f.lips = 0.85f; f.smile = 0.0010f;
+                    break;
+                case HeadType.Heart:
+                    f.jaw = 0.80f; f.cheeks = 1.04f; f.forehead = 1.08f; f.length = 1.02f; f.crown = 1.04f; f.chin = 0.75f; f.chinOut = 0.002f;
+                    f.nose = 0.82f; f.noseLength = -0.005f; f.noseOut = 0.001f; f.eye = 1.08f; f.eyeGap = 1.04f; f.browOuter = 0.003f; f.lips = 1.30f; f.mouth = 0.92f; f.smile = 0.0035f;
+                    break;
+                case HeadType.Gaunt:
+                    f.jaw = 0.82f; f.cheeks = 0.99f; f.forehead = 0.97f; f.length = 1.10f; f.crown = 1.03f; f.chin = 1.2f; f.chinOut = 0.006f;
+                    f.nose = 0.95f; f.noseLength = 0.006f; f.noseOut = 0.008f; f.hump = 0.006f; f.eye = 0.93f; f.eyeGap = 0.95f; f.brow = 1.15f; f.lips = 0.70f; f.mouth = 1.05f; f.ears = 1.2f; f.smile = 0.0004f;
+                    break;
+                case HeadType.Broad:
+                    f.jaw = 1.08f; f.cheeks = 1.12f; f.forehead = 0.98f; f.length = 0.98f; f.crown = 1.02f; f.chin = 1.1f;
+                    f.nose = 1.35f; f.nostrils = 1.40f; f.noseOut = -0.003f; f.eyeGap = 1.06f; f.lips = 1.50f; f.mouth = 1.15f; f.smile = 0.0035f;
+                    break;
+                case HeadType.Heavy:
+                    f.jaw = 1.34f; f.cheeks = 1.08f; f.forehead = 0.96f; f.length = 1.03f; f.crown = 0.98f; f.chin = 1.2f;
+                    f.nose = 1.35f; f.noseLength = 0.004f; f.noseOut = 0.005f; f.nostrils = 1.25f; f.eye = 0.92f; f.brow = 1.35f; f.lips = 0.80f; f.ears = 1.2f; f.smile = 0.0002f;
+                    break;
+            }
+            return f;
         }
 
         private static FaceShape FaceOf(HumanoidLook look)
@@ -331,15 +384,62 @@ namespace CorporateMeltdown.EditorTools
                 return look.face == 0 ? 0f : ((v - Mathf.Floor(v)) * 2f - 1f) * amount;
             }
 
-            return new FaceShape
+            FaceShape f = HeadShape(look.head);
+            f.jaw = f.jaw * (look.female ? 0.92f : 1f) + Vary(1, 0.03f);
+            f.length += Vary(7, 0.02f);
+            f.nose = f.nose * (look.female ? 0.86f : 1f) + Vary(2, 0.08f);
+            f.noseLength += Vary(3, 0.002f);
+            f.noseOut *= look.female ? 0.6f : 1f;
+            f.hump *= look.female ? 0.4f : 1f;
+            f.brow = f.brow * (look.female ? 0.0036f : 0.0054f) + Vary(4, 0.0006f);
+            f.eye = f.eye * (look.female ? 1.06f : 1f) + Vary(5, 0.03f);
+            f.lips *= look.female ? 1.2f : 1f;
+            f.smile += Vary(6, 0.0010f);
+            return f;
+        }
+
+        /// <summary>
+        /// Растягивает обычную голову под нужный тип лица. Волосы, очки и кепка проходят через ту же функцию,
+        /// поэтому садятся на любую голову. Линия глаз остаётся на месте.
+        /// </summary>
+        private static Vector3 ShapeHead(Vector3 p)
+        {
+            FaceShape f = headShape;
+            float low = 1f - BodyRig.Smooth(1.535f, 1.625f, p.y);
+            float high = BodyRig.Smooth(1.640f, 1.745f, p.y);
+            float width = f.cheeks + (f.jaw - f.cheeks) * low + (f.forehead - f.cheeks) * high;
+            // Глаза, нос и рот растягиваются слабее, чем контур лица.
+            float side = Mathf.Lerp(0.3f, 1f, BodyRig.Smooth(0.025f, 0.080f, Mathf.Abs(p.x)));
+            float x = p.x * (1f + (width - 1f) * side);
+
+            float y = p.y;
+            if (p.y < 1.640f) y -= (1.640f - Mathf.Max(p.y, 1.500f)) * (f.length - 1f);
+            else if (p.y > 1.700f) y += (p.y - 1.700f) * (f.crown - 1f);
+
+            float z = p.z + f.chinOut * (1f - BodyRig.Smooth(1.520f, 1.590f, p.y)) * BodyRig.Smooth(0f, 0.06f, p.z);
+            return new Vector3(x, y, z);
+        }
+
+        private static void ShapeHead(Mesh mesh)
+        {
+            const float e = 0.001f;
+            Vector3[] vertices = mesh.vertices;
+            Vector3[] normals = mesh.normals;
+            for (int i = 0; i < vertices.Length; i++)
             {
-                jaw = (look.female ? 0.90f : 1f) + Vary(1, 0.05f),
-                nose = (look.female ? 0.88f : 1f) + Vary(2, 0.13f),
-                noseLength = Vary(3, 0.004f),
-                brow = (look.female ? 0.0036f : 0.0054f) + Vary(4, 0.0009f),
-                eye = (look.female ? 1.06f : 1f) + Vary(5, 0.05f),
-                smile = 0.0022f + Vary(6, 0.0016f)
-            };
+                // Нормаль: деформируем две касательные и берём перпендикуляр к ним.
+                Vector3 n = normals[i];
+                Vector3 a = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+                Vector3 b = Vector3.Cross(n, a);
+                Vector3 p = ShapeHead(vertices[i]);
+                Vector3 da = ShapeHead(vertices[i] + a * e) - p;
+                Vector3 db = ShapeHead(vertices[i] + b * e) - p;
+                normals[i] = Vector3.Cross(da * 1000f, db * 1000f).normalized;
+                vertices[i] = p;
+            }
+            mesh.vertices = vertices;
+            mesh.normals = normals;
+            mesh.RecalculateBounds();
         }
 
         /// <summary>
@@ -386,16 +486,16 @@ namespace CorporateMeltdown.EditorTools
             return inside;
         }
 
-        /// <summary>Череп: подбородок, скулы, лоб и вытянутый назад затылок. jaw: ширина челюсти.</summary>
-        private static BodyRing[] SkullRings(float jaw)
+        /// <summary>Обычный череп: подбородок, скулы, лоб и вытянутый назад затылок. Под тип лица его меняет ShapeHead.</summary>
+        private static BodyRing[] SkullRings()
         {
             return new[]
             {
-                new BodyRing(1.504f, 0.030f * jaw, 0.072f, 0.000f),
-                new BodyRing(1.516f, 0.047f * jaw, 0.088f, 0.022f),
-                new BodyRing(1.538f, 0.063f * jaw, 0.095f, 0.046f),
-                new BodyRing(1.568f, 0.076f * jaw, 0.097f, 0.074f),
-                new BodyRing(1.602f, 0.086f * Mathf.Lerp(jaw, 1f, 0.5f), 0.099f, 0.098f),
+                new BodyRing(1.504f, 0.030f, 0.072f, 0.000f),
+                new BodyRing(1.516f, 0.047f, 0.088f, 0.022f),
+                new BodyRing(1.538f, 0.063f, 0.095f, 0.046f),
+                new BodyRing(1.568f, 0.076f, 0.097f, 0.074f),
+                new BodyRing(1.602f, 0.086f, 0.099f, 0.098f),
                 new BodyRing(1.640f, 0.092f, 0.101f, 0.112f),
                 new BodyRing(1.680f, 0.094f, 0.104f, 0.118f),
                 new BodyRing(1.720f, 0.092f, 0.101f, 0.117f),
@@ -408,7 +508,8 @@ namespace CorporateMeltdown.EditorTools
         private static void BuildHead(BodyRig rig, HumanoidLook look, Color skin, Color hair, Color white, Color dark)
         {
             FaceShape shape = FaceOf(look);
-            BodyRing[] skull = SkullRings(shape.jaw);
+            headShape = shape;
+            BodyRing[] skull = SkullRings();
             float man = look.female ? 0f : 1f;
 
             float Face(Vector3 p)
@@ -419,7 +520,7 @@ namespace CorporateMeltdown.EditorTools
                 // Скулы высоко под глазами и едва заметны, ниже лицо ровно сужается к подбородку.
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0.050f, 1.634f, 0.044f), new Vector3(0.030f, 0.026f, 0.030f)), 0.045f);
                 // Подбородок и мягкая выпуклость вокруг рта, на ней лежат губы.
-                d = Blend(d, EllipsoidDistance(q, new Vector3(0f, 1.526f, 0.076f), new Vector3(0.020f + 0.008f * man, 0.015f, 0.019f)), 0.024f);
+                d = Blend(d, EllipsoidDistance(q, new Vector3(0f, 1.526f, 0.076f), new Vector3((0.020f + 0.008f * man) * shape.chin, 0.015f, 0.019f)), 0.024f);
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0f, 1.576f, 0.064f), new Vector3(0.034f, 0.026f, 0.034f)), 0.040f);
                 // Надбровье и неглубокие глазницы.
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0.030f, 1.694f, 0.082f), new Vector3(0.032f, 0.010f, 0.016f + 0.004f * man)), 0.020f);
@@ -427,23 +528,23 @@ namespace CorporateMeltdown.EditorTools
                 // Нос: спинка, кончик, крылья. Плавно переходит в лицо.
                 float nose = shape.nose;
                 float tip = 1.622f - shape.noseLength;
-                d = Blend(d, EllipsoidDistance(q, new Vector3(0f, 1.652f, 0.094f), new Vector3(0.010f * nose, 0.032f, 0.016f)), 0.016f);
-                d = Blend(d, EllipsoidDistance(q, new Vector3(0f, tip, 0.105f), new Vector3(0.0125f * nose, 0.0115f, 0.0165f)), 0.014f);
-                d = Blend(d, EllipsoidDistance(q, new Vector3(0.012f * nose, tip - 0.004f, 0.099f), new Vector3(0.0085f, 0.0075f, 0.010f)), 0.010f);
+                d = Blend(d, EllipsoidDistance(q, new Vector3(0f, 1.652f, 0.094f + shape.hump), new Vector3(0.010f * nose, 0.032f, 0.016f)), 0.016f);
+                d = Blend(d, EllipsoidDistance(q, new Vector3(0f, tip, 0.105f + shape.noseOut), new Vector3(0.0125f * nose, 0.0115f, 0.0165f)), 0.014f);
+                d = Blend(d, EllipsoidDistance(q, new Vector3(0.012f * nose, tip - 0.004f, 0.099f + shape.noseOut * 0.6f), new Vector3(0.0085f * shape.nostrils, 0.0075f, 0.010f)), 0.010f);
                 // Уши.
-                d = Blend(d, EllipsoidDistance(q, new Vector3(0.095f, 1.642f, -0.006f), new Vector3(0.010f, 0.030f, 0.018f)), 0.008f);
+                d = Blend(d, EllipsoidDistance(q, new Vector3(0.095f, 1.642f, -0.006f), new Vector3(0.010f, 0.030f, 0.018f) * shape.ears), 0.008f);
                 return d;
             }
 
-            HeadPart(rig, null, Surface(Face, new Vector3(0.115f, 1.49f, -0.13f), new Vector3(0.115f, 1.81f, 0.14f), 0.0105f), skin);
+            HeadPart(rig, null, Surface(Face, new Vector3(0.115f, 1.49f, -0.13f), new Vector3(0.120f, 1.81f, 0.15f), 0.0105f), skin);
 
             // Губы: верхняя тоньше и с ямкой посередине, нижняя полнее. Уголки приподняты.
             Color lips = Color.Lerp(look.skin, new Color(0.62f, 0.18f, 0.2f), look.female ? 0.50f : 0.26f);
             Color mouth = Color.Lerp(look.skin, new Color(0.25f, 0.06f, 0.06f), 0.7f);
-            float full = look.female ? 1.2f : 1f;
+            float full = shape.lips;
             float Line(float u) => 1.5755f + shape.smile * (2f * u - 1f) * (2f * u - 1f);
             float Taper(float u) => Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(2f * u - 1f, 2f)));
-            float LipX(float u) => (u - 0.5f) * 0.047f;
+            float LipX(float u) => (u - 0.5f) * 0.047f * shape.mouth;
             HeadPart(rig, null, Patch(Face, (u, v) => new Vector2(LipX(u),
                 Line(u) + v * full * Taper(u) * (0.0062f - 0.0014f * Mathf.Exp(-Mathf.Pow((u - 0.5f) * 12f, 2f)))), 12, 3, 0.0020f), lips);
             HeadPart(rig, null, Patch(Face, (u, v) => new Vector2(LipX(u), Line(u) - (1f - v) * full * Taper(u) * 0.0078f), 12, 3, 0.0026f), lips);
@@ -460,11 +561,11 @@ namespace CorporateMeltdown.EditorTools
             foreach (float side in new[] { -1f, 1f })
             {
                 // Глаз: белок, радужка, зрачок и блик. Они моргают вместе с узлом Eyes.
-                float x = side * 0.0355f;
+                float x = side * 0.0355f * shape.eyeGap;
                 var eye = new Vector3(x, 1.662f, 0.0845f);
                 HeadPart(rig, null, Ellipsoid(eye, new Vector3(0.0190f, 0.0150f, 0.0150f) * shape.eye, 14, 8), white, BodyBone.Eyes);
-                HeadPart(rig, null, HeadBall(x, 1.6615f, eye.z + 0.0110f * shape.eye, 0.0100f, 0.0108f, 0.0055f), iris, BodyBone.Eyes);
-                HeadPart(rig, null, HeadBall(x, 1.6615f, eye.z + 0.0140f * shape.eye, 0.0058f, 0.0064f, 0.0036f), dark, BodyBone.Eyes);
+                HeadPart(rig, null, HeadBall(x, 1.6615f, eye.z + 0.0110f * shape.eye, 0.0100f * shape.eye, 0.0108f * shape.eye, 0.0055f * shape.eye), iris, BodyBone.Eyes);
+                HeadPart(rig, null, HeadBall(x, 1.6615f, eye.z + 0.0140f * shape.eye, 0.0058f * shape.eye, 0.0064f * shape.eye, 0.0036f * shape.eye), dark, BodyBone.Eyes);
                 if (!FarModel) HeadPart(rig, null, Ellipsoid(new Vector3(x + 0.0035f, 1.6655f, eye.z + 0.0165f * shape.eye), Vector3.one * 0.0024f, 6, 4), white, BodyBone.Eyes);
 
                 // Веки обнимают глаз сверху и снизу.
@@ -475,7 +576,7 @@ namespace CorporateMeltdown.EditorTools
                 // Бровь дугой: толще у переносицы, к виску сходит на нет.
                 HeadPart(rig, null, Patch(Face, (u, v) =>
                 {
-                    float arch = Mathf.Sin(u * 2.7f) * 0.0040f - u * 0.0022f;
+                    float arch = Mathf.Sin(u * 2.7f) * 0.0040f - u * 0.0022f + Mathf.Lerp(shape.browInner, shape.browOuter, u);
                     float height = shape.brow * (1f - 0.65f * u);
                     return new Vector2(side * Mathf.Lerp(0.0155f, 0.0560f, u), 1.6900f + arch + (v - 0.5f) * 2f * height);
                 }, 9, 3, 0.0030f), hair);
@@ -499,11 +600,13 @@ namespace CorporateMeltdown.EditorTools
         /// <summary>Волосы: слой поверх черепа с вырезом под лицо и уши, плюс объём причёски.</summary>
         private static void BuildHair(BodyRig rig, HumanoidLook look, Color hair)
         {
-            BodyRing[] skull = SkullRings(FaceOf(look).jaw);
+            BodyRing[] skull = SkullRings();
             bool bald = look.hairStyle == 1;
             bool curly = look.hairStyle == 2;
             bool bun = look.female && look.hairStyle == 3;
             bool longHair = look.female && !bun && !bald;
+            bool bob = longHair && look.hairStyle == 4;
+            bool buzz = !look.female && look.hairStyle == 4;
             // Под кепкой волосы плоские, иначе они её протыкают.
             bool flat = look.cap;
 
@@ -519,9 +622,9 @@ namespace CorporateMeltdown.EditorTools
             float Hair(Vector3 p)
             {
                 var q = new Vector3(Mathf.Abs(p.x), p.y, p.z);
-                float d = RingDistance(skull, p) - (bald ? 0.007f : flat ? 0.0115f : curly ? 0.026f : 0.012f);
+                float d = RingDistance(skull, p) - (bald ? 0.007f : flat || buzz ? 0.0115f : curly ? 0.026f : 0.012f);
                 if (curly) d -= 0.009f * Mathf.Sin(p.x * 95f) * Mathf.Sin(p.y * 95f + 1f) * Mathf.Sin(p.z * 95f);
-                if (!bald && !flat && !curly)
+                if (!bald && !buzz && !flat && !curly)
                     d = Blend(d, EllipsoidDistance(p, new Vector3(0f, 1.755f, -0.010f), new Vector3(0.088f, 0.062f, 0.112f)), 0.03f);
 
                 // Лицо: овал, у мужчин лоб открыт выше. Пробор чуть сдвинут набок.
@@ -538,6 +641,7 @@ namespace CorporateMeltdown.EditorTools
                     // Пряди закрывают уши.
                     d = Blend(d, EllipsoidDistance(q, new Vector3(0.094f, 1.640f, -0.010f), new Vector3(0.021f, 0.046f, 0.032f)), 0.02f);
                     d = Blend(d, RingDistance(tail, p), 0.02f);
+                    if (bob) d = SmoothMax(d, 1.510f - p.y, 0.020f);
                 }
                 if (bun) d = Blend(d, EllipsoidDistance(p, new Vector3(0f, 1.812f, -0.080f), new Vector3(0.046f, 0.044f, 0.046f)), 0.010f);
                 if (look.hairStyle == 0 && !flat && !look.female) d = Blend(d, QuiffDistance(p), 0.018f);

@@ -341,7 +341,7 @@ namespace CorporateMeltdown.EditorTools
                     : new BoneWeight { boneIndex0 = (int)b, weight0 = t, boneIndex1 = (int)a, weight1 = 1f - t };
             }
 
-            private static float Smooth(float from, float to, float v)
+            public static float Smooth(float from, float to, float v)
             {
                 float t = Mathf.InverseLerp(from, to, v);
                 return t * t * (3f - 2f * t);
