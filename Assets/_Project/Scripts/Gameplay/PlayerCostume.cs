@@ -8,7 +8,7 @@ namespace CorporateMeltdown.Gameplay
     {
         private readonly Material[] mats = new Material[4];
         private CostumePart[] parts;
-        private Transform cap, tie, glasses, wig;
+        private Transform cap, tie, glasses, wig, quiff;
 
         private void Awake()
         {
@@ -21,6 +21,7 @@ namespace CorporateMeltdown.Gameplay
                     case "Tie": tie = t; break;
                     case "Glasses": glasses = t; break;
                     case "Wig": wig = t; break;
+                    case "Quiff": quiff = t; break;
                 }
             }
 
@@ -73,6 +74,7 @@ namespace CorporateMeltdown.Gameplay
             if (tie != null) tie.gameObject.SetActive(d.tie);
             if (glasses != null) glasses.gameObject.SetActive(d.glasses);
             if (wig != null) wig.gameObject.SetActive(d.wig);
+            if (quiff != null) quiff.gameObject.SetActive(!d.cap && !d.wig);
         }
     }
 }

@@ -4,21 +4,50 @@ using UnityEngine.AI;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Процедурная анимация человечка из кубов: ходьба (ноги и руки качаются по скорости агента),
-    /// стояние и сидение за столом (ноги вперёд, руки на клавиатуре).
+    /// Процедурная анимация человека: ходьба (ноги и руки качаются по скорости агента),
+    /// стояние и сидение за столом (ноги вперёд, руки на клавиатуре), жесты.
+    /// Локти, корпус, стопы и голова необязательны: без них (сцена собрана старым билдером) персонаж просто двигается проще.
     /// </summary>
     public class HumanoidAnimator : MonoBehaviour
     {
+        [System.Serializable]
+        public struct Joints
+        {
+            public Transform spine, head, eyes, armL, armR, elbowL, elbowR, hipL, hipR, kneeL, kneeR, footL, footR;
+        }
+
         [SerializeField] private Transform hipL;
         [SerializeField] private Transform hipR;
         [SerializeField] private Transform kneeL;
         [SerializeField] private Transform kneeR;
+        [SerializeField] private Transform footL;
+        [SerializeField] private Transform footR;
         [SerializeField] private Transform armL;
         [SerializeField] private Transform armR;
+        [SerializeField] private Transform elbowL;
+        [SerializeField] private Transform elbowR;
+        [SerializeField] private Transform spine;
+        [SerializeField] private Transform head;
+        [SerializeField] private Transform eyes;
+        [SerializeField] private Renderer[] skins;
         [SerializeField] private bool seated;
 
         // Множитель к stepRate: общий «темп» шагов без пересборки сцен (в сценах stepRate уже сериализован).
         private const float StepRateScale = 0.6f;
+
+        // Множитель к legSwing по той же причине: с опорой на пол полный размах даёт слишком широкий шаг.
+        private const float LegSwingScale = 0.8f;
+
+        // Насколько таз опускается на широком шаге: 1 = стопы всегда на полу, меньше = походка мягче.
+        private const float StepDrop = 0.7f;
+        private const float ThighLength = 0.47f;
+        private const float ShinLength = 0.48f;
+
+        // От локтя до середины ладони.
+        private const float ForearmLength = 0.31f;
+        // Свободные руки чуть отведены от корпуса.
+        private const float ArmSpread = 5f;
+
         [SerializeField] private float stepRate = 4.5f;
         [SerializeField] private float legSwing = 35f;
         [SerializeField] private float armSwing = 30f;
@@ -39,17 +68,34 @@ namespace CorporateMeltdown.Gameplay
         private float gestureStart;
         private float gestureUntil;
         private float gestureWeight;
+        private float bodyPitch, bodyYaw, bodyRoll;
 
-        public void Configure(Transform hl, Transform hr, Transform kl, Transform kr, Transform al, Transform ar, bool isSeated)
+        public void Configure(Joints j, Renderer[] bodySkins, bool isSeated)
         {
-            hipL = hl;
-            hipR = hr;
-            kneeL = kl;
-            kneeR = kr;
-            armL = al;
-            armR = ar;
+            skins = bodySkins;
+            hipL = j.hipL;
+            hipR = j.hipR;
+            kneeL = j.kneeL;
+            kneeR = j.kneeR;
+            footL = j.footL;
+            footR = j.footR;
+            armL = j.armL;
+            armR = j.armR;
+            elbowL = j.elbowL;
+            elbowR = j.elbowR;
+            spine = j.spine;
+            head = j.head;
+            eyes = j.eyes;
             seated = isSeated;
         }
+
+        /// <summary>Сдвиг модели, при котором таз сидящего оказывается на высоте сиденья при любом росте.</summary>
+        public static Vector3 SeatedOffset(float height)
+        {
+            return new Vector3(0f, 0.53f - 0.95f * height, 0f);
+        }
+
+        private Vector3 SeatedPosition => SeatedOffset(transform.localScale.y);
 
         private void Awake()
         {
@@ -74,7 +120,7 @@ namespace CorporateMeltdown.Gameplay
             homeSeated = baseHomeSeated;
             awayFromSeat = true;
             seated = baseHomeSeated;
-            transform.localPosition = seated ? new Vector3(0f, -0.42f, 0f) : Vector3.zero;
+            transform.localPosition = seated ? SeatedPosition : Vector3.zero;
         }
 
         /// <summary>Временное место (стул, диван): NPC сядет, когда дойдёт и остановится рядом.</summary>
@@ -122,7 +168,7 @@ namespace CorporateMeltdown.Gameplay
             if (d.magnitude > 0.5f || agent.velocity.magnitude > 0.1f) return;
 
             seated = true;
-            transform.localPosition = new Vector3(0f, -0.42f, 0f);
+            transform.localPosition = SeatedPosition;
             agent.transform.rotation = Quaternion.Euler(0f, seatYaw, 0f);
         }
 
@@ -131,7 +177,7 @@ namespace CorporateMeltdown.Gameplay
         {
             seated = value;
             typingPose = typing;
-            transform.localPosition = value ? new Vector3(0f, -0.42f, 0f) : Vector3.zero;
+            transform.localPosition = value ? SeatedPosition : Vector3.zero;
         }
 
         /// <summary>Жест поверх позы на seconds секунд. На ходу жесты гаснут, кроме поднятых рук.</summary>
@@ -147,70 +193,167 @@ namespace CorporateMeltdown.Gameplay
             gestureUntil = 0f;
         }
 
-        /// <summary>Руки базовой позы (углы вперёд-назад) с наложенным жестом и лёгким наклоном корпуса.</summary>
-        private void ApplyArms(float left, float right, float speed)
+        /// <summary>
+        /// Поза одной руки: поворот в плече и сгиб в локте.
+        /// </summary>
+        private struct ArmPose
         {
-            bool active = gesture != NpcGesture.None && Time.time < gestureUntil && (speed < 0.3f || gesture == NpcGesture.HandsUp);
-            if (!active && gestureWeight <= 0f)
+            public Quaternion shoulder, elbow;
+        }
+
+        /// <summary>
+        /// Рука базовой позы. swing: угол плеча вперёд-назад (минус вперёд), bend: сгиб локтя,
+        /// twist: разворот кисти ладонью вниз. side: -1 левая, 1 правая.
+        /// </summary>
+        private static ArmPose Relaxed(float side, float swing, float bend, float twist = 0f)
+        {
+            return new ArmPose
             {
-                Rot(armL, left);
-                Rot(armR, right);
+                shoulder = Quaternion.Euler(swing, 0f, side * ArmSpread),
+                elbow = Quaternion.Euler(-bend, 0f, 0f) * Quaternion.Euler(0f, -side * twist, 0f)
+            };
+        }
+
+        /// <summary>
+        /// Рука тянется ладонью к точке (в координатах модели: пол 0, плечи около 1.42, лицо 1.67, +Z вперёд).
+        /// Локоть уходит в сторону hint. Поза считается от плеча, поэтому подходит людям любой ширины.
+        /// </summary>
+        private ArmPose Reach(Transform arm, Transform elbow, Vector3 target, Vector3 hint)
+        {
+            float upper = -elbow.localPosition.y;
+            Vector3 shoulder = arm.localPosition;
+            if (spine != null) shoulder += spine.localPosition;
+            Vector3 d = target - shoulder;
+            float dist = Mathf.Clamp(d.magnitude, 0.12f, (upper + ForearmLength) * 0.995f);
+            Vector3 dir = d.normalized;
+
+            // Треугольник плечо-локоть-ладонь по теореме косинусов.
+            float cos = (upper * upper + dist * dist - ForearmLength * ForearmLength) / (2f * upper * dist);
+            float angle = Mathf.Acos(Mathf.Clamp(cos, -1f, 1f));
+            Vector3 side = Vector3.ProjectOnPlane(hint, dir).normalized;
+            Vector3 upperDir = dir * Mathf.Cos(angle) + side * Mathf.Sin(angle);
+
+            Vector3 foreDir = (dir * dist - upperDir * upper).normalized;
+            float bend = Vector3.Angle(upperDir, foreDir);
+
+            // Рука смотрит вдоль -Y, локоть сгибается в сторону +Z.
+            Vector3 forward = Vector3.ProjectOnPlane(foreDir, upperDir);
+            if (forward.sqrMagnitude < 0.0001f) forward = Vector3.ProjectOnPlane(-side, upperDir);
+            return new ArmPose
+            {
+                shoulder = Quaternion.LookRotation(forward, -upperDir),
+                elbow = Quaternion.Euler(-bend, 0f, 0f)
+            };
+        }
+
+        private static void Apply(Transform arm, Transform elbow, ArmPose from, ArmPose to, float weight)
+        {
+            if (arm != null) arm.localRotation = Quaternion.Slerp(from.shoulder, to.shoulder, weight);
+            if (elbow != null) elbow.localRotation = Quaternion.Slerp(from.elbow, to.elbow, weight);
+        }
+
+        /// <summary>Руки базовой позы с наложенным жестом, наклоном корпуса и головы.</summary>
+        private void ApplyArms(ArmPose l, ArmPose r, float speed)
+        {
+            // Голова живёт сама по себе: медленно поглядывает по сторонам.
+            float look = Mathf.Sin(Time.time * 0.7f + seed) * Mathf.Sin(Time.time * 0.31f + seed * 2f) * 14f;
+            float nod = Mathf.Sin(Time.time * 1.3f + seed) * 1.5f;
+
+            // Моргание: глаза на миг сплющиваются.
+            if (eyes != null) eyes.localScale = new Vector3(1f, (Time.time + seed) % 3.7f < 0.13f ? 0.1f : 1f, 1f);
+
+            bool active = gesture != NpcGesture.None && Time.time < gestureUntil && (speed < 0.3f || gesture == NpcGesture.HandsUp);
+            if (elbowL == null || elbowR == null || (!active && gestureWeight <= 0f))
+            {
+                Apply(armL, elbowL, l, l, 0f);
+                Apply(armR, elbowR, r, r, 0f);
+                if (head != null) head.localRotation = Quaternion.Euler(nod - bodyPitch, look - bodyYaw, 0f);
+                if (spine != null) spine.localRotation = Quaternion.Euler(bodyPitch, bodyYaw, bodyRoll);
                 return;
             }
 
             gestureWeight = Mathf.MoveTowards(gestureWeight, active ? 1f : 0f, Time.deltaTime * 6f);
 
-            Quaternion l = Quaternion.Euler(left, 0f, 0f);
-            Quaternion r = Quaternion.Euler(right, 0f, 0f);
-            Quaternion gl = l;
-            Quaternion gr = r;
+            ArmPose gl = l;
+            ArmPose gr = r;
             float lean = 0f;
+            float headPitch = 0f;
             float t = Time.time - gestureStart;
 
-            // X: минус поднимает руку вперёд (-90 горизонтально, -180 вверх). Y: сводит руки к центру.
+            var outL = new Vector3(-0.6f, -1f, -0.3f);
+            var outR = new Vector3(0.6f, -1f, -0.3f);
+
+            // Точки для ладоней: X вправо, Y вверх, Z вперёд, в метрах.
             switch (gesture)
             {
                 case NpcGesture.Talk:
-                    gl = Quaternion.Euler(-35f + Mathf.Sin(t * 5f) * 15f, 12f, 0f);
-                    gr = Quaternion.Euler(-50f + Mathf.Sin(t * 6f + 1f) * 20f, -10f, 0f);
+                    gl = Reach(armL, elbowL, new Vector3(-0.20f, 1.13f + Mathf.Sin(t * 5f) * 0.05f, 0.34f), outL);
+                    gr = Reach(armR, elbowR, new Vector3(0.18f + Mathf.Sin(t * 3f) * 0.05f, 1.22f + Mathf.Sin(t * 6f + 1f) * 0.08f, 0.38f), outR);
+                    headPitch = Mathf.Sin(t * 5f) * 4f;
                     break;
                 case NpcGesture.Nod:
-                    lean = Mathf.Max(0f, Mathf.Sin(t * 8f)) * 6f;
+                    headPitch = Mathf.Max(0f, Mathf.Sin(t * 8f)) * 18f;
+                    lean = Mathf.Max(0f, Mathf.Sin(t * 8f)) * 2f;
                     break;
                 case NpcGesture.Clap:
-                    float open = Mathf.Abs(Mathf.Sin(t * 9f)) * 20f;
-                    gl = Quaternion.Euler(-70f, 26f - open, 0f);
-                    gr = Quaternion.Euler(-70f, -26f + open, 0f);
+                    float open = 0.03f + Mathf.Abs(Mathf.Sin(t * 9f)) * 0.12f;
+                    gl = Reach(armL, elbowL, new Vector3(-open, 1.24f, 0.36f), outL);
+                    gr = Reach(armR, elbowR, new Vector3(open, 1.24f, 0.36f), outR);
                     break;
                 case NpcGesture.Point:
-                    gr = Quaternion.Euler(-85f + Mathf.Sin(t * 4f) * 6f, 0f, 0f);
+                    gr = Reach(armR, elbowR, new Vector3(0.16f, 1.42f + Mathf.Sin(t * 4f) * 0.04f, 0.56f), outR);
                     break;
                 case NpcGesture.Facepalm:
-                    gr = Quaternion.Euler(-125f, -35f, 0f);
-                    lean = 8f;
+                    gr = Reach(armR, elbowR, new Vector3(0.03f, 1.66f, 0.19f), outR);
+                    lean = 5f;
+                    headPitch = 12f;
                     break;
                 case NpcGesture.Laugh:
-                    gl = Quaternion.Euler(-40f, 35f, 0f);
-                    gr = Quaternion.Euler(-40f, -35f, 0f);
+                    gl = Reach(armL, elbowL, new Vector3(-0.07f, 1.12f, 0.23f), outL);
+                    gr = Reach(armR, elbowR, new Vector3(0.07f, 1.15f, 0.23f), outR);
                     lean = -4f + Mathf.Sin(t * 16f) * 3f;
+                    headPitch = -12f + Mathf.Sin(t * 16f) * 4f;
                     break;
                 case NpcGesture.HandsUp:
-                    gl = Quaternion.Euler(-165f + Mathf.Sin(t * 14f) * 12f, 0f, 0f);
-                    gr = Quaternion.Euler(-165f - Mathf.Sin(t * 14f) * 12f, 0f, 0f);
+                    gl = Reach(armL, elbowL, new Vector3(-0.26f, 1.92f, 0.08f + Mathf.Sin(t * 14f) * 0.08f), new Vector3(-1f, 0f, 0.2f));
+                    gr = Reach(armR, elbowR, new Vector3(0.26f, 1.92f, 0.08f - Mathf.Sin(t * 14f) * 0.08f), new Vector3(1f, 0f, 0.2f));
                     break;
                 case NpcGesture.Drink:
-                    gr = Quaternion.Euler(Mathf.Lerp(-60f, -115f, 0.5f + 0.5f * Mathf.Sin(t * 2.5f)), -25f, 0f);
+                    float sip = 0.5f + 0.5f * Mathf.Sin(t * 2.5f);
+                    gr = Reach(armR, elbowR, Vector3.Lerp(new Vector3(0.14f, 1.2f, 0.32f), new Vector3(0.04f, 1.55f, 0.19f), sip), outR);
+                    headPitch = -8f * sip;
                     break;
             }
 
-            if (armL != null) armL.localRotation = Quaternion.Slerp(l, gl, gestureWeight);
-            if (armR != null) armR.localRotation = Quaternion.Slerp(r, gr, gestureWeight);
-            transform.localRotation = Quaternion.Euler(seated ? 0f : lean * gestureWeight, 0f, 0f);
+            Apply(armL, elbowL, l, gl, gestureWeight);
+            Apply(armR, elbowR, r, gr, gestureWeight);
+            if (head != null) head.localRotation = Quaternion.Euler(nod - bodyPitch + headPitch * gestureWeight, look * (1f - gestureWeight) - bodyYaw, 0f);
+            if (spine != null) spine.localRotation = Quaternion.Euler(bodyPitch + lean * 1.5f * gestureWeight, bodyYaw, bodyRoll);
+        }
+
+        /// <summary>На сколько ниже прямой ноги оказывается стопа при таких углах бедра и колена.</summary>
+        private static float LegReach(float hip, float knee)
+        {
+            return ThighLength * Mathf.Cos(hip * Mathf.Deg2Rad) + ShinLength * Mathf.Cos((hip + knee) * Mathf.Deg2Rad);
+        }
+
+        /// <summary>Стопа выравнивается к полу: впереди носок приподнят слегка, сзади пятка отрывается сильнее. leg: наклон голени.</summary>
+        private static float FootAngle(float leg)
+        {
+            return leg < 0f ? -leg * 0.6f : -leg * 0.25f;
         }
 
         private static void Rot(Transform t, float degrees)
         {
             if (t != null) t.localRotation = Quaternion.Euler(degrees, 0f, 0f);
+        }
+
+        private bool IsVisible()
+        {
+            if (skins == null || skins.Length == 0) return true;
+            foreach (Renderer r in skins)
+                if (r != null && r.isVisible) return true;
+            return false;
         }
 
         private void Update()
@@ -227,16 +370,26 @@ namespace CorporateMeltdown.Gameplay
 
             SitBackIfHome();
 
+            // За кадром позу не считаем: её никто не увидит. Тень в кадре тоже считается видимой.
+            if (!IsVisible()) return;
+
             if (seated)
             {
-                // Сидит: бёдра вперёд, голени вниз, руки тянутся к клавиатуре и чуть «печатают».
-                float typing = typingPose ? Mathf.Sin(Time.time * 11f + seed) * 4f : 0f;
-                float arms = typingPose ? -65f : -20f;
+                // Сидит: бёдра вперёд, голени вниз, локти согнуты, кисти над клавиатурой чуть «печатают» или лежат на коленях.
+                float typing = typingPose ? Mathf.Sin(Time.time * 11f + seed) * 3f : 0f;
+                float swing = typingPose ? -46f : -18f;
+                float bend = typingPose ? 46f : 50f;
                 Rot(hipL, -90f);
                 Rot(hipR, -90f);
                 Rot(kneeL, 90f);
                 Rot(kneeR, 90f);
-                ApplyArms(arms + typing, arms - typing, 0f);
+                Rot(footL, 0f);
+                Rot(footR, 0f);
+                bodyPitch = typingPose ? 5f : -3f;
+                bodyPitch += Mathf.Sin(Time.time * 1.6f + seed) * 0.8f;
+                bodyYaw = 0f;
+                bodyRoll = 0f;
+                ApplyArms(Relaxed(-1f, swing, bend + typing, 70f), Relaxed(1f, swing, bend - typing, 70f), 0f);
                 return;
             }
 
@@ -250,11 +403,75 @@ namespace CorporateMeltdown.Gameplay
             float knee = Mathf.Max(0f, Mathf.Cos(phase)) * 45f * blend;
             float kneeOther = Mathf.Max(0f, -Mathf.Cos(phase)) * 45f * blend;
 
-            Rot(hipL, -s * legSwing * blend);
-            Rot(hipR, s * legSwing * blend);
+            float hip = s * legSwing * LegSwingScale * blend;
+            Rot(hipL, -hip);
+            Rot(hipR, hip);
             Rot(kneeL, knee);
             Rot(kneeR, kneeOther);
-            ApplyArms(s * armSwing * blend, -s * armSwing * blend, speed);
+            Rot(footL, FootAngle(knee - hip));
+            Rot(footR, FootAngle(kneeOther + hip));
+
+            // Плечи идут навстречу тазу. Стоя: дыхание и перенос веса с ноги на ногу.
+            float idle = 1f - blend;
+            bodyPitch = 3f * blend + Mathf.Sin(Time.time * 1.6f + seed) * 0.8f * idle;
+            bodyYaw = -s * 7f * blend;
+            bodyRoll = Mathf.Sin(Time.time * 0.6f + seed) * 1.5f * idle;
+
+            // На широком шаге таз опускается, иначе прямые ноги отрываются от пола.
+            float reach = Mathf.Max(LegReach(-hip, knee), LegReach(hip, kneeOther));
+            transform.localPosition = new Vector3(0f, (reach - ThighLength - ShinLength) * StepDrop * transform.localScale.y, 0f);
+
+            // Рука идёт навстречу ноге. Локоть сгибается сильнее, когда рука впереди.
+            float arm = s * armSwing * blend;
+            float bendBase = Mathf.Lerp(10f, 24f, blend);
+            ArmPose left = Relaxed(-1f, arm, bendBase - arm * 0.5f);
+            ArmPose right = Relaxed(1f, -arm, bendBase + arm * 0.5f + 4f * idle);
+            if (idle > 0f) StandAtEase(ref left, ref right, idle);
+            ApplyArms(left, right, speed);
+        }
+
+        /// <summary>
+        /// Поза стоящего: вес на одной ноге, вторая чуть согнута. Время от времени рука ложится на пояс
+        /// или кисти сходятся спереди. Каждый человек меняет позы в своём ритме.
+        /// </summary>
+        private void StandAtEase(ref ArmPose left, ref ArmPose right, float weight)
+        {
+            float shift = Mathf.Sin(Time.time * 0.6f + seed);
+            float relaxL = Mathf.Clamp01(shift) * weight;
+            float relaxR = Mathf.Clamp01(-shift) * weight;
+            if (weight > 0.99f)
+            {
+                Rot(hipL, -7f * relaxL);
+                Rot(kneeL, 14f * relaxL);
+                Rot(footL, -7f * relaxL);
+                Rot(hipR, -7f * relaxR);
+                Rot(kneeR, 14f * relaxR);
+                Rot(footR, -7f * relaxR);
+            }
+
+            if (elbowL == null || elbowR == null) return;
+            const float period = 9f;
+            float clock = Time.time + seed * 5f;
+            int kind = Mathf.FloorToInt(clock / period) % 4;
+            float t = clock % period;
+            float w = Mathf.Clamp01(Mathf.Min(t, period - t) / 0.7f);
+            w = w * w * (3f - 2f * w) * weight;
+
+            float hipX = armR.localPosition.x;
+            if (kind == 1)
+            {
+                right = Mix(right, Reach(armR, elbowR, new Vector3(hipX * 1.02f, 1.03f, 0.05f), new Vector3(1f, 0f, -0.5f)), w);
+            }
+            else if (kind == 3)
+            {
+                left = Mix(left, Reach(armL, elbowL, new Vector3(-0.03f, 1.0f, 0.20f), new Vector3(-1f, -0.4f, -0.3f)), w);
+                right = Mix(right, Reach(armR, elbowR, new Vector3(0.03f, 1.02f, 0.22f), new Vector3(1f, -0.4f, -0.3f)), w);
+            }
+        }
+
+        private static ArmPose Mix(ArmPose a, ArmPose b, float t)
+        {
+            return new ArmPose { shoulder = Quaternion.Slerp(a.shoulder, b.shoulder, t), elbow = Quaternion.Slerp(a.elbow, b.elbow, t) };
         }
     }
 }

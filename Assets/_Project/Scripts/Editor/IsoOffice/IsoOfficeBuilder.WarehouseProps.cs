@@ -261,8 +261,11 @@ namespace CorporateMeltdown.EditorTools
                 model.Find(hip).localRotation = Quaternion.Euler(-90f, 0f, 0f);
                 model.Find(hip + "/Knee").localRotation = Quaternion.Euler(70f, 0f, 0f);
             }
-            foreach (string arm in new[] { "ArmL", "ArmR" })
-                model.Find(arm).localRotation = Quaternion.Euler(-55f, 0f, 0f);
+            foreach (string arm in new[] { "Spine/ArmL", "Spine/ArmR" })
+            {
+                model.Find(arm).localRotation = Quaternion.Euler(-30f, 0f, 0f);
+                model.Find(arm + "/Elbow").localRotation = Quaternion.Euler(-45f, 0f, 0f);
+            }
 
             ForkliftModel(t, true);
 
