@@ -7,6 +7,7 @@ namespace CorporateMeltdown.Gameplay
     /// Офисный компьютер, к которому можно вставить флешку. Игрок садится за стол (если место свободно) и:
     /// с вирусной флешкой заливает вирус (компьютер ломается, сотрудник паникует, когда вернётся);
     /// с пустой флешкой копирует данные в мини-игре (даёт очки акций сразу). Один компьютер используется один раз.
+    /// Без предмета открывает почту босса (FakeEmail): письмо можно отправить с любого исправного компьютера.
     /// </summary>
     public class ComputerTarget : PrankTarget
     {
@@ -23,8 +24,8 @@ namespace CorporateMeltdown.Gameplay
         private NpcController arrivedNpc;
         private Color originalColor;
 
-        public override bool NeedsItem => true;
-        public override ItemKind RequiredItem => ItemKind.FlashDrive;
+        // Флешка тратится по результату мини-игры, а без предмета работает почта, поэтому предмет не обязателен.
+        public override bool NeedsItem => false;
 
         public override bool Accepts(ItemKind kind)
         {
@@ -64,7 +65,9 @@ namespace CorporateMeltdown.Gameplay
         {
             PlayerController player = PlayerController.Instance;
             Inventory inventory = Inventory.Instance;
-            if (player == null || inventory == null || !inventory.HasSelection || busy) return false;
+            if (player == null || inventory == null || busy) return false;
+
+            if (!inventory.HasSelection) return OpenMail(player);
 
             ItemKind kind = inventory.Selected;
             if (!Accepts(kind)) return false;
@@ -76,17 +79,7 @@ namespace CorporateMeltdown.Gameplay
                 return false;
             }
 
-            Seat seat = FindSeat();
-            if (seat == null) return false;
-
-            bool seatedHere = seat.Occupant == player.transform;
-            if (!seatedHere && seat.IsOccupied)
-            {
-                PlayerController.Notify("Someone is sitting here!");
-                return false;
-            }
-
-            if (!seatedHere) player.Sit(seat);
+            if (!TakeSeat(player)) return false;
 
             busy = true;
             if (kind == ItemKind.FlashDrive)
@@ -95,6 +88,37 @@ namespace CorporateMeltdown.Gameplay
                 HackTerminal.OpenMemory("COPYING DATA", 3, 2, 2, result => OnCopyDone(result));
 
             return false; // предмет тратится по результату, а не при тапе
+        }
+
+        /// <summary>Сажает игрока за этот компьютер. false, если места нет или оно занято.</summary>
+        private bool TakeSeat(PlayerController player)
+        {
+            Seat seat = FindSeat();
+            if (seat == null) return false;
+
+            if (seat.Occupant == player.transform) return true;
+            if (seat.IsOccupied)
+            {
+                PlayerController.Notify("Someone is sitting here!");
+                return false;
+            }
+
+            player.Sit(seat);
+            return true;
+        }
+
+        private bool OpenMail(PlayerController player)
+        {
+            FakeEmail mail = FakeEmail.Instance;
+            if (mail == null) return false;
+            if (hacked)
+            {
+                PlayerController.Notify("This computer is hacked, the mail won't open");
+                return false;
+            }
+
+            if (mail.CanCompose() && TakeSeat(player)) mail.Compose();
+            return false;
         }
 
         private void OnHackDone(int result)

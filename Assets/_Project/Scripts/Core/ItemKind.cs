@@ -6,7 +6,8 @@ namespace CorporateMeltdown.Core
         WetFloorSign,
         SaltShaker,
         BlankDrive,
-        FlashDrive
+        FlashDrive,
+        MemeDrive
     }
 
     public static class ItemInfo
@@ -20,6 +21,7 @@ namespace CorporateMeltdown.Core
                 case ItemKind.SaltShaker: return "Salt";
                 case ItemKind.BlankDrive: return "Blank\ndrive";
                 case ItemKind.FlashDrive: return "Virus\ndrive";
+                case ItemKind.MemeDrive: return "Meme\ndrive";
                 default: return kind.ToString();
             }
         }
@@ -33,6 +35,7 @@ namespace CorporateMeltdown.Core
                 case ItemKind.SaltShaker: return "Spoils the coffee machine for the first person who drinks.";
                 case ItemKind.BlankDrive: return "Sit at an empty desk and copy the files. Stealing company data drops the stock.";
                 case ItemKind.FlashDrive: return "Build it at your home computer. Plug it into an empty office PC to hack it.";
+                case ItemKind.MemeDrive: return "Replaces the slides on the presentation laptop with memes.";
                 default: return "";
             }
         }
@@ -45,6 +48,7 @@ namespace CorporateMeltdown.Core
                 case ItemKind.SaltShaker: return "Tap the coffee machine";
                 case ItemKind.BlankDrive:
                 case ItemKind.FlashDrive: return "Tap an empty office computer";
+                case ItemKind.MemeDrive: return "Tap the laptop in the conference room";
                 default: return "Tap the floor to place it";
             }
         }

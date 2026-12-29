@@ -12,7 +12,7 @@ namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
     /// Разминочный уровень «Startup Garage»: офис 24x16 из трёх комнат (open space, кабинет босса, кухня),
-    /// 3 сотрудника за столами, 1 ходячий сотрудник и босс. Два пранка: банан и мокрый пол.
+    /// 3 сотрудника за столами, 1 ходячий сотрудник и босс. Простые пранки: банан, мокрый пол, принтер, компьютеры.
     /// </summary>
     public static partial class IsoOfficeBuilder
     {
@@ -133,6 +133,7 @@ namespace CorporateMeltdown.EditorTools
 
             BuildBanana(new Vector3(6f, 1.15f, 7.5f));
             BuildWetSignPickup(new Vector3(10.2f, 0.7f, 3.2f));
+            BuildPrinter(GaragePrinter, new Vector3(2.4f, 0f, 0.1f), new Vector2(2.4f, 0.85f));
         }
 
         private static void BuildWarmupNpcs(Transform player)

@@ -213,6 +213,9 @@ namespace CorporateMeltdown.EditorTools
             BuildBanana(new Vector3(9f, 1.15f, 13.3f));
             BuildPrankItems();
             BuildPrankTargets();
+            BuildPresentation();
+            BuildMemeDrivePickup(new Vector3(OfficeMemeDrive.x, 1.75f, OfficeMemeDrive.z));
+            BuildPrinter(OfficePrinter, new Vector3(1.9f, 0f, 2.2f), new Vector2(2.6f, 0.95f));
         }
     }
 }

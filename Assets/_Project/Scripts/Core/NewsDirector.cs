@@ -395,6 +395,12 @@ namespace CorporateMeltdown.Core
 
         // ---------- лента ----------
 
+        /// <summary>Новость от других систем (например, письмо «от босса»).</summary>
+        public void Post(string text, Color color, bool important)
+        {
+            Add(text, color, important);
+        }
+
         private void Add(string text, Color color, bool important)
         {
             if (clock == null) return;
