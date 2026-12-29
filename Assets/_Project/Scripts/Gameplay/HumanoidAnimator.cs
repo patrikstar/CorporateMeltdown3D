@@ -35,6 +35,10 @@ namespace CorporateMeltdown.Gameplay
         private bool baseHomeSeated;
         private Vector3 baseSeatPos;
         private float baseSeatYaw;
+        private NpcGesture gesture;
+        private float gestureStart;
+        private float gestureUntil;
+        private float gestureWeight;
 
         public void Configure(Transform hl, Transform hr, Transform kl, Transform kr, Transform al, Transform ar, bool isSeated)
         {
@@ -130,6 +134,80 @@ namespace CorporateMeltdown.Gameplay
             transform.localPosition = value ? new Vector3(0f, -0.42f, 0f) : Vector3.zero;
         }
 
+        /// <summary>Жест поверх позы на seconds секунд. На ходу жесты гаснут, кроме поднятых рук.</summary>
+        public void PlayGesture(NpcGesture kind, float seconds)
+        {
+            gesture = kind;
+            gestureStart = Time.time;
+            gestureUntil = Time.time + seconds;
+        }
+
+        public void StopGesture()
+        {
+            gestureUntil = 0f;
+        }
+
+        /// <summary>Руки базовой позы (углы вперёд-назад) с наложенным жестом и лёгким наклоном корпуса.</summary>
+        private void ApplyArms(float left, float right, float speed)
+        {
+            bool active = gesture != NpcGesture.None && Time.time < gestureUntil && (speed < 0.3f || gesture == NpcGesture.HandsUp);
+            if (!active && gestureWeight <= 0f)
+            {
+                Rot(armL, left);
+                Rot(armR, right);
+                return;
+            }
+
+            gestureWeight = Mathf.MoveTowards(gestureWeight, active ? 1f : 0f, Time.deltaTime * 6f);
+
+            Quaternion l = Quaternion.Euler(left, 0f, 0f);
+            Quaternion r = Quaternion.Euler(right, 0f, 0f);
+            Quaternion gl = l;
+            Quaternion gr = r;
+            float lean = 0f;
+            float t = Time.time - gestureStart;
+
+            // X: минус поднимает руку вперёд (-90 горизонтально, -180 вверх). Y: сводит руки к центру.
+            switch (gesture)
+            {
+                case NpcGesture.Talk:
+                    gl = Quaternion.Euler(-35f + Mathf.Sin(t * 5f) * 15f, 12f, 0f);
+                    gr = Quaternion.Euler(-50f + Mathf.Sin(t * 6f + 1f) * 20f, -10f, 0f);
+                    break;
+                case NpcGesture.Nod:
+                    lean = Mathf.Max(0f, Mathf.Sin(t * 8f)) * 6f;
+                    break;
+                case NpcGesture.Clap:
+                    float open = Mathf.Abs(Mathf.Sin(t * 9f)) * 20f;
+                    gl = Quaternion.Euler(-70f, 26f - open, 0f);
+                    gr = Quaternion.Euler(-70f, -26f + open, 0f);
+                    break;
+                case NpcGesture.Point:
+                    gr = Quaternion.Euler(-85f + Mathf.Sin(t * 4f) * 6f, 0f, 0f);
+                    break;
+                case NpcGesture.Facepalm:
+                    gr = Quaternion.Euler(-125f, -35f, 0f);
+                    lean = 8f;
+                    break;
+                case NpcGesture.Laugh:
+                    gl = Quaternion.Euler(-40f, 35f, 0f);
+                    gr = Quaternion.Euler(-40f, -35f, 0f);
+                    lean = -4f + Mathf.Sin(t * 16f) * 3f;
+                    break;
+                case NpcGesture.HandsUp:
+                    gl = Quaternion.Euler(-165f + Mathf.Sin(t * 14f) * 12f, 0f, 0f);
+                    gr = Quaternion.Euler(-165f - Mathf.Sin(t * 14f) * 12f, 0f, 0f);
+                    break;
+                case NpcGesture.Drink:
+                    gr = Quaternion.Euler(Mathf.Lerp(-60f, -115f, 0.5f + 0.5f * Mathf.Sin(t * 2.5f)), -25f, 0f);
+                    break;
+            }
+
+            if (armL != null) armL.localRotation = Quaternion.Slerp(l, gl, gestureWeight);
+            if (armR != null) armR.localRotation = Quaternion.Slerp(r, gr, gestureWeight);
+            transform.localRotation = Quaternion.Euler(seated ? 0f : lean * gestureWeight, 0f, 0f);
+        }
+
         private static void Rot(Transform t, float degrees)
         {
             if (t != null) t.localRotation = Quaternion.Euler(degrees, 0f, 0f);
@@ -158,8 +236,7 @@ namespace CorporateMeltdown.Gameplay
                 Rot(hipR, -90f);
                 Rot(kneeL, 90f);
                 Rot(kneeR, 90f);
-                Rot(armL, arms + typing);
-                Rot(armR, arms - typing);
+                ApplyArms(arms + typing, arms - typing, 0f);
                 return;
             }
 
@@ -177,8 +254,7 @@ namespace CorporateMeltdown.Gameplay
             Rot(hipR, s * legSwing * blend);
             Rot(kneeL, knee);
             Rot(kneeR, kneeOther);
-            Rot(armL, s * armSwing * blend);
-            Rot(armR, -s * armSwing * blend);
+            ApplyArms(s * armSwing * blend, -s * armSwing * blend, speed);
         }
     }
 }
