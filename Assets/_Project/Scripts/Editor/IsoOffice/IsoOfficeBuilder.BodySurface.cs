@@ -79,6 +79,7 @@ namespace CorporateMeltdown.EditorTools
         /// </summary>
         private static Mesh Surface(Func<Vector3, float> distance, Vector3 min, Vector3 max, float step)
         {
+            step /= bodyDetail;
             int half = Mathf.CeilToInt(max.x / step);
             int nx = half * 2 + 1;
             int ny = Mathf.CeilToInt((max.y - min.y) / step) + 1;
@@ -181,7 +182,8 @@ namespace CorporateMeltdown.EditorTools
         private enum BodyBone { Hips, Spine, Head, Eyes, ArmL, ElbowL, ArmR, ElbowR, HipL, KneeL, FootL, HipR, KneeR, FootR }
 
         /// <summary>
-        /// Скелет персонажа и меши, привязанные к костям. Все части одного материала собираются в один SkinnedMeshRenderer.
+        /// Скелет персонажа и меши, привязанные к костям. Все части собираются в один SkinnedMeshRenderer
+        /// с общим материалом-палитрой. Отдельно идут только цвета, которые перекрашивает костюм игрока.
         /// Меши строятся в позе привязки: руки отведены в стороны, ноги чуть расставлены, чтобы части тела не слипались.
         /// Координаты вершин: пространство модели (пол 0, +Z вперёд).
         /// </summary>
@@ -196,6 +198,7 @@ namespace CorporateMeltdown.EditorTools
                 public readonly List<Vector3> normals = new List<Vector3>();
                 public readonly List<int> triangles = new List<int>();
                 public readonly List<BoneWeight> weights = new List<BoneWeight>();
+                public readonly List<Vector2> uv = new List<Vector2>();
             }
 
             private readonly Transform model;
@@ -204,9 +207,13 @@ namespace CorporateMeltdown.EditorTools
             private readonly Matrix4x4[] toModel;
             private readonly Dictionary<Material, Part> parts = new Dictionary<Material, Part>();
 
-            public BodyRig(Transform model, float shoulderX, float hipX)
+            private readonly Color[] tinted;
+
+            /// <summary>tinted: цвета, которым нужен свой материал, чтобы перекрашивать их в игре.</summary>
+            public BodyRig(Transform model, float shoulderX, float hipX, Color[] tinted)
             {
                 this.model = model;
+                this.tinted = tinted;
                 bones = new Transform[Enum.GetValues(typeof(BodyBone)).Length];
                 Set(BodyBone.Hips, model);
                 Transform spine = Set(BodyBone.Spine, Limb(model, "Spine", new Vector3(0f, SpineY, 0f)));
@@ -251,9 +258,17 @@ namespace CorporateMeltdown.EditorTools
             public Matrix4x4 ToModel(BodyBone bone) => toModel[(int)bone];
             public Vector3 ToBone(BodyBone bone, Vector3 p) => toBone[(int)bone].MultiplyPoint3x4(p);
 
-            /// <summary>Добавляет меш. place переводит его вершины в пространство модели, weights раздаёт их костям.</summary>
-            public void Add(Mesh mesh, Matrix4x4 place, Material mat, Func<Vector3, BoneWeight> weights)
+            /// <summary>Оттенок ткани. У перекрашиваемых частей остаётся тот же цвет, иначе деталь не сменится вместе с костюмом.</summary>
+            public Color Shade(Color color, float k)
             {
+                return Array.IndexOf(tinted, color) >= 0 ? color : new Color(color.r * k, color.g * k, color.b * k);
+            }
+
+            /// <summary>Добавляет меш. place переводит его вершины в пространство модели, weights раздаёт их костям.</summary>
+            public void Add(Mesh mesh, Matrix4x4 place, Color color, Func<Vector3, BoneWeight> weights)
+            {
+                Material mat = Array.IndexOf(tinted, color) >= 0 ? ColorMat(color) : PaletteMaterial();
+                Vector2 uv = PaletteUv(color);
                 if (!parts.TryGetValue(mat, out Part part)) parts[mat] = part = new Part();
                 int offset = part.vertices.Count;
                 foreach (Vector3 v in mesh.vertices)
@@ -261,38 +276,52 @@ namespace CorporateMeltdown.EditorTools
                     Vector3 p = place.MultiplyPoint3x4(v);
                     part.vertices.Add(p);
                     part.weights.Add(weights(p));
+                    part.uv.Add(uv);
                 }
                 foreach (Vector3 n in mesh.normals) part.normals.Add(place.MultiplyVector(n).normalized);
                 foreach (int t in mesh.triangles) part.triangles.Add(offset + t);
                 UnityEngine.Object.DestroyImmediate(mesh);
             }
 
-            /// <summary>Создаёт рендереры и возвращает кости в обычную позу.</summary>
-            public void Finish()
+            /// <summary>Создаёт рендереры из добавленных мешей и очищает список: можно собирать следующую модель.</summary>
+            public Renderer[] Flush(string name, SkinQuality quality)
             {
+                var renderers = new List<Renderer>();
                 foreach (KeyValuePair<Material, Part> kv in parts)
                 {
                     Part part = kv.Value;
                     var mesh = new Mesh { name = "CharacterSkin" };
                     mesh.SetVertices(part.vertices);
                     mesh.SetNormals(part.normals);
+                    mesh.SetUVs(0, part.uv);
                     mesh.SetTriangles(part.triangles, 0);
                     mesh.boneWeights = part.weights.ToArray();
                     mesh.bindposes = toBone;
                     mesh.RecalculateBounds();
+                    mesh.Optimize();
 
-                    var go = new GameObject("Skin_" + kv.Key.name, typeof(SkinnedMeshRenderer));
+                    var go = new GameObject(name + "_" + kv.Key.name, typeof(SkinnedMeshRenderer));
                     go.transform.SetParent(model, false);
                     var renderer = go.GetComponent<SkinnedMeshRenderer>();
                     renderer.sharedMesh = mesh;
                     renderer.sharedMaterial = kv.Key;
                     renderer.bones = bones;
                     renderer.rootBone = model;
-                    renderer.quality = SkinQuality.Bone4;
+                    renderer.quality = quality;
+                    renderer.skinnedMotionVectors = false;
+                    renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                    renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                     // С запасом на поднятые руки и широкий шаг, чтобы персонаж не пропадал у края экрана.
                     renderer.localBounds = new Bounds(new Vector3(0f, 1f, 0f), new Vector3(1.8f, 2.4f, 1.8f));
+                    renderers.Add(renderer);
                 }
+                parts.Clear();
+                return renderers.ToArray();
+            }
 
+            /// <summary>Возвращает кости из позы привязки в обычную.</summary>
+            public void Relax()
+            {
                 foreach (BodyBone b in new[] { BodyBone.ArmL, BodyBone.ArmR, BodyBone.HipL, BodyBone.HipR })
                     Bone(b).localRotation = Quaternion.identity;
             }
@@ -352,7 +381,7 @@ namespace CorporateMeltdown.EditorTools
             public BoneWeight SkirtWeights(Vector3 p)
             {
                 float legs = Smooth(HipY + 0.05f, HipY - 0.13f, p.y);
-                float right = Smooth(-0.07f, 0.07f, p.x);
+                float right = Smooth(-0.09f, 0.09f, p.x);
                 var w = new[]
                 {
                     (BodyBone.Hips, 1f - legs), (BodyBone.HipL, legs * (1f - right)), (BodyBone.HipR, legs * right)

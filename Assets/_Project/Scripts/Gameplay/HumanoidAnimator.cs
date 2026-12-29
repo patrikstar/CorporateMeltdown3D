@@ -29,6 +29,7 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private Transform spine;
         [SerializeField] private Transform head;
         [SerializeField] private Transform eyes;
+        [SerializeField] private Renderer[] skins;
         [SerializeField] private bool seated;
 
         // Множитель к stepRate: общий «темп» шагов без пересборки сцен (в сценах stepRate уже сериализован).
@@ -69,8 +70,9 @@ namespace CorporateMeltdown.Gameplay
         private float gestureWeight;
         private float bodyPitch, bodyYaw, bodyRoll;
 
-        public void Configure(Joints j, bool isSeated)
+        public void Configure(Joints j, Renderer[] bodySkins, bool isSeated)
         {
+            skins = bodySkins;
             hipL = j.hipL;
             hipR = j.hipR;
             kneeL = j.kneeL;
@@ -216,11 +218,11 @@ namespace CorporateMeltdown.Gameplay
         /// Рука тянется ладонью к точке (в координатах модели: пол 0, плечи около 1.42, лицо 1.67, +Z вперёд).
         /// Локоть уходит в сторону hint. Поза считается от плеча, поэтому подходит людям любой ширины.
         /// </summary>
-        private static ArmPose Reach(Transform arm, Transform elbow, Vector3 target, Vector3 hint)
+        private ArmPose Reach(Transform arm, Transform elbow, Vector3 target, Vector3 hint)
         {
             float upper = -elbow.localPosition.y;
             Vector3 shoulder = arm.localPosition;
-            if (arm.parent != null && arm.parent.name == "Spine") shoulder += arm.parent.localPosition;
+            if (spine != null) shoulder += spine.localPosition;
             Vector3 d = target - shoulder;
             float dist = Mathf.Clamp(d.magnitude, 0.12f, (upper + ForearmLength) * 0.995f);
             Vector3 dir = d.normalized;
@@ -346,6 +348,14 @@ namespace CorporateMeltdown.Gameplay
             if (t != null) t.localRotation = Quaternion.Euler(degrees, 0f, 0f);
         }
 
+        private bool IsVisible()
+        {
+            if (skins == null || skins.Length == 0) return true;
+            foreach (Renderer r in skins)
+                if (r != null && r.isVisible) return true;
+            return false;
+        }
+
         private void Update()
         {
             // Страховка: если агент поехал (любая команда идти), а поза сидячая, встаём, чтобы NPC не ехал сидя.
@@ -359,6 +369,9 @@ namespace CorporateMeltdown.Gameplay
             }
 
             SitBackIfHome();
+
+            // За кадром позу не считаем: её никто не увидит. Тень в кадре тоже считается видимой.
+            if (!IsVisible()) return;
 
             if (seated)
             {
@@ -411,7 +424,54 @@ namespace CorporateMeltdown.Gameplay
             // Рука идёт навстречу ноге. Локоть сгибается сильнее, когда рука впереди.
             float arm = s * armSwing * blend;
             float bendBase = Mathf.Lerp(10f, 24f, blend);
-            ApplyArms(Relaxed(-1f, arm, bendBase - arm * 0.5f), Relaxed(1f, -arm, bendBase + arm * 0.5f), speed);
+            ArmPose left = Relaxed(-1f, arm, bendBase - arm * 0.5f);
+            ArmPose right = Relaxed(1f, -arm, bendBase + arm * 0.5f + 4f * idle);
+            if (idle > 0f) StandAtEase(ref left, ref right, idle);
+            ApplyArms(left, right, speed);
+        }
+
+        /// <summary>
+        /// Поза стоящего: вес на одной ноге, вторая чуть согнута. Время от времени рука ложится на пояс
+        /// или кисти сходятся спереди. Каждый человек меняет позы в своём ритме.
+        /// </summary>
+        private void StandAtEase(ref ArmPose left, ref ArmPose right, float weight)
+        {
+            float shift = Mathf.Sin(Time.time * 0.6f + seed);
+            float relaxL = Mathf.Clamp01(shift) * weight;
+            float relaxR = Mathf.Clamp01(-shift) * weight;
+            if (weight > 0.99f)
+            {
+                Rot(hipL, -7f * relaxL);
+                Rot(kneeL, 14f * relaxL);
+                Rot(footL, -7f * relaxL);
+                Rot(hipR, -7f * relaxR);
+                Rot(kneeR, 14f * relaxR);
+                Rot(footR, -7f * relaxR);
+            }
+
+            if (elbowL == null || elbowR == null) return;
+            const float period = 9f;
+            float clock = Time.time + seed * 5f;
+            int kind = Mathf.FloorToInt(clock / period) % 4;
+            float t = clock % period;
+            float w = Mathf.Clamp01(Mathf.Min(t, period - t) / 0.7f);
+            w = w * w * (3f - 2f * w) * weight;
+
+            float hipX = armR.localPosition.x;
+            if (kind == 1)
+            {
+                right = Mix(right, Reach(armR, elbowR, new Vector3(hipX * 1.02f, 1.03f, 0.05f), new Vector3(1f, 0f, -0.5f)), w);
+            }
+            else if (kind == 3)
+            {
+                left = Mix(left, Reach(armL, elbowL, new Vector3(-0.03f, 1.0f, 0.20f), new Vector3(-1f, -0.4f, -0.3f)), w);
+                right = Mix(right, Reach(armR, elbowR, new Vector3(0.03f, 1.02f, 0.22f), new Vector3(1f, -0.4f, -0.3f)), w);
+            }
+        }
+
+        private static ArmPose Mix(ArmPose a, ArmPose b, float t)
+        {
+            return new ArmPose { shoulder = Quaternion.Slerp(a.shoulder, b.shoulder, t), elbow = Quaternion.Slerp(a.elbow, b.elbow, t) };
         }
     }
 }
