@@ -21,9 +21,11 @@ namespace CorporateMeltdown.EditorTools
         {
             public Color shirt, pants, skin, hair, accent;
             public bool female, tie, cap, glasses, badge, wig, customizable;
-            public bool longSleeves, skirt, suit;   // suit: пиджак с белой рубашкой в вырезе
+            public bool longSleeves, skirt, collar;
+            public bool suit;        // пиджак с белой рубашкой в вырезе
             public float build;      // ширина корпуса, 0 = стандарт (1.0)
             public float belly;      // живот, 0..1
+            public float height;     // рост, 0 = стандарт (1.0)
             public int hairStyle;    // 0 короткие, 1 лысина, 2 кудри, 3 пучок (для женщин)
         }
 
@@ -58,7 +60,7 @@ namespace CorporateMeltdown.EditorTools
             {
                 shirt = new Color(0.2f, 0.75f, 0.95f), pants = new Color(0.15f, 0.2f, 0.4f),
                 skin = Skins[1], hair = Hairs[1], cap = true, accent = new Color(0.1f, 0.4f, 0.7f),
-                tie = true, glasses = true, wig = true, customizable = true
+                tie = true, glasses = true, wig = true, customizable = true, collar = true
             };
         }
 
@@ -67,7 +69,7 @@ namespace CorporateMeltdown.EditorTools
             return new HumanoidLook
             {
                 shirt = new Color(0.8f, 0.2f, 0.2f), pants = new Color(0.15f, 0.15f, 0.2f),
-                skin = Skins[2], hair = Hairs[0], cap = true, accent = new Color(0.55f, 0.1f, 0.1f), build = 1.2f
+                skin = Skins[2], hair = Hairs[0], cap = true, accent = new Color(0.55f, 0.1f, 0.1f), build = 1.2f, height = 1.05f, collar = true
             };
         }
 
@@ -77,7 +79,7 @@ namespace CorporateMeltdown.EditorTools
             {
                 shirt = new Color(0.55f, 0.3f, 0.8f), pants = new Color(0.3f, 0.17f, 0.45f),
                 skin = Skins[0], hair = Hairs[3], tie = true, accent = new Color(0.95f, 0.8f, 0.2f), build = 1.2f, belly = 1f,
-                glasses = true, longSleeves = true, suit = true
+                glasses = true, longSleeves = true, suit = true, collar = true, height = 1.02f
             };
         }
 
@@ -87,7 +89,7 @@ namespace CorporateMeltdown.EditorTools
             {
                 shirt = new Color(0.95f, 0.6f, 0.2f), pants = new Color(0.25f, 0.2f, 0.2f),
                 skin = Skins[3], hair = Hairs[2], female = true, glasses = true, hairStyle = 3, build = 0.92f,
-                longSleeves = true, skirt = true
+                longSleeves = true, skirt = true, height = 0.95f
             };
         }
 
@@ -109,7 +111,8 @@ namespace CorporateMeltdown.EditorTools
                 skin = Skins[i % Skins.Length], hair = Hairs[(i * 2) % Hairs.Length],
                 female = i % 3 == 1, tie = i % 4 == 0, accent = new Color(0.7f, 0.15f, 0.2f),
                 glasses = i % 2 == 0, badge = true, build = 0.92f + 0.08f * (i % 4), belly = i % 4 == 3 ? 0.7f : 0f,
-                longSleeves = i % 4 == 0 || i % 3 == 1, skirt = i % 6 == 4,
+                longSleeves = i % 4 == 0 || i % 3 == 1, skirt = i % 6 == 4, collar = i % 5 != 2,
+                height = (i % 3 == 1 ? 0.94f : 0.98f) + 0.02f * (i % 4),
                 hairStyle = i % 3 == 1 ? (i % 2 == 0 ? 3 : 0) : (i % 5 == 3 ? 1 : (i % 5 == 2 ? 2 : 0))
             };
         }
@@ -126,7 +129,7 @@ namespace CorporateMeltdown.EditorTools
             {
                 shirt = shirts[i % shirts.Length], pants = new Color(0.25f, 0.27f, 0.35f),
                 skin = Skins[(i + 1) % Skins.Length], hair = Hairs[(i + 3) % Hairs.Length],
-                female = i % 2 == 1, build = 0.95f, longSleeves = i % 2 == 0, hairStyle = i % 2 == 1 ? 3 : (i % 3 == 0 ? 2 : 0)
+                female = i % 2 == 1, build = 0.95f, longSleeves = i % 2 == 0, height = i % 2 == 1 ? 0.95f : 1.01f, hairStyle = i % 2 == 1 ? 3 : (i % 3 == 0 ? 2 : 0)
             };
         }
 
@@ -183,14 +186,13 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// Строит человека высотой около 1.8 м из сглаженных мешей (см. IsoOfficeBuilder.Body.cs). Нос смотрит по +Z. Без коллайдеров.
-        /// Суставы: HipL/HipR с Knee, ArmL/ArmR с Elbow и Head. Их крутит HumanoidAnimator.
+        /// Строит человека высотой около 1.8 м (см. IsoOfficeBuilder.Body.cs). Нос смотрит по +Z. Без коллайдеров.
+        /// Кости: Spine (Head с Eyes, ArmL/ArmR с Elbow) и HipL/HipR (Knee, Foot). Их крутит HumanoidAnimator.
         /// </summary>
         private static void BuildHumanoid(Transform parent, HumanoidLook look, bool seated)
         {
             Transform model = new GameObject("Model").transform;
             model.SetParent(parent, false);
-            if (seated) model.localPosition = new Vector3(0f, -0.42f, 0f);
 
             Material shirt = ColorMat(look.shirt);
             Material pants = ColorMat(look.pants);
@@ -201,56 +203,29 @@ namespace CorporateMeltdown.EditorTools
             Material dark = ColorMat(new Color(0.12f, 0.12f, 0.14f));
 
             float bd = look.build > 0f ? look.build : 1f;
+            float shoulderX = look.female ? 0.120f + 0.030f * bd : 0.130f + 0.042f * bd;
+            float hipX = look.female ? 0.085f : 0.05f + 0.038f * bd;
+            float thick = look.female ? 0.84f : 0.8f + 0.2f * bd;
             BodyRing[] torso = TorsoRings(bd, look.belly, look.female);
 
-            BodyMesh(model, Loft(torso, 20), shirt);
-            BodyMesh(model, Loft(PelvisRings(torso, look.female), 18), pants);
-            BodyMesh(model, Loft(NeckRings(look.female), 12), skin);
-            if (look.skirt) BodyMesh(model, Loft(BeltRings(torso), 18), pants);
-            else BodyMesh(model, Loft(BeltRings(torso), 18), dark);
+            var rig = new BodyRig(model, shoulderX, hipX);
+            BuildTorso(rig, look, torso, thick, shirt, skin, pants, white, dark, accent);
+            BuildLegs(rig, look, torso, pants, skin);
+            BuildArm(rig, BodyBone.ArmL, -1f, thick, look.longSleeves, skin);
+            BuildArm(rig, BodyBone.ArmR, 1f, thick, look.longSleeves, skin);
+            BuildShoe(rig, BodyBone.FootL, -1f, look.female, dark);
+            BuildShoe(rig, BodyBone.FootR, 1f, look.female, dark);
+            BuildHead(rig, look, skin, hair, white, dark);
+            BuildHair(rig, look, hair);
 
-            Transform head = Limb(model, "Head", new Vector3(0f, HeadPivotY, 0f));
-            BuildHead(head, look, skin, hair, white, dark);
+            // Аксессуары игрока лежат в отдельных узлах, их включает PlayerCostume. У NPC они часть общего меша.
+            Transform head = rig.Bone(BodyBone.Head);
+            if (look.glasses) BuildGlasses(rig, look.customizable ? Limb(head, "Glasses", Vector3.zero) : null, dark);
+            if (look.cap) BuildCap(rig, look.customizable ? Limb(head, "Cap", Vector3.zero) : null, accent);
+            if (look.wig) BuildWig(rig, Limb(head, "Wig", Vector3.zero), hair);
 
-            Transform glassRoot = look.customizable ? Limb(head, "Glasses", Vector3.zero) : head;
-            if (look.glasses) BuildGlasses(glassRoot, dark);
-
-            Transform capRoot = look.customizable ? Limb(head, "Cap", Vector3.zero) : head;
-            if (look.cap) BuildCap(capRoot, accent);
-
-            if (look.wig) BuildWig(Limb(head, "Wig", Vector3.zero), hair);
-
-            // Пиджак: белая рубашка в вырезе, поверх неё галстук.
-            if (look.suit) BodyMesh(model, Loft(ShirtFrontRings(torso), 8), white);
-            Transform tieRoot = look.customizable ? Limb(model, "Tie", Vector3.zero) : model;
-            if (look.tie) BodyMesh(tieRoot, Loft(TieRings(torso), 8), accent);
-
-            if (look.badge)
-            {
-                float bx = 0.075f * bd;
-                Part(model, PrimitiveType.Cube, new Vector3(bx, 1.27f, TorsoFront(torso, bx, 1.27f) + 0.010f), new Vector3(0.05f, 0.07f, 0.01f), white);
-            }
-
-            // Руки: плечо, локоть, кисть.
-            float sx = look.female ? 0.135f + 0.03f * bd : 0.15f + 0.042f * bd;
-            float thick = look.female ? 0.86f : 0.8f + 0.2f * bd;
-            Transform armL = Limb(model, "ArmL", new Vector3(-sx, ShoulderY, -0.005f));
-            Transform armR = Limb(model, "ArmR", new Vector3(sx, ShoulderY, -0.005f));
-            Transform elbowL = BuildArm(armL, -1f, thick, look.longSleeves, shirt, skin);
-            Transform elbowR = BuildArm(armR, 1f, thick, look.longSleeves, shirt, skin);
-
-            // Ноги: бедро, колено, ботинок. Высоты суставов прежние: под них подогнаны стулья и диваны.
-            float hx = look.female ? 0.085f : 0.05f + 0.038f * bd;
-            Transform hipL = Limb(model, "HipL", new Vector3(-hx, 0.95f, 0f));
-            Transform hipR = Limb(model, "HipR", new Vector3(hx, 0.95f, 0f));
-            Material shoe = ColorMat(new Color(0.1f, 0.1f, 0.12f));
-            Transform kneeL = BuildLeg(hipL, -1f, look, pants, skin, shoe);
-            Transform kneeR = BuildLeg(hipR, 1f, look, pants, skin, shoe);
-
-            // Склейка мешей: по одному рендереру на материал для корпуса, каждого сустава и каждой группы аксессуаров.
-            MergeChildMeshes(model);
-            foreach (Transform joint in new[] { head, armL, armR, elbowL, elbowR, hipL, hipR, kneeL, kneeR }) MergeChildMeshes(joint);
-            foreach (string groupName in new[] { "Tie", "Head/Cap", "Head/Glasses", "Head/Wig" })
+            rig.Finish();
+            foreach (string groupName in new[] { "Spine/Tie", "Spine/Head/Cap", "Spine/Head/Glasses", "Spine/Head/Wig", "Spine/Head/Quiff" })
             {
                 Transform group = model.Find(groupName);
                 if (group != null) MergeChildMeshes(group);
@@ -259,17 +234,30 @@ namespace CorporateMeltdown.EditorTools
             // Игрок: помечаем цветные части, чтобы их можно было перекрасить костюмом в рантайме.
             if (look.customizable)
             {
-                foreach (MeshRenderer mr in model.GetComponentsInChildren<MeshRenderer>(true))
+                foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
                 {
-                    Material m = mr.sharedMaterial;
-                    if (m == shirt) mr.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Shirt;
-                    else if (m == pants) mr.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Pants;
-                    else if (m == hair) mr.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Hair;
-                    else if (m == accent) mr.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Accent;
+                    Material m = r.sharedMaterial;
+                    if (m == shirt) r.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Shirt;
+                    else if (m == pants) r.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Pants;
+                    else if (m == hair) r.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Hair;
+                    else if (m == accent) r.gameObject.AddComponent<CostumePart>().Role = CostumeRole.Accent;
                 }
             }
 
-            model.gameObject.AddComponent<HumanoidAnimator>().Configure(hipL, hipR, kneeL, kneeR, armL, armR, elbowL, elbowR, head, seated);
+            float height = look.height > 0f ? look.height : 1f;
+            model.localScale = Vector3.one * height;
+            if (seated) model.localPosition = HumanoidAnimator.SeatedOffset(height);
+
+            var joints = new HumanoidAnimator.Joints
+            {
+                spine = rig.Bone(BodyBone.Spine), head = head, eyes = rig.Bone(BodyBone.Eyes),
+                armL = rig.Bone(BodyBone.ArmL), armR = rig.Bone(BodyBone.ArmR),
+                elbowL = rig.Bone(BodyBone.ElbowL), elbowR = rig.Bone(BodyBone.ElbowR),
+                hipL = rig.Bone(BodyBone.HipL), hipR = rig.Bone(BodyBone.HipR),
+                kneeL = rig.Bone(BodyBone.KneeL), kneeR = rig.Bone(BodyBone.KneeR),
+                footL = rig.Bone(BodyBone.FootL), footR = rig.Bone(BodyBone.FootR)
+            };
+            model.gameObject.AddComponent<HumanoidAnimator>().Configure(joints, seated);
         }
 
         private static Transform BuildCharacter(string name, Vector3 pos, HumanoidLook look, bool seated = false)
