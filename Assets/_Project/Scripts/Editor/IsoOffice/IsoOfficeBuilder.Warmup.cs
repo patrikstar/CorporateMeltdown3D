@@ -74,7 +74,9 @@ namespace CorporateMeltdown.EditorTools
                 new Inventory.ItemIconEntry { kind = ItemKind.BananaPeel, icon = EnsureIcon("banana_peel", DrawBananaIcon) },
                 new Inventory.ItemIconEntry { kind = ItemKind.WetFloorSign, icon = EnsureIcon("wet_floor_sign", DrawWetSignIcon) },
                 new Inventory.ItemIconEntry { kind = ItemKind.BlankDrive, icon = EnsureIcon("blank_drive", DrawBlankDriveIcon) },
-                new Inventory.ItemIconEntry { kind = ItemKind.FlashDrive, icon = EnsureIcon("flash_drive", DrawFlashDriveIcon) }
+                new Inventory.ItemIconEntry { kind = ItemKind.FlashDrive, icon = EnsureIcon("flash_drive", DrawFlashDriveIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.Glue, icon = EnsureIcon("glue", DrawGlueIcon) },
+                new Inventory.ItemIconEntry { kind = ItemKind.AirHorn, icon = EnsureIcon("air_horn", DrawAirHornIcon) }
             });
             systems.AddComponent<StockTicker>();
             systems.AddComponent<PrankList>().Configure(BuildPrankDatabase());
@@ -115,7 +117,7 @@ namespace CorporateMeltdown.EditorTools
             // Стол сдвинут от задней стены, чтобы за ним мог пройти игрок (проход за стулом должен быть не уже 1,5 м).
             Box("BossDesk", new Vector3(-6f, 0.4f, 5.4f), new Vector3(3f, 0.8f, 1.4f), deskMat);
             Computer(new Vector3(-6f, 0.8f, 5.4f), 0f, true);
-            Chair(new Vector3(-6f, 0f, 6.5f), 180f);
+            BuildBossChair(new Vector3(-6f, 0f, 6.5f), 180f);
             Box("BossShelf", new Vector3(-10.4f, 1f, 6f), new Vector3(0.6f, 2f, 3.4f), deskMat);
             Plant(new Vector3(-2.2f, 0f, 7.2f));
 
@@ -134,6 +136,8 @@ namespace CorporateMeltdown.EditorTools
             BuildBanana(new Vector3(6f, 1.15f, 7.5f));
             BuildWetSignPickup(new Vector3(10.2f, 0.7f, 3.2f));
             BuildPrinter(GaragePrinter, new Vector3(2.4f, 0f, 0.1f), new Vector2(2.4f, 0.85f));
+            BuildBottlePickup("Glue Pickup", GarageGlue, ItemKind.Glue, 0xf2f2ea);
+            BuildAirHornPickup(GarageHorn);
         }
 
         private static void BuildWarmupNpcs(Transform player)

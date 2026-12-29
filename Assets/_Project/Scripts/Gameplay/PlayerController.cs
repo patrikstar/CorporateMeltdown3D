@@ -35,6 +35,7 @@ namespace CorporateMeltdown.Gameplay
         public static PlayerController Instance { get; private set; }
 
         public bool IsSeated => seat != null;
+        public Material TrapMaterial => peelMaterial;
 
         public void Configure(Material peel, Material wet)
         {
@@ -263,8 +264,8 @@ namespace CorporateMeltdown.Gameplay
                 ItemKind selectedKind = inventory.Selected;
 
                 // Предмет для объекта (соль для кофемашины): тап по объекту.
-                PrankTarget itemTarget = FindTarget(ray);
-                if (itemTarget != null && itemTarget.Accepts(selectedKind))
+                PrankTarget itemTarget = FindTarget(ray, t => t.Accepts(selectedKind));
+                if (itemTarget != null)
                 {
                     StartUse(itemTarget);
                     return;
@@ -310,8 +311,8 @@ namespace CorporateMeltdown.Gameplay
             }
 
             // Тап по объекту без предмета (серверная стойка).
-            PrankTarget target = FindTarget(ray);
-            if (target != null && !target.NeedsItem)
+            PrankTarget target = FindTarget(ray, t => !t.NeedsItem);
+            if (target != null)
             {
                 StartUse(target);
                 return;
@@ -337,22 +338,30 @@ namespace CorporateMeltdown.Gameplay
             agent.SetDestination(hit.position);
         }
 
-        private static PrankTarget FindTarget(Ray ray)
+        // Насколько дальше ближайшего объекта может стоять подходящий (стул босса: место и цель для клея рядом).
+        private const float TargetDepth = 1.5f;
+
+        /// <summary>Ближайший под пальцем объект, который подходит по условию. Объекты далеко за ним не считаются.</summary>
+        private static PrankTarget FindTarget(Ray ray, System.Predicate<PrankTarget> fits = null)
         {
             RaycastHit[] hits = Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Collide);
             PrankTarget best = null;
             float bestDistance = float.MaxValue;
+            float nearest = float.MaxValue;
 
             foreach (RaycastHit h in hits)
             {
                 PrankTarget t = h.collider.GetComponentInParent<PrankTarget>();
-                if (t != null && h.distance < bestDistance)
+                if (t == null) continue;
+
+                nearest = Mathf.Min(nearest, h.distance);
+                if (h.distance < bestDistance && (fits == null || fits(t)))
                 {
                     best = t;
                     bestDistance = h.distance;
                 }
             }
-            return best;
+            return bestDistance <= nearest + TargetDepth ? best : null;
         }
 
         private bool TryFloorPoint(Ray ray, out Vector3 navPoint)

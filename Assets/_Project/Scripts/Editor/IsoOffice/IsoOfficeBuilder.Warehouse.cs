@@ -135,7 +135,7 @@ namespace CorporateMeltdown.EditorTools
             Box("BossDesk", new Vector3(-17.5f, 0.4f, 9.4f), new Vector3(3f, 0.8f, 1.4f), deskMat);
             Computer(new Vector3(-17.5f, 0.8f, 9.4f), 0f, true);
             DeskClutter(new Vector3(-18f, 0.8f, 9.4f), 31);
-            Chair(new Vector3(-17.5f, 0f, 10.5f), 180f);
+            BuildBossChair(new Vector3(-17.5f, 0f, 10.5f), 180f);
             Box("BossShelf", new Vector3(-17.5f, 1f, 13.6f), new Vector3(4f, 2f, 0.6f), deskMat);
             Box("BossSofa", new Vector3(-21.2f, 0.25f, 8.6f), new Vector3(0.9f, 0.5f, 2.4f), partMat);
             AddSeat(new Vector3(-21.2f, 0f, 8f), 90f, SeatKind.Sofa, 0.05f);
@@ -253,6 +253,15 @@ namespace CorporateMeltdown.EditorTools
             LooseStack(WhStackCorridor, new Vector3(WhStackCorridor.x, 0f, WhCorridorZ), new System.Random(3));
             LooseStack(WhStackAisle, new Vector3(WhStackAisle.x, 0f, WhAisleNorthZ), new System.Random(4));
             BuildConveyor(new Vector3(0f, 0f, 8.5f), new Vector3(14f, 0f, 8.5f));
+
+            BuildBottlePickup("Glue Pickup", WhGlue, ItemKind.Glue, 0xf2f2ea);
+            BuildAirHornPickup(WhHorn);
+            BuildLabelDesk(WhLabelDesk, new Vector3(-2f, 0f, WhCorridorZ));
+            Box("IntercomPost", WhIntercom + Vector3.up * 0.5f, new Vector3(0.3f, 1f, 0.3f), ColorMat(Col(0x555a62)));
+            BuildMicrophone(WhIntercom, 1f,
+                new[] { "Raccoon in packing!", "The truck is rolling away!", "Stapler thief at the boss's!" },
+                new[] { "Security runs to the top right corner.", "Security runs to the loading dock.", "Security runs to the boss's office." },
+                new[] { new Vector3(18f, 0f, 10f), new Vector3(17f, 0f, -9f), new Vector3(-17.5f, 0f, 6.8f) });
 
             // Кофемашина: соль игрок приносит с собой из квартиры.
             GameObject led = Deco("CoffeeLed", WhCoffee + new Vector3(0f, 1.4f, -0.19f), new Vector3(0.3f, 0.08f, 0.02f), 0xc0392b);
@@ -472,7 +481,10 @@ namespace CorporateMeltdown.EditorTools
                     new Color(0.6f, 0.9f, 0.5f)),
                 WarehousePrank(PrankIds.FireAlarm, "Fire Alarm",
                     "With no item selected, tap the red button on the right wall near packing. Everyone runs to the exit, but both guards come to the button.",
-                    new Color(1f, 0.45f, 0.4f))
+                    new Color(1f, 0.45f, 0.4f)),
+                Prank(PrankIds.LabelSwap, "Wrong Labels",
+                    "With no item selected, tap the label desk by the dock. The forklift takes the next load to the top corridor and drops it there. Two people can trip over the boxes.",
+                    new Color(1f, 0.75f, 0.35f))
             };
             pranks.AddRange(shared);
             return pranks;
@@ -507,7 +519,7 @@ namespace CorporateMeltdown.EditorTools
                 foreach (float x in new[] { -15.5f, -6.5f, 2.5f })
                     p.rooms.Add(PRoom("", x, z, 7f, 1.1f, new Color(0.3f, 0.42f, 0.62f, 0.95f)));
 
-            // Не больше 8 объектов: ниже списка в окне плана должны поместиться заметка и три маршрута.
+            // До 12 объектов список идёт в один столбец, дальше PlanViewer делит его на два.
             p.markers = new List<PlanMarker>
             {
                 PMark(PlanMarkerKind.Exit, "Main entrance", WhExit.x, WhExit.z,
@@ -516,6 +528,14 @@ namespace CorporateMeltdown.EditorTools
                     "On the break room counter. Works on the boss, and on the forklift too."),
                 PMark(PlanMarkerKind.Item, "Wet Floor sign", WhWetSign.x, WhWetSign.z,
                     "In the corner of the charging bay. Catches two people."),
+                PMark(PlanMarkerKind.Item, "Super glue", WhGlue.x, WhGlue.z,
+                    "On the shelf in packing. Use it on the chair in the boss's office."),
+                PMark(PlanMarkerKind.Item, "Air horn", WhHorn.x, WhHorn.z,
+                    "On the shelf in packing. Hide it under any free seat."),
+                PMark(PlanMarkerKind.Target, "Label desk", WhLabelDesk.x, WhLabelDesk.z,
+                    "Tap it with no item selected: the forklift drops its load in the top corridor."),
+                PMark(PlanMarkerKind.Target, "Intercom", WhIntercom.x, WhIntercom.z,
+                    "Tap it with no item selected and choose where to send both guards."),
                 PMark(PlanMarkerKind.Target, "Coffee machine", WhCoffee.x, WhCoffee.z,
                     "The boss drinks here. There is no salt in the warehouse: bring it from home."),
                 PMark(PlanMarkerKind.Target, "Loose boxes (corridor)", WhStackCorridor.x, WhStackCorridor.z,

@@ -220,13 +220,26 @@ namespace CorporateMeltdown.EditorTools
                 "With no item selected, tap the printer in the hallway. Paper covers the floor, and the first two people who walk over it slip. The noise brings security.",
                 new Color(0.85f, 0.88f, 0.95f));
 
+            PrankDefinition laxative = Prank(PrankIds.Laxative, "Bathroom Rush",
+                "Take the bottle from the printer table in the storage room, select it and tap the water cooler in the kitchen. Thirsty staff drink, then run for the restrooms.",
+                new Color(0.72f, 0.55f, 0.95f));
+            PrankDefinition glue = Prank(PrankIds.Glue, "Glued to the Job",
+                "Find the glue, select it and tap the boss's chair while it is free. The boss sits down, gets up with the chair and walks slowly for a while: an easy target.",
+                new Color(0.95f, 0.95f, 0.8f));
+            PrankDefinition horn = Prank(PrankIds.AirHorn, "Air Horn",
+                "Find the air horn, select it and tap a free chair or sofa. When someone sits down, everyone nearby jumps. The noise brings security.",
+                new Color(1f, 0.5f, 0.35f));
+            PrankDefinition speaker = Prank(PrankIds.Announcement, "Silly Announcement",
+                "With no item selected, tap the microphone in the lobby and pick an announcement. Security runs to that part of the map and stays there for a while.",
+                new Color(0.55f, 0.8f, 1f));
+
             PrankDatabase db = EnsureAsset<PrankDatabase>("Assets/_Project/Data/Pranks", "PrankDatabase");
             db.levels = new List<PrankDatabase.LevelEntry>
             {
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Tutorial, pranks = new List<PrankDefinition> { bananaTraining } },
-                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warmup, pranks = new List<PrankDefinition> { banana, wet, printer, email, hack, copy } },
-                new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm, printer, slides, email, hack, copy } },
-                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warehouse, pranks = WarehousePranks(email, hack, copy) }
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warmup, pranks = new List<PrankDefinition> { banana, wet, printer, glue, horn, email, hack, copy } },
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm, printer, slides, laxative, glue, horn, speaker, email, hack, copy } },
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warehouse, pranks = WarehousePranks(glue, horn, speaker, email, hack, copy) }
             };
             Save(db);
             AssetDatabase.SaveAssets();
