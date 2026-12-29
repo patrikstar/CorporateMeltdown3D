@@ -16,7 +16,7 @@ namespace CorporateMeltdown.Gameplay
     }
 
     /// <summary>
-    /// Поведение NPC: патруль по точкам через NavMesh, зрение (конус), падение от пранков,
+    /// Поведение NPC: патруль по точкам через NavMesh, зрение, падение от пранков,
     /// реакция на тревогу. Реплики вынесены в NpcDialogue, поза падения в StunPose,
     /// все числа роли приходят из NpcProfile.
     /// </summary>
@@ -33,7 +33,6 @@ namespace CorporateMeltdown.Gameplay
 
         [SerializeField] private List<PatrolStep> route = new List<PatrolStep>();
         [SerializeField] private Transform target;
-        [SerializeField] private VisionConeMesh cone;
         [SerializeField] private float viewDistance = 6f;
         [SerializeField] private float viewAngle = 70f;
         [SerializeField] private float eyeHeight = 1.4f;
@@ -126,11 +125,10 @@ namespace CorporateMeltdown.Gameplay
             if (d != null) d.Configure(p);
         }
 
-        public void Configure(List<PatrolStep> steps, Transform player, VisionConeMesh visionCone, LayerMask blockers)
+        public void Configure(List<PatrolStep> steps, Transform player, LayerMask blockers)
         {
             route = steps;
             target = player;
-            cone = visionCone;
             sightBlockers = blockers;
         }
 
@@ -176,12 +174,10 @@ namespace CorporateMeltdown.Gameplay
         private void Start()
         {
             ready = AgentUtil.Activate(agent);
-            if (cone != null) cone.Initialize(sightBlockers);
 
             if (ready && dormantUntilPrank)
             {
                 dormant = true;
-                if (cone != null) cone.SetVisible(false);
                 State = NpcState.Waiting;
                 agent.isStopped = true;
                 waitStart = Time.time;
@@ -202,9 +198,6 @@ namespace CorporateMeltdown.Gameplay
             if (!dormant) return;
             dormant = false;
 
-            // Охранник «просыпается»: снова виден конус зрения, он начинает видеть и ловить игрока.
-            if (cone != null && State != NpcState.Stunned) cone.SetVisible(true);
-
             if (State == NpcState.Waiting && route.Count > 0)
             {
                 index = route.Count - 1;
@@ -220,7 +213,6 @@ namespace CorporateMeltdown.Gameplay
             if (ready && dormant && State != NpcState.Stunned && State != NpcState.Alerted && State != NpcState.Scolding)
             {
                 dormant = false;
-                if (cone != null) cone.SetVisible(true);
             }
 
             SendTo(position, alarmSpeedMultiplier, -1f);
@@ -234,7 +226,6 @@ namespace CorporateMeltdown.Gameplay
             if (!ready || State == NpcState.Stunned || State == NpcState.Alerted) return;
 
             dialogue.Hide();
-            if (cone != null) cone.SetAlert(false);
 
             stunTotal = Mathf.Max(seconds, fallDuration + getUpDuration + 0.5f);
             stunStart = Time.time;
@@ -242,7 +233,6 @@ namespace CorporateMeltdown.Gameplay
             State = NpcState.Stunned;
             agent.isStopped = true;
             agent.ResetPath();
-            if (cone != null) cone.SetVisible(false);
         }
 
         /// <summary>Сказать фразу в облачке над головой.</summary>
@@ -313,7 +303,6 @@ namespace CorporateMeltdown.Gameplay
 
         private void Vanish()
         {
-            if (cone != null) cone.SetVisible(false);
             dialogue.Hide();
             gameObject.SetActive(false);
         }
@@ -334,7 +323,6 @@ namespace CorporateMeltdown.Gameplay
             index = 0;
             State = NpcState.Patrol;
             if (animator != null) animator.ResetSeat();
-            if (cone != null && canSeePlayer) cone.SetVisible(true);
             GoToCurrent();
         }
 
@@ -348,7 +336,6 @@ namespace CorporateMeltdown.Gameplay
                 if (dormant)
                 {
                     dormant = false;
-                    if (cone != null && State != NpcState.Stunned) cone.SetVisible(true);
                     if (State == NpcState.Waiting && route.Count > 0)
                     {
                         index = route.Count - 1;
@@ -419,7 +406,6 @@ namespace CorporateMeltdown.Gameplay
             agent.isStopped = true;
             scoldUntil = Time.time + scoldDuration;
             nextScoldTime = Time.time + scoldCooldown;
-            if (cone != null) cone.SetAlert(true);
             dialogue.SayScold(scoldDuration);
         }
 
@@ -440,7 +426,6 @@ namespace CorporateMeltdown.Gameplay
             if (!playing)
             {
                 agent.isStopped = true;
-                UpdateCone();
                 return;
             }
 
@@ -506,12 +491,9 @@ namespace CorporateMeltdown.Gameplay
                 {
                     State = NpcState.Alerted;
                     agent.isStopped = true;
-                    if (cone != null) cone.SetAlert(true);
                     GameEvents.RaisePlayerSpotted(this);
                 }
             }
-
-            UpdateCone();
         }
 
         private void UpdateStun()
@@ -522,7 +504,6 @@ namespace CorporateMeltdown.Gameplay
             visual.localPosition = Vector3.zero;
             visual.localRotation = Quaternion.identity;
             agent.isStopped = false;
-            if (cone != null) cone.SetVisible(true);
 
             if (dormant)
             {
@@ -551,7 +532,6 @@ namespace CorporateMeltdown.Gameplay
 
             if (Time.time >= scoldUntil)
             {
-                if (cone != null) cone.SetAlert(false);
                 GoToCurrent();
             }
         }
@@ -574,11 +554,6 @@ namespace CorporateMeltdown.Gameplay
                 float yaw = scanBaseYaw + Mathf.Sin((Time.time - waitStart) * scanSpeed) * scanAngle;
                 transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
-        }
-
-        private void UpdateCone()
-        {
-            if (cone != null && State != NpcState.Stunned) cone.Rebuild(transform.position, transform.forward, viewDistance, viewAngle);
         }
 
         private bool CanSeeTarget()

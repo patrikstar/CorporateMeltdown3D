@@ -7,8 +7,8 @@ using UnityEngine;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Перед сборкой добавляет в Always Included Shaders шейдеры, которые код ищет через Shader.Find
-    /// (иначе в билде они вырезаются, и конусы зрения пропадают).
+    /// Перед сборкой добавляет в Always Included Shaders шейдеры, на которые может не быть ссылок из сцен
+    /// (иначе в билде они вырезаются).
     /// </summary>
     public class BuildShaderGuard : IPreprocessBuildWithReport
     {
