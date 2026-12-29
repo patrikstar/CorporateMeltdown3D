@@ -80,6 +80,18 @@ MonoBehaviour:
     label: Fire alarm
     note: The red button on the right wall. Everyone runs to the exit, but security comes to the button.
     position: {x: 19.5, y: 0.5}
+  - kind: 1
+    label: Meme drive
+    note: On the cabinet in the annex. Use it on the laptop in the conference room.
+    position: {x: 11.05, y: -13.5}
+  - kind: 2
+    label: Meeting laptop
+    note: Plug in the meme drive before a board meeting or an investor presentation.
+    position: {x: -4.55, y: 9}
+  - kind: 2
+    label: Printer
+    note: 'Tap it with no item selected: people slip on the paper, and security comes to the noise.'
+    position: {x: 1.9, y: 3.5}
   - kind: 3
     label: Security post
     note: The guard stands here until your first prank, then starts patrolling the open space.

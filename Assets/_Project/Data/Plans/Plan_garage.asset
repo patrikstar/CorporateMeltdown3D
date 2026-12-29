@@ -40,6 +40,10 @@ MonoBehaviour:
     label: Wet Floor sign
     note: Next to the water cooler in the kitchen. Place it on a walkway to catch two people.
     position: {x: 10.2, y: 3.2}
+  - kind: 2
+    label: Printer
+    note: 'Tap it with no item selected: it covers the hallway with paper right on the boss''s route.'
+    position: {x: 2.4, y: 1.5}
   routes:
   - label: Boss route
     color: {r: 0.8, g: 0.55, b: 1, a: 1}

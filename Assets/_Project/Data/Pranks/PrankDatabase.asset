@@ -20,6 +20,8 @@ MonoBehaviour:
     pranks:
     - {fileID: 11400000, guid: fbb749cc8de5c41e99f9966877fdc9ff, type: 2}
     - {fileID: 11400000, guid: 3d4b9f880eaac411c981357d29a84cb0, type: 2}
+    - {fileID: 11400000, guid: 55c80e1f0ab62404dbd96ae4d199e98c, type: 2}
+    - {fileID: 11400000, guid: 4d97feb12612b45ab829d736b35545a7, type: 2}
     - {fileID: 11400000, guid: a20a4a748feef4fa7ade826c1a320c69, type: 2}
     - {fileID: 11400000, guid: d88ebdcbceb5745bdb117acdd452a9be, type: 2}
   - sceneName: Office
@@ -29,6 +31,9 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6dbd8677e84794dceaae3ac4ad7f5cd1, type: 2}
     - {fileID: 11400000, guid: bd953364bf4024d82bfae1b336476eca, type: 2}
     - {fileID: 11400000, guid: 80b64c31ceb8e4e3cbca2d2729ccf04a, type: 2}
+    - {fileID: 11400000, guid: 55c80e1f0ab62404dbd96ae4d199e98c, type: 2}
+    - {fileID: 11400000, guid: e3993306f80824b08b44bdd7d9663ed0, type: 2}
+    - {fileID: 11400000, guid: 4d97feb12612b45ab829d736b35545a7, type: 2}
     - {fileID: 11400000, guid: a20a4a748feef4fa7ade826c1a320c69, type: 2}
     - {fileID: 11400000, guid: d88ebdcbceb5745bdb117acdd452a9be, type: 2}
   - sceneName: Warehouse
@@ -39,5 +44,6 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c65f22c1cf4d44731aa267cef4e81b5f, type: 2}
     - {fileID: 11400000, guid: c7cc2fab02c5549d0b0aab1e17a08c5c, type: 2}
     - {fileID: 11400000, guid: 46eb726e5188f415f84fde5aabd3aa04, type: 2}
+    - {fileID: 11400000, guid: 4d97feb12612b45ab829d736b35545a7, type: 2}
     - {fileID: 11400000, guid: a20a4a748feef4fa7ade826c1a320c69, type: 2}
     - {fileID: 11400000, guid: d88ebdcbceb5745bdb117acdd452a9be, type: 2}
