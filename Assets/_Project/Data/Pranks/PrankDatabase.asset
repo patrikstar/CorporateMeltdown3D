@@ -31,3 +31,13 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 80b64c31ceb8e4e3cbca2d2729ccf04a, type: 2}
     - {fileID: 11400000, guid: a20a4a748feef4fa7ade826c1a320c69, type: 2}
     - {fileID: 11400000, guid: d88ebdcbceb5745bdb117acdd452a9be, type: 2}
+  - sceneName: Warehouse
+    pranks:
+    - {fileID: 11400000, guid: 9a356c1167eaf4383be7348030dcca84, type: 2}
+    - {fileID: 11400000, guid: fbad6ad103b984b7187d6d09d4b77b15, type: 2}
+    - {fileID: 11400000, guid: e0e46e94b2b424d9c83863af388ee6d3, type: 2}
+    - {fileID: 11400000, guid: c65f22c1cf4d44731aa267cef4e81b5f, type: 2}
+    - {fileID: 11400000, guid: c7cc2fab02c5549d0b0aab1e17a08c5c, type: 2}
+    - {fileID: 11400000, guid: 46eb726e5188f415f84fde5aabd3aa04, type: 2}
+    - {fileID: 11400000, guid: a20a4a748feef4fa7ade826c1a320c69, type: 2}
+    - {fileID: 11400000, guid: d88ebdcbceb5745bdb117acdd452a9be, type: 2}

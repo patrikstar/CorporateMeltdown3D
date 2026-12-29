@@ -15,3 +15,4 @@ MonoBehaviour:
   companies:
   - {fileID: 11400000, guid: 4ab4d737905bc46299cb5b35ab31f7ea, type: 2}
   - {fileID: 11400000, guid: 7cc94d5e27c66421dab664ec565cbae8, type: 2}
+  - {fileID: 11400000, guid: fa3a7066d5e354877b80e0c896625c93, type: 2}
