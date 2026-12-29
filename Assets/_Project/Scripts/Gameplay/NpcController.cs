@@ -35,7 +35,6 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private Transform target;
         [SerializeField] private float viewDistance = 6f;
         [SerializeField] private float viewAngle = 70f;
-        [SerializeField] private float eyeHeight = 1.4f;
         [SerializeField] private float targetHeight = 1f;
         [SerializeField] private LayerMask sightBlockers = ~0;
         [SerializeField] private float arriveDistance = 0.3f;
@@ -823,7 +822,9 @@ namespace CorporateMeltdown.Gameplay
         {
             if (target == null) return false;
 
-            Vector3 eye = transform.position + Vector3.up * eyeHeight;
+            // Луч идёт горизонтально на высоте груди игрока. С высоты глаз (1.4) он проходил поверх перегородок (1.2),
+            // если NPC стоял к стене ближе, чем игрок.
+            Vector3 eye = transform.position + Vector3.up * targetHeight;
             Vector3 aim = target.position + Vector3.up * targetHeight;
             Vector3 flat = target.position - transform.position;
             flat.y = 0f;
