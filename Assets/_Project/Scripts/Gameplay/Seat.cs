@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
@@ -66,10 +67,26 @@ namespace CorporateMeltdown.Gameplay
             All.Remove(this);
         }
 
+        /// <summary>Под любое место, кроме кровати, можно спрятать воздушный рожок.</summary>
+        public override bool Accepts(ItemKind item)
+        {
+            return item == ItemKind.AirHorn && kind != SeatKind.Bed;
+        }
+
         public override bool TryUse()
         {
             PlayerController player = PlayerController.Instance;
-            if (player == null || IsOccupied) return false;
+            if (player == null) return false;
+
+            Inventory inventory = Inventory.Instance;
+            if (inventory != null && inventory.HasSelection && Accepts(inventory.Selected))
+            {
+                if (IsOccupied) PlayerController.Notify("Someone is sitting here!");
+                else if (AirHornTrap.Plant(this, player.TrapMaterial)) inventory.ConsumeSelected();
+                return false;
+            }
+
+            if (IsOccupied) return false;
             player.Sit(this);
             return true;
         }

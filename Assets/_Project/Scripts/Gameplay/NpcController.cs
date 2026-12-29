@@ -102,6 +102,9 @@ namespace CorporateMeltdown.Gameplay
         private float reactUntil;
         private Vector3 reactPoint;
         private bool faceBase;           // довернуться к scanBaseYaw
+        private float hopStart = -1f;
+        private float slowUntil;
+        private float slowFactor = 1f;
 
         public NpcState State { get; private set; } = NpcState.Patrol;
         public float SlipStockDelta => slipStockDelta;
@@ -111,6 +114,8 @@ namespace CorporateMeltdown.Gameplay
         public bool InEvent => inEvent;
         public bool AtEvent => inEvent && State == NpcState.Waiting;
         public bool IsReacting => reacting;
+        public bool IsSeated => animator != null && animator.IsSeated;
+        public Transform Visual => visual;
         public bool IsInCrowd => crowd && State == NpcState.Waiting;
         public bool IsBusy => inEvent || urgent || reacting;
         public bool CanReact => ready && !dormant && !urgent && !leaving && !reacting && isActiveAndEnabled
@@ -250,6 +255,7 @@ namespace CorporateMeltdown.Gameplay
             faceBase = false;
 
             stunTotal = Mathf.Max(seconds, fallDuration + getUpDuration + 0.5f);
+            hopStart = -1f;
             stunStart = Time.time;
             stunUntil = stunStart + stunTotal;
             State = NpcState.Stunned;
@@ -296,17 +302,65 @@ namespace CorporateMeltdown.Gameplay
         /// </summary>
         public bool Summon(Vector3 spot, Vector3 lookAt, float stay)
         {
-            if (!CanReact || pendingHome) return false;
+            return CanReact && !pendingHome && Rush(spot, lookAt, stay, 1.25f);
+        }
+
+        /// <summary>То же, но срочно: прерывает и другой вызов. false, если лежит, ругается или уходит домой.</summary>
+        public bool Rush(Vector3 spot, Vector3 lookAt, float stay, float speedMultiplier)
+        {
+            if (!isActiveAndEnabled || dormant || leaving) return false;
+            if (!SendTo(spot, speedMultiplier, stay)) return false;
 
             ReleaseSeat();
             if (animator != null) animator.StandUp();
-            if (!SendTo(spot, 1.25f, stay)) return false;
 
             urgent = true;
             crowd = true;
             eventLook = lookAt;
             eventStillSince = Time.time;
             return true;
+        }
+
+        /// <summary>Отправить охранника в точку и задержать там. Спящий просыпается.</summary>
+        public bool Dispatch(Vector3 position, float wait)
+        {
+            if (!SendTo(position, alarmSpeedMultiplier, wait)) return false;
+            dormant = false;
+            return true;
+        }
+
+        /// <summary>Подпрыгнуть от испуга.</summary>
+        public void Hop()
+        {
+            if (State != NpcState.Stunned) hopStart = Time.time;
+        }
+
+        /// <summary>Идти медленнее на seconds секунд. factor меньше 1.</summary>
+        public void SlowDown(float factor, float seconds)
+        {
+            EndSlow();
+            slowFactor = factor;
+            slowUntil = Time.time + seconds;
+            baseSpeed *= factor;
+            agent.speed *= factor;
+        }
+
+        private void EndSlow()
+        {
+            if (slowFactor >= 1f) return;
+            baseSpeed /= slowFactor;
+            agent.speed /= slowFactor;
+            slowFactor = 1f;
+        }
+
+        private void UpdateHop()
+        {
+            const float duration = 0.5f;
+            if (hopStart < 0f || State == NpcState.Stunned) return;
+
+            float k = (Time.time - hopStart) / duration;
+            visual.localPosition = k < 1f ? Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.4f) : Vector3.zero;
+            if (k >= 1f) hopStart = -1f;
         }
 
         /// <summary>Лицо и костюм на время наливаются краской: босс в ярости.</summary>
@@ -587,6 +641,8 @@ namespace CorporateMeltdown.Gameplay
             }
 
             if (reacting && Time.time >= reactUntil) EndReaction();
+            if (slowFactor < 1f && Time.time >= slowUntil) EndSlow();
+            UpdateHop();
 
             switch (State)
             {
@@ -608,7 +664,7 @@ namespace CorporateMeltdown.Gameplay
                     break;
 
                 case NpcState.Investigating:
-                    if (!agent.pathPending && (agent.remainingDistance <= arriveDistance + 0.4f || StuckNearEventSpot()))
+                    if (!agent.pathPending && (agent.remainingDistance <= (currentSeat != null ? arriveDistance : arriveDistance + 0.4f) || StuckNearEventSpot()))
                     {
                         if (leaving)
                         {

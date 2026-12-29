@@ -18,6 +18,11 @@ namespace CorporateMeltdown.Core
         public const string SlideSwap = "slides";
         public const string BossEmail = "email";
         public const string Printer = "printer";
+        public const string Laxative = "laxative";
+        public const string Glue = "glue";
+        public const string AirHorn = "horn";
+        public const string Announcement = "speaker";
+        public const string LabelSwap = "labels";
     }
 
     /// <summary>

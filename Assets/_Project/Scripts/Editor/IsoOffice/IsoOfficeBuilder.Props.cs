@@ -417,7 +417,7 @@ namespace CorporateMeltdown.EditorTools
 
             // Кабинет босса.
             Computer(new Vector3(-14f, 0.8f, 9f), 0f, true);
-            Chair(new Vector3(-14f, 0f, 10.3f), 180f);
+            BuildBossChair(new Vector3(-14f, 0f, 10.3f), 180f);
 
             // Переговорная: стулья вокруг стола.
             foreach (float x in new[] { -4f, -2f, 0f })

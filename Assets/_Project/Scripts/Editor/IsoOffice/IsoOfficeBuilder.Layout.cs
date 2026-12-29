@@ -216,6 +216,15 @@ namespace CorporateMeltdown.EditorTools
             BuildPresentation();
             BuildMemeDrivePickup(new Vector3(OfficeMemeDrive.x, 1.75f, OfficeMemeDrive.z));
             BuildPrinter(OfficePrinter, new Vector3(1.9f, 0f, 2.2f), new Vector2(2.6f, 0.95f));
+
+            BuildBottlePickup("Laxative Pickup", OfficeLaxative, ItemKind.Laxative, 0x8e5bd0);
+            BuildBottlePickup("Glue Pickup", OfficeGlue, ItemKind.Glue, 0xf2f2ea);
+            BuildAirHornPickup(OfficeHorn);
+            BuildCoolerTarget(new Vector3(13.2f, 0f, 5.2f), new Vector3(12.2f, 0f, 5.4f), new Vector3(0.6f, 0f, -7.1f));
+            BuildMicrophone(OfficeMicrophone, 1.15f,
+                new[] { "Raccoon in the storage room!", "Free donuts in the annex!", "Stapler thief at the boss's!" },
+                new[] { "Security runs to the top right corner.", "Security runs to the bottom right corner.", "Security runs to the boss's office." },
+                new[] { new Vector3(17f, 0f, 9f), new Vector3(10f, 0f, -10.4f), new Vector3(-14f, 0f, 6.4f) });
         }
     }
 }

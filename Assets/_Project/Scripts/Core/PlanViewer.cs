@@ -96,12 +96,17 @@ namespace CorporateMeltdown.Core
         }
 
         // На большом плане строки сжимаются: под списком должны поместиться заметка и маршруты.
-        private float RowHeight => Mathf.Min(Screen.height * 0.055f, SidePanel.height * 0.66f / Mathf.Max(1, plan.markers.Count) - 4f);
+        private float RowHeight => Mathf.Min(Screen.height * 0.055f, SidePanel.height * 0.66f / Mathf.Max(1, Rows) - 4f);
+
+        private const int MaxSingleColumn = 12;
+        private int Columns => plan.markers.Count > MaxSingleColumn ? 2 : 1;
+        private int Rows => (plan.markers.Count + Columns - 1) / Columns;
 
         private Rect RowRect(int i)
         {
             Rect s = SidePanel;
-            return new Rect(s.x, s.y + i * (RowHeight + 4f), s.width, RowHeight);
+            float w = (s.width - 6f * (Columns - 1)) / Columns;
+            return new Rect(s.x + i % Columns * (w + 6f), s.y + i / Columns * (RowHeight + 4f), w, RowHeight);
         }
 
         private struct MapTransform
@@ -278,7 +283,7 @@ namespace CorporateMeltdown.Core
         private void DrawSide()
         {
             float H = Screen.height;
-            int fs = Mathf.RoundToInt(Mathf.Min(H * 0.026f, RowHeight * 0.62f));
+            int fs = Mathf.RoundToInt(Mathf.Min(H * (Columns > 1 ? 0.02f : 0.026f), RowHeight * 0.62f));
 
             for (int i = 0; i < plan.markers.Count; i++)
             {
@@ -291,7 +296,12 @@ namespace CorporateMeltdown.Core
                 UiKit.PanelOutlined(new Rect(r.x + r.height * 0.12f, r.y + r.height * 0.12f, r.height * 0.76f, r.height * 0.76f),
                     new Color(0.07f, 0.08f, 0.12f), c, 2f, r.height * 0.2f);
                 UiKit.Text(new Rect(r.x + r.height * 0.12f, r.y, r.height * 0.76f, r.height), KindLetter(m.kind), Mathf.RoundToInt(fs * 0.9f), c);
-                UiKit.Text(new Rect(r.x + r.height * 1.05f, r.y, r.width - r.height * 1.1f, r.height), m.label, fs, Color.white, TextAnchor.MiddleLeft);
+
+                // Длинная подпись в узкой колонке печатается мельче, чтобы не залезть на соседнюю.
+                float room = r.width - r.height * 1.1f;
+                float width = UiKit.Measure(m.label, fs).x;
+                int labelSize = width > room ? Mathf.FloorToInt(fs * room / width) : fs;
+                UiKit.Text(new Rect(r.x + r.height * 1.05f, r.y, room, r.height), m.label, labelSize, Color.white, TextAnchor.MiddleLeft);
             }
 
             float y = RowRect(Mathf.Max(0, plan.markers.Count - 1)).yMax + H * 0.015f;

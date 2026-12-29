@@ -103,8 +103,6 @@ namespace CorporateMeltdown.EditorTools
             DecoCyl("BossLampBase", new Vector3(-15.4f, 0.8f, 9.3f), 0.08f, 0.03f, 0xb8860b);
             DecoCyl("BossLampPole", new Vector3(-15.4f, 0.83f, 9.3f), 0.015f, 0.4f, 0xb8860b);
             Deco("BossLampShade", new Vector3(-15.4f, 1.28f, 9.3f), new Vector3(0.28f, 0.16f, 0.28f), 0x2f6b4f);
-            Deco("BossChairTop", new Vector3(-14f, 1.15f, 10.62f), new Vector3(0.62f, 0.7f, 0.1f), 0x5b2222);
-            Deco("BossChairSeat", new Vector3(-14f, 0.5f, 10.3f), new Vector3(0.62f, 0.12f, 0.6f), 0x5b2222);
             ChairFacing(new Vector3(-15.4f, 0f, 7.7f), new Vector3(-15.4f, 0f, 9f));
             ChairFacing(new Vector3(-12.6f, 0f, 7.7f), new Vector3(-12.6f, 0f, 9f));
 
