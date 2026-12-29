@@ -355,7 +355,7 @@ namespace CorporateMeltdown.EditorTools
             return t;
         }
 
-        /// <summary>NPC с маршрутом: точки и паузы на них. Если canSee, то у него есть конус зрения.</summary>
+        /// <summary>NPC с маршрутом: точки и паузы на них.</summary>
         private static Transform BuildNpc(string name, Vector3 spawn, Vector3[] points, float[] waits, float yaw, HumanoidLook look,
             NpcProfile profile, Transform player, bool seated = false, float speed = -1f, string label = null)
         {
@@ -375,16 +375,8 @@ namespace CorporateMeltdown.EditorTools
                 steps.Add(new NpcController.PatrolStep { point = p, waitSeconds = waits[i] });
             }
 
-            VisionConeMesh cone = null;
-            if (profile.canSeePlayer)
-            {
-                var coneGo = new GameObject(name + "Cone", typeof(MeshFilter), typeof(MeshRenderer), typeof(VisionConeMesh));
-                coneGo.transform.SetParent(root, false);
-                cone = coneGo.GetComponent<VisionConeMesh>();
-            }
-
             var npc = t.gameObject.AddComponent<NpcController>();
-            npc.Configure(steps, player, cone, (LayerMask)(~0));
+            npc.Configure(steps, player, (LayerMask)(~0));
             npc.ApplyProfile(profile);
 
             if (profile.routine != NpcRoutineKind.None)

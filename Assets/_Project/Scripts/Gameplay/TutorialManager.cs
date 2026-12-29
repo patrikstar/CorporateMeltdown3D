@@ -196,7 +196,7 @@ namespace CorporateMeltdown.Gameplay
                 case Step.Select: return "Tap the banana in your inventory to select it.";
                 case Step.Place: return "Tap the floor on the boss's path (the long rug) to place it.";
                 case Step.Wait: return "Wait for the purple boss to step on it...";
-                case Step.Sneak: return "Security woke up! Avoid the red vision cone and reach the green exit.";
+                case Step.Sneak: return "Security woke up! Stay out of the guard's sight and reach the green exit.";
                 default: return "You are ready!";
             }
         }
@@ -239,7 +239,7 @@ namespace CorporateMeltdown.Gameplay
                 var c = new Rect(W * 0.5f - H * 0.45f, H * 0.4f, H * 0.9f, H * 0.2f);
                 UiKit.PanelOutlined(c, new Color(0.15f, 0.05f, 0.05f, 0.92f), new Color(1f, 0.4f, 0.35f, 0.7f), 3f, H * 0.04f);
                 UiKit.Text(new Rect(c.x, c.y, c.width, c.height * 0.55f), "CAUGHT!", Mathf.RoundToInt(H * 0.07f), new Color(1f, 0.45f, 0.4f));
-                UiKit.Text(new Rect(c.x, c.y + c.height * 0.55f, c.width, c.height * 0.35f), "Stay out of the red cone. Retrying...",
+                UiKit.Text(new Rect(c.x, c.y + c.height * 0.55f, c.width, c.height * 0.35f), "Stay out of the guard's sight. Retrying...",
                     Mathf.RoundToInt(H * 0.03f), new Color(0.9f, 0.85f, 0.85f), TextAnchor.MiddleCenter, false);
             }
         }
