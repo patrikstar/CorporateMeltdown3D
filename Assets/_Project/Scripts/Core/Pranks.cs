@@ -30,6 +30,8 @@ namespace CorporateMeltdown.Core
         public const string Carts = "carts";
         public const string Luggage = "luggage";
         public const string GateSwap = "gates";
+        public const string Forklift = "forklift";
+        public const string Cargo = "cargo";
     }
 
     /// <summary>

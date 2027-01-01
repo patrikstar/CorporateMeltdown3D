@@ -14,6 +14,9 @@ namespace CorporateMeltdown.Gameplay
         /// <summary>Множитель скорости: гружёная машина едет медленнее.</summary>
         float SpeedFactor { get; }
 
+        /// <summary>Что торчит перед носом (вилы, груз): x половина ширины, y длина. Ноль, если ничего.</summary>
+        Vector2 Front { get; }
+
         void Press();
 
         /// <summary>Водитель сел (true) или слез (false).</summary>
@@ -22,6 +25,10 @@ namespace CorporateMeltdown.Gameplay
         /// <summary>Машина сдвинулась за этот кадр. velocity в м/с.</summary>
         void AfterMove(Vector3 velocity);
 
+        /// <summary>Машина упёрлась. velocity: скорость перед ударом.</summary>
+        void OnBump(Vector3 velocity);
+
+        /// <summary>Этот коллайдер машине не мешает: он прицеплен или лежит на вилах.</summary>
         bool Owns(Collider other);
     }
 
@@ -93,6 +100,25 @@ namespace CorporateMeltdown.Gameplay
             reach = half.y + 1.1f;
         }
 
+        /// <summary>Своя скорость (м/с) вместо обычной.</summary>
+        public void SetSpeed(float forward, float backward)
+        {
+            maxSpeed = forward;
+            reverseSpeed = backward;
+        }
+
+        /// <summary>Самое длинное из того, что торчит перед носом.</summary>
+        private Vector2 Front
+        {
+            get
+            {
+                Vector2 front = Vector2.zero;
+                foreach (IVehicleTool t in tools)
+                    if (t.Front.y > front.y) front = t.Front;
+                return front;
+            }
+        }
+
         private void Awake()
         {
             tools = GetComponents<IVehicleTool>();
@@ -131,7 +157,7 @@ namespace CorporateMeltdown.Gameplay
             Vector3 back = transform.forward * (halfSize.y + 0.85f);
             Vector3 p = transform.position;
             if (!FindExit(p, p - side, out Vector3 exit) && !FindExit(p, p + side, out exit)
-                && !FindExit(p, p - back, out exit) && !FindExit(p, p + back, out exit))
+                && !FindExit(p, p - back, out exit) && !FindExit(p, p + back + transform.forward * Front.y, out exit))
             {
                 PlayerController.Notify("No room to get off here");
                 return;
@@ -185,7 +211,7 @@ namespace CorporateMeltdown.Gameplay
             Steer(HackTerminal.IsOpen ? Vector3.zero : WantedDirection(), dt);
             PlaceDriver();
             foreach (IVehicleTool t in tools) t.AfterMove(Velocity);
-            if (Mathf.Abs(speed) >= Crash.MinSpeed) Crash.Knock(transform, halfSize, prankId, hitLabel);
+            if (Mathf.Abs(speed) >= Crash.MinSpeed) Crash.Knock(transform, halfSize, prankId, hitLabel, Front);
             MakeNoise();
         }
 
@@ -280,7 +306,9 @@ namespace CorporateMeltdown.Gameplay
                 return true;
             }
 
+            Vector3 impact = Velocity;
             if (Mathf.Abs(speed) >= BumpNoiseSpeed) Crash.Noise(p);
+            foreach (IVehicleTool t in tools) t.OnBump(impact);
             speed *= -0.3f;
             if (Mathf.Abs(speed) < 0.3f) speed = 0f;
             return false;
@@ -288,13 +316,26 @@ namespace CorporateMeltdown.Gameplay
 
         private bool TryPlace(Vector3 position, Quaternion rotation)
         {
-            float midY = (BodyBottom + bodyHeight) * 0.5f;
-            var half = new Vector3(halfSize.x, (bodyHeight - BodyBottom) * 0.5f, halfSize.y);
-            int n = Physics.OverlapBoxNonAlloc(position + Vector3.up * midY, half, overlaps, rotation, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++)
-                if (Blocks(overlaps[i])) return false;
+            if (!IsFree(position, rotation, halfSize)) return false;
+
+            Vector2 front = Front;
+            if (front.y > 0f)
+            {
+                Vector3 center = position + rotation * Vector3.forward * (halfSize.y + front.y * 0.5f);
+                if (!IsFree(center, rotation, new Vector2(front.x, front.y * 0.5f))) return false;
+            }
 
             transform.SetPositionAndRotation(position, rotation);
+            return true;
+        }
+
+        private bool IsFree(Vector3 center, Quaternion rotation, Vector2 size)
+        {
+            float midY = (BodyBottom + bodyHeight) * 0.5f;
+            var half = new Vector3(size.x, (bodyHeight - BodyBottom) * 0.5f, size.y);
+            int n = Physics.OverlapBoxNonAlloc(center + Vector3.up * midY, half, overlaps, rotation, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (Blocks(overlaps[i])) return false;
             return true;
         }
 

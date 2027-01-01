@@ -31,6 +31,9 @@ namespace CorporateMeltdown.Gameplay
         private bool landed;
         private float pushedAt;
 
+        /// <summary>Коробки стоят в штабеле, их можно уронить.</summary>
+        public bool IsStanding => !active;
+
         /// <summary>boxes: коробки, которые падают. landing: центр места падения на полу (мировые координаты).</summary>
         public void Configure(Transform[] looseBoxes, Vector3 landing)
         {

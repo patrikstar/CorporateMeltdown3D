@@ -13,6 +13,7 @@ namespace CorporateMeltdown.Core
     /// Tapped (короткий тап), Dragged (перетаскивание для панорамы камеры), Zoomed (щипок или колесо мыши).
     /// Остальной код подписывается на эти события и не знает про устройство ввода.
     /// За рулём (StickMode) перетаскивание становится джойстиком: палец задаёт Stick, а камера не двигается.
+    /// Второй палец за рулём нажимает кнопки, не отпуская джойстик, поэтому щипка там нет.
     /// </summary>
     public class GameInput : MonoBehaviour
     {
@@ -53,6 +54,7 @@ namespace CorporateMeltdown.Core
         private Vector2 pressStart;
         private float pressTime;
         private float prevPinchDistance;
+        private int mainTouch = -1; // палец, который ведёт нажатие или держит джойстик
 
         private void OnEnable()
         {
@@ -105,8 +107,39 @@ namespace CorporateMeltdown.Core
             else Dragged?.Invoke(delta);
         }
 
+        /// <summary>За рулём: первый палец держит джойстик, касание любым другим сразу считается тапом.</summary>
+        private void HandleDrivingTouches(IReadOnlyList<ETouch> touches)
+        {
+            pinching = false;
+
+            bool held = false;
+            for (int i = 0; i < touches.Count; i++) held |= touches[i].touchId == mainTouch;
+            if (!held && pressing)
+            {
+                pressing = false;
+                dragging = false;
+                ReleaseStick();
+            }
+
+            for (int i = 0; i < touches.Count; i++)
+            {
+                ETouch touch = touches[i];
+                bool began = touch.phase == TouchPhase.Began;
+                if (began && pressing && touch.touchId != mainTouch) Tapped?.Invoke(touch.screenPosition);
+                else if (touch.touchId == mainTouch || (began && !pressing)) HandleFinger(touch);
+
+                if (!StickMode) return; // этим тапом игрок слез
+            }
+        }
+
         private void HandleTouches(IReadOnlyList<ETouch> touches)
         {
+            if (StickMode)
+            {
+                HandleDrivingTouches(touches);
+                return;
+            }
+
             if (touches.Count >= 2)
             {
                 float distance = Vector2.Distance(touches[0].screenPosition, touches[1].screenPosition);
@@ -135,9 +168,15 @@ namespace CorporateMeltdown.Core
                 return;
             }
 
+            HandleFinger(touch);
+        }
+
+        private void HandleFinger(ETouch touch)
+        {
             switch (touch.phase)
             {
                 case TouchPhase.Began:
+                    mainTouch = touch.touchId;
                     pressing = true;
                     dragging = false;
                     pressStart = touch.screenPosition;

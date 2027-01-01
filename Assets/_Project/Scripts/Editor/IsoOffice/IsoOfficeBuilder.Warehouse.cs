@@ -14,6 +14,7 @@ namespace CorporateMeltdown.EditorTools
     /// посередине три ряда стеллажей, снизу лобби, учётный отдел и зарядка погрузчиков, справа погрузочная зона.
     /// Стеллажи закрывают охране обзор. Один охранник патрулирует периметр с самого начала,
     /// второй просыпается после первого пранка, по внутренним проходам ездит погрузчик.
+    /// Второй погрузчик стоит на зарядке: за него может сесть игрок.
     /// </summary>
     public static partial class IsoOfficeBuilder
     {
@@ -37,6 +38,13 @@ namespace CorporateMeltdown.EditorTools
         private static readonly Vector3 WhCoffee = new Vector3(-10.2f, 0f, 13.3f);
         private static readonly Vector3 WhBanana = new Vector3(-7f, 1.15f, 13.3f);
         private static readonly Vector3 WhWetSign = new Vector3(11.8f, 0.7f, -12.6f);
+        private static readonly Vector3 WhForklift = new Vector3(6.2f, 0f, -11.6f);
+
+        // Паллеты для вил: первая рядом с погрузчиком, остальные в погрузочной зоне.
+        private static readonly Vector3[] WhCargo =
+        {
+            new Vector3(9.4f, 0f, -10.2f), new Vector3(21f, 0f, -3f), new Vector3(20.8f, 0f, -13.1f), new Vector3(16.8f, 0f, -13.2f)
+        };
 
         [MenuItem("CorporateMeltdown/Build Warehouse Scene")]
         public static void BuildWarehouse()
@@ -205,14 +213,18 @@ namespace CorporateMeltdown.EditorTools
                 Chair(new Vector3(x, 0f, -11.7f), 180f);
             }
 
-            // Зарядка: два припаркованных погрузчика, зарядные шкафы, тележка и уголок уборщика.
-            foreach (float x in new[] { 3.4f, 6.2f })
+            // Зарядка: два погрузчика (за правый можно сесть), зарядные шкафы, тележка и уголок уборщика.
+            BuildPlayerForklift(WhForklift, 0f);
+            foreach (float x in new[] { 3.4f, WhForklift.x })
             {
-                Transform parked = Group("ParkedForklift", new Vector3(x, 0f, -11.6f), 0f);
-                ForkliftModel(parked, false);
-                var col = parked.gameObject.AddComponent<BoxCollider>();
-                col.center = new Vector3(0f, 1f, 0.2f);
-                col.size = new Vector3(1.1f, 2f, 2.6f);
+                if (x < WhForklift.x)
+                {
+                    Transform parked = Group("ParkedForklift", new Vector3(x, 0f, WhForklift.z), 0f);
+                    ForkliftModel(parked, false);
+                    var col = parked.gameObject.AddComponent<BoxCollider>();
+                    col.center = new Vector3(0f, 1f, 0.2f);
+                    col.size = new Vector3(1.1f, 2f, 2.6f);
+                }
 
                 Box("Charger", new Vector3(x, 0.6f, -13.5f), new Vector3(0.7f, 1.2f, 0.5f), ColorMat(Col(0x3a3f47)));
                 Deco("ChargerLight", new Vector3(x, 1.24f, -13.5f), new Vector3(0.3f, 0.08f, 0.2f), 0x2ecc71);
@@ -232,10 +244,8 @@ namespace CorporateMeltdown.EditorTools
 
             // Паллеты у стены между воротами и по углам, проходы остаются свободными.
             Pallet(new Vector3(21f, 0f, -8f), 90f, 3, rng);
-            Pallet(new Vector3(21f, 0f, -3f), 90f, 2, rng);
             Pallet(new Vector3(21f, 0f, 2.4f), 90f, 3, rng);
-            Pallet(new Vector3(20.8f, 0f, -13.1f), 0f, 2, rng);
-            Pallet(new Vector3(16.8f, 0f, -13.2f), 0f, 2, rng);
+            for (int i = 0; i < WhCargo.Length; i++) BuildCargoPallet(WhCargo[i], i == 1 ? 90f : 0f, rng);
 
             FloorLine("DockEdge", 13.2f, -4.5f, 0.12f, 18.4f);
         }
@@ -455,7 +465,13 @@ namespace CorporateMeltdown.EditorTools
                     new Color(1f, 0.45f, 0.4f)),
                 Prank(PrankIds.LabelSwap, "Wrong Labels",
                     "With no item selected, tap the label desk by the dock. The forklift takes the next load to the top corridor and drops it there. Two people can trip over the boxes.",
-                    new Color(1f, 0.75f, 0.35f))
+                    new Color(1f, 0.75f, 0.35f)),
+                Prank(PrankIds.Forklift, "Forklift Rodeo",
+                    "With no item selected, tap the free forklift in the charging bay to get in. Drag a finger to drive and hit people at speed: three in a row is a strike. Guards can hear the engine and will catch you if they see you.",
+                    new Color(1f, 0.65f, 0.2f)),
+                Prank(PrankIds.Cargo, "Special Delivery",
+                    "Drive the forklift up to a pallet with green straps and press LIFT. Speed up towards people and press THROW: the boxes fly forward. Standing still, you set the pallet down and block the way.",
+                    new Color(0.35f, 0.85f, 0.5f))
             };
             pranks.AddRange(shared);
             return pranks;
@@ -503,6 +519,10 @@ namespace CorporateMeltdown.EditorTools
                     "On the shelf in packing. Use it on the chair in the boss's office."),
                 PMark(PlanMarkerKind.Item, "Air horn", WhHorn.x, WhHorn.z,
                     "On the shelf in packing. Hide it under any free seat."),
+                PMark(PlanMarkerKind.Target, "Free forklift", WhForklift.x, WhForklift.z,
+                    "Tap it to drive. Ram people and loose stacks, or drive out of the main entrance. Guards nearby hear the engine and come to check."),
+                PMark(PlanMarkerKind.Target, "Pallets with green straps", WhCargo[0].x, WhCargo[0].z,
+                    "One is here and three are in the loading dock. Lift one with the forklift: it hides you from people ahead. Throw it at speed or block an aisle with it."),
                 PMark(PlanMarkerKind.Target, "Label desk", WhLabelDesk.x, WhLabelDesk.z,
                     "Tap it with no item selected: the forklift drops its load in the top corridor."),
                 PMark(PlanMarkerKind.Target, "Intercom", WhIntercom.x, WhIntercom.z,

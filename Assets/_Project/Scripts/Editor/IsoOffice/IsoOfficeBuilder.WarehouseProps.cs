@@ -186,8 +186,11 @@ namespace CorporateMeltdown.EditorTools
 
         // ---------- погрузчик ----------
 
-        /// <summary>Вилочный погрузчик, вилы смотрят по +Z. Без коллайдеров. loaded: на вилах паллета с коробками.</summary>
-        private static void ForkliftModel(Transform parent, bool loaded)
+        /// <summary>
+        /// Вилочный погрузчик, вилы смотрят по +Z. Без коллайдеров. loaded: на вилах паллета с коробками.
+        /// carriage: отдельный узел для вил, если они должны подниматься.
+        /// </summary>
+        private static void ForkliftModel(Transform parent, bool loaded, Transform carriage = null)
         {
             Transform g = Limb(parent, "Forklift", Vector3.zero);
             Material body = ColorMat(Col(0xe6a626));
@@ -226,9 +229,16 @@ namespace CorporateMeltdown.EditorTools
             foreach (float x in new[] { -0.28f, 0.28f })
             {
                 Part(g, PrimitiveType.Cube, new Vector3(x, 1.05f, 0.62f), new Vector3(0.08f, 2f, 0.1f), steel);
-                Part(g, PrimitiveType.Cube, new Vector3(x, 0.16f, 1.1f), new Vector3(0.12f, 0.05f, 0.95f), steel);
+                Part(carriage != null ? carriage : g, PrimitiveType.Cube, new Vector3(x, 0.16f, 1.1f), new Vector3(0.12f, 0.05f, 0.95f), steel);
             }
             Part(g, PrimitiveType.Cube, new Vector3(0f, 1.95f, 0.62f), new Vector3(0.6f, 0.08f, 0.08f), steel);
+
+            if (carriage != null)
+            {
+                foreach (float y in new[] { 0.2f, 0.62f })
+                    Part(carriage, PrimitiveType.Cube, new Vector3(0f, y, 0.69f), new Vector3(0.86f, 0.07f, 0.05f), dark);
+                MergeChildMeshes(carriage);
+            }
 
             if (loaded)
             {
@@ -238,6 +248,65 @@ namespace CorporateMeltdown.EditorTools
             }
 
             MergeChildMeshes(g);
+        }
+
+        /// <summary>Свободный погрузчик: игрок садится за руль тапом. Ездит как тягач, но медленнее, и возит паллеты.</summary>
+        private static void BuildPlayerForklift(Vector3 floorPos, float yaw)
+        {
+            var go = new GameObject("PlayerForklift");
+            go.transform.SetParent(root, false);
+            go.transform.SetPositionAndRotation(floorPos, Quaternion.Euler(0f, yaw, 0f));
+
+            Transform carriage = Limb(go.transform, "Forks", Vector3.zero);
+            ForkliftModel(go.transform, false, carriage);
+            carriage.localPosition = new Vector3(0f, ForkliftForks.LoweredY, 0f);
+
+            NavMeshObstacle obstacle = MovingBody(go.transform, new Vector3(1f, 0.85f, 2f));
+            var trigger = go.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.center = new Vector3(0f, 1.05f, 0.2f);
+            trigger.size = new Vector3(1.4f, 2.1f, 2.8f);
+
+            var vehicle = go.AddComponent<DriveableVehicle>();
+            vehicle.Configure(new Vector2(0.5f, 1f), new Vector3(0f, 0f, -0.3f), 0.3f, null, obstacle, PrankIds.Forklift, "FORKLIFTED!");
+            vehicle.SetSpeed(4.6f, 2.4f);
+            go.AddComponent<ForkliftForks>().Configure(carriage); // после машины: иначе RequireComponent добавит вторую
+        }
+
+        /// <summary>
+        /// Паллета, которую можно поднять на вилы. От обычных отличается зелёными стяжками.
+        /// </summary>
+        private static void BuildCargoPallet(Vector3 floorPos, float yaw, System.Random rng)
+        {
+            var go = new GameObject("CargoPallet");
+            go.transform.SetParent(root, false);
+            go.transform.SetPositionAndRotation(floorPos, Quaternion.Euler(0f, yaw, 0f));
+
+            Material wood = ColorMat(new Color(0.7f, 0.52f, 0.3f));
+            Material strap = ColorMat(Col(0x2ecc71));
+            Transform deck = Limb(go.transform, "Deck", Vector3.zero);
+            foreach (float z in new[] { -0.42f, 0f, 0.42f })
+                Part(deck, PrimitiveType.Cube, new Vector3(0f, 0.04f, z), new Vector3(1.2f, 0.08f, 0.12f), wood);
+            Part(deck, PrimitiveType.Cube, new Vector3(0f, 0.095f, 0f), new Vector3(1.2f, 0.03f, 1f), wood);
+            MergeChildMeshes(deck);
+
+            var boxes = new List<Transform>();
+            for (int layer = 0; layer < 2; layer++)
+            {
+                foreach (float x in new[] { -0.3f, 0.3f })
+                {
+                    foreach (float z in new[] { -0.26f, 0.26f })
+                    {
+                        GameObject box = Part(go.transform, PrimitiveType.Cube, new Vector3(x, 0.31f + layer * 0.4f, z), new Vector3(0.58f, 0.38f, 0.48f), RandomCarton(rng));
+                        box.name = "CargoBox";
+                        Part(box.transform, PrimitiveType.Cube, Vector3.zero, new Vector3(0.16f, 1.03f, 1.03f), strap);
+                        boxes.Add(box.transform);
+                    }
+                }
+            }
+
+            NavMeshObstacle obstacle = MovingBody(go.transform, new Vector3(1.2f, 0.91f, 1f));
+            go.AddComponent<CargoPallet>().Configure(boxes.ToArray(), obstacle.GetComponent<Collider>(), obstacle);
         }
 
         /// <summary>

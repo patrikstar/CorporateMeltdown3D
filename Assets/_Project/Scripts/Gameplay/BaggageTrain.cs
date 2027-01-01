@@ -23,6 +23,7 @@ namespace CorporateMeltdown.Gameplay
         public int Count => carts.Count;
         public string ButtonText => carts.Count == 0 ? null : "UNHOOK x" + carts.Count;
         public float SpeedFactor => 1f - CartDrag * carts.Count;
+        public Vector2 Front => Vector2.zero;
 
         private void Awake()
         {
@@ -33,6 +34,10 @@ namespace CorporateMeltdown.Gameplay
         {
             BaggageCart cart = other.GetComponentInParent<BaggageCart>();
             return cart != null && carts.Contains(cart);
+        }
+
+        public void OnBump(Vector3 velocity)
+        {
         }
 
         public void OnDriven(bool driven)

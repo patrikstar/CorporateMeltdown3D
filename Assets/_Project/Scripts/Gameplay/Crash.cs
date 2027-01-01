@@ -17,6 +17,7 @@ namespace CorporateMeltdown.Gameplay
         private const float SameVictimPause = 9f;
         private const float DamageShare = 0.5f;  // сбить проще, чем подстроить ловушку, поэтому и стоит вдвое меньше
         private const float BodyRadius = 0.3f;
+        private const float ForkliftRadius = 0.75f;
         private const float ComboSeconds = 2.5f;
         private const int ComboSize = 3;
         private const float ComboDelta = -2f;
@@ -38,8 +39,11 @@ namespace CorporateMeltdown.Gameplay
             nextAlarm = 0f;
         }
 
-        /// <summary>Сбивает всех внутри прямоугольника half (x, z) вокруг body. Возвращает, сколько человек упало.</summary>
-        public static int Knock(Transform body, Vector2 half, string prankId, string label)
+        /// <summary>
+        /// Сбивает всех внутри прямоугольника half (x, z) вокруг body. Возвращает, сколько человек упало.
+        /// front: что ещё торчит перед носом, половина ширины и длина.
+        /// </summary>
+        public static int Knock(Transform body, Vector2 half, string prankId, string label, Vector2 front = default)
         {
             int hits = 0;
             for (int i = NpcController.All.Count - 1; i >= 0; i--)
@@ -49,7 +53,10 @@ namespace CorporateMeltdown.Gameplay
                 if (lastHit.TryGetValue(npc, out float t) && Time.time < t + SameVictimPause) continue;
 
                 Vector3 d = Quaternion.Inverse(body.rotation) * (npc.transform.position - body.position);
-                if (Mathf.Abs(d.x) > half.x + BodyRadius || Mathf.Abs(d.z) > half.y + BodyRadius) continue;
+                float radius = npc.Role == NpcRole.Driver ? ForkliftRadius : BodyRadius;
+                bool byBody = Mathf.Abs(d.x) <= half.x + radius && Mathf.Abs(d.z) <= half.y + radius;
+                bool byFront = front.y > 0f && Mathf.Abs(d.x) <= front.x + radius && d.z > 0f && d.z <= half.y + front.y + radius;
+                if (!byBody && !byFront) continue;
 
                 npc.Slip(StunSeconds);
                 if (npc.State != NpcState.Stunned) continue; // ещё не готов к падению
@@ -70,7 +77,7 @@ namespace CorporateMeltdown.Gameplay
             timesHit.TryGetValue(npc, out int before);
             timesHit[npc] = before + 1;
             float delta = npc.SlipStockDelta * DamageShare / (before + 1);
-            string text = npc.Role == NpcRole.Boss ? "BOSS FLATTENED!" : label;
+            string text = npc.Role == NpcRole.Boss ? "BOSS FLATTENED!" : npc.Role == NpcRole.Driver ? npc.SlipLabel : label;
             if (combo == ComboSize)
             {
                 delta += ComboDelta;
