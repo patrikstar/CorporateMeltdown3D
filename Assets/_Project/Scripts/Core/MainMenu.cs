@@ -15,16 +15,23 @@ namespace CorporateMeltdown.Core
 
         private Screen_ screen = Screen_.Main;
 
+        private const float MinCardWidth = 0.39f; // доля высоты экрана: уже описание не читается
+
+        private float scroll;          // сдвиг ряда карточек в пикселях, если он шире экрана
+        private bool scrollPlaced;
+
         private Rect playRect, companiesRect, tutorialRect, backRect;
 
         private void OnEnable()
         {
             GameInput.Tapped += OnTapped;
+            GameInput.Dragged += OnDragged;
         }
 
         private void OnDisable()
         {
             GameInput.Tapped -= OnTapped;
+            GameInput.Dragged -= OnDragged;
         }
 
         private void Update()
@@ -51,10 +58,37 @@ namespace CorporateMeltdown.Core
         {
             float H = Screen.height;
             float gap = H * 0.03f;
-            float w = Mathf.Min(H * 0.62f, (Screen.width * 0.94f - gap * (count - 1)) / count);
+            float w = Mathf.Clamp((Screen.width * 0.94f - gap * (count - 1)) / count, H * MinCardWidth, H * 0.62f);
             float total = w * count + gap * (count - 1);
-            float x0 = (Screen.width - total) * 0.5f;
+            float x0 = MaxScroll(count) > 0f ? Screen.width * 0.03f - scroll : (Screen.width - total) * 0.5f;
             return new Rect(x0 + i * (w + gap), H * 0.2f, w, H * 0.72f);
+        }
+
+        /// <summary>На сколько ряд карточек шире экрана.</summary>
+        private static float MaxScroll(int count)
+        {
+            float H = Screen.height;
+            return Mathf.Max(0f, H * MinCardWidth * count + H * 0.03f * (count - 1) - Screen.width * 0.94f);
+        }
+
+        /// <summary>При открытии списка показываем следующую компанию, а не всегда первую.</summary>
+        private void PlaceScroll(int count)
+        {
+            float max = MaxScroll(count);
+            if (!scrollPlaced)
+            {
+                scrollPlaced = true;
+                CompanyDatabase db = CompanyDatabase.Instance;
+                CompanyDefinition next = db != null ? db.NextToPlay() : null;
+                int i = next != null ? db.IndexOf(next) : 0;
+                scroll = i * Screen.height * (MinCardWidth + 0.03f) - Screen.width * 0.3f;
+            }
+            scroll = Mathf.Clamp(scroll, 0f, max);
+        }
+
+        private void OnDragged(Vector2 delta)
+        {
+            if (screen == Screen_.Companies) scroll -= delta.x;
         }
 
         private static Rect CardButton(Rect card)
@@ -90,6 +124,7 @@ namespace CorporateMeltdown.Core
             }
 
             IReadOnlyList<CompanyDefinition> list = Companies();
+            PlaceScroll(list.Count);
             for (int i = 0; i < list.Count; i++)
             {
                 if (!CardButton(CardRect(i, list.Count)).Contains(gui)) continue;
@@ -173,6 +208,7 @@ namespace CorporateMeltdown.Core
             }
 
             CompanyDatabase db = CompanyDatabase.Instance;
+            PlaceScroll(list.Count);
             for (int i = 0; i < list.Count; i++)
                 DrawCard(CardRect(i, list.Count), list[i], db.IsUnlocked(list[i]), i > 0 ? list[i - 1] : null);
         }
@@ -233,7 +269,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Размер шрифта, при котором строка помещается в ширину: на четырёх карточках длинным названиям тесно.</summary>
+        /// <summary>Размер шрифта, при котором строка помещается в ширину: на узких карточках длинным названиям тесно.</summary>
         private static int FitSize(string text, float size, float width, bool bold)
         {
             int full = Mathf.RoundToInt(size);

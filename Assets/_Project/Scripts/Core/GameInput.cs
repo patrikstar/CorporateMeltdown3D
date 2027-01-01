@@ -12,12 +12,37 @@ namespace CorporateMeltdown.Core
     /// Единая точка ввода. Превращает мышь (редактор) и тачскрин (телефон) в три события:
     /// Tapped (короткий тап), Dragged (перетаскивание для панорамы камеры), Zoomed (щипок или колесо мыши).
     /// Остальной код подписывается на эти события и не знает про устройство ввода.
+    /// За рулём (StickMode) перетаскивание становится джойстиком: палец задаёт Stick, а камера не двигается.
     /// </summary>
     public class GameInput : MonoBehaviour
     {
         public static event Action<Vector2> Tapped;   // позиция на экране в пикселях
         public static event Action<Vector2> Dragged;  // сдвиг на экране в пикселях
         public static event Action<float> Zoomed;     // > 0 приблизить, < 0 отдалить
+
+        private const float StickRadiusFraction = 0.11f; // радиус джойстика в долях высоты экрана
+
+        private static bool stickMode;
+
+        /// <summary>Включает джойстик вместо панорамы камеры. Ставит транспорт, пока игрок за рулём.</summary>
+        public static bool StickMode
+        {
+            get => stickMode;
+            set
+            {
+                stickMode = value;
+                ReleaseStick();
+            }
+        }
+
+        /// <summary>Палец на джойстике. Координаты начала в пикселях экрана.</summary>
+        public static bool StickHeld { get; private set; }
+        public static Vector2 StickOrigin { get; private set; }
+
+        /// <summary>Отклонение джойстика, длина от 0 до 1. X вправо, Y вверх по экрану.</summary>
+        public static Vector2 Stick { get; private set; }
+
+        public static float StickRadius => Screen.height * StickRadiusFraction;
 
         [SerializeField] private float dragThresholdPixels = 14f;
         [SerializeField] private float maxTapSeconds = 0.5f;
@@ -36,6 +61,7 @@ namespace CorporateMeltdown.Core
 
         private void OnDisable()
         {
+            StickMode = false;
             EnhancedTouchSupport.Disable();
         }
 
@@ -52,6 +78,33 @@ namespace CorporateMeltdown.Core
             HandleMouse();
         }
 
+        private static void ReleaseStick()
+        {
+            StickHeld = false;
+            Stick = Vector2.zero;
+        }
+
+        private static void HoldStick(Vector2 origin, Vector2 position)
+        {
+            float radius = StickRadius;
+            if (!StickHeld)
+            {
+                StickHeld = true;
+                StickOrigin = origin;
+            }
+
+            // Палец ушёл дальше края: джойстик тянется за ним, чтобы обратный поворот не требовал возвращаться к началу.
+            Vector2 d = position - StickOrigin;
+            if (d.magnitude > radius) StickOrigin = position - d.normalized * radius;
+            Stick = Vector2.ClampMagnitude((position - StickOrigin) / radius, 1f);
+        }
+
+        private void Drag(Vector2 position, Vector2 delta)
+        {
+            if (StickMode) HoldStick(pressStart, position);
+            else Dragged?.Invoke(delta);
+        }
+
         private void HandleTouches(IReadOnlyList<ETouch> touches)
         {
             if (touches.Count >= 2)
@@ -62,6 +115,7 @@ namespace CorporateMeltdown.Core
                     pinching = true;
                     pressing = false;
                     dragging = false;
+                    ReleaseStick();
                     prevPinchDistance = distance;
                 }
                 else
@@ -94,7 +148,7 @@ namespace CorporateMeltdown.Core
                 case TouchPhase.Stationary:
                     if (!pressing) break;
                     if (!dragging && (touch.screenPosition - pressStart).magnitude > dragThresholdPixels) dragging = true;
-                    if (dragging) Dragged?.Invoke(touch.delta);
+                    if (dragging) Drag(touch.screenPosition, touch.delta);
                     break;
 
                 case TouchPhase.Ended:
@@ -102,11 +156,13 @@ namespace CorporateMeltdown.Core
                         Tapped?.Invoke(touch.screenPosition);
                     pressing = false;
                     dragging = false;
+                    ReleaseStick();
                     break;
 
                 case TouchPhase.Canceled:
                     pressing = false;
                     dragging = false;
+                    ReleaseStick();
                     break;
             }
         }
@@ -128,7 +184,7 @@ namespace CorporateMeltdown.Core
             else if (pressing && mouse.leftButton.isPressed)
             {
                 if (!dragging && (position - pressStart).magnitude > dragThresholdPixels) dragging = true;
-                if (dragging) Dragged?.Invoke(mouse.delta.ReadValue());
+                if (dragging) Drag(position, mouse.delta.ReadValue());
             }
 
             if (pressing && mouse.leftButton.wasReleasedThisFrame)
@@ -136,6 +192,7 @@ namespace CorporateMeltdown.Core
                 if (!dragging && Time.unscaledTime - pressTime <= maxTapSeconds) Tapped?.Invoke(position);
                 pressing = false;
                 dragging = false;
+                ReleaseStick();
             }
 
             float scroll = mouse.scroll.ReadValue().y;

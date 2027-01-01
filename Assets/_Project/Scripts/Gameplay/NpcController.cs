@@ -841,6 +841,7 @@ namespace CorporateMeltdown.Gameplay
 
             // Сидящего игрока не замечают те, кто смотрит ему в спину.
             PlayerController pc = PlayerController.Instance;
+            if (pc != null && pc.IsHidden && target == pc.transform) return false;
             if (pc != null && pc.IsSeated && target == pc.transform)
             {
                 Vector3 toNpc = -flat;

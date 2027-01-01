@@ -102,6 +102,18 @@ namespace CorporateMeltdown.Core
                 staffLines = new[] { "Is my mic on?", "Which camera do I look at?", "The phones are so quiet.", "Hi, mom!" },
                 prankLines = new[] { "Go to commercial!", "Did that go out live?!" },
                 applause = true
+            },
+            new NewsTemplate
+            {
+                id = "maiden", title = "First flight ceremony", venue = VenueKind.Gate, attendees = AttendeeRule.BossAndAll, maxAttendees = 7,
+                description = "The boss opens a new route at Gate B and everyone has to clap.",
+                leadMinutes = 30f, durationMinutes = 45f, multMin = 2f, multMax = 3f,
+                boosted = new[] { PrankIds.Tug, PrankIds.Carts, PrankIds.Luggage, PrankIds.GateSwap },
+                boostedHint = "A crowd in the open hall and a tug with the keys in it",
+                leadLines = new[] { "We are only three hours late!", "Legroom is a state of mind.", "The wings are included in the price!", "Please clap. It is in your contract." },
+                staffLines = new[] { "Is that the whole plane?", "Do we get free peanuts?", "Who cuts the ribbon?", "I hear an engine." },
+                prankLines = new[] { "Is this covered by insurance?", "My flight insurance!" },
+                applause = true
             }
         };
 

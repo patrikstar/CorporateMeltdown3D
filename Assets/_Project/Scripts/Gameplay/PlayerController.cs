@@ -31,10 +31,15 @@ namespace CorporateMeltdown.Gameplay
         private ItemKind placeKind;
         private PrankTarget pendingTarget;
         private Seat seat;
+        private PlayerRide ride;
 
         public static PlayerController Instance { get; private set; }
 
         public bool IsSeated => seat != null;
+        public bool IsRiding => ride != null;
+
+        /// <summary>Игрок спрятан (едет среди чемоданов): NPC его не видят.</summary>
+        public bool IsHidden => ride != null && ride.HidesPlayer;
         public Material TrapMaterial => peelMaterial;
 
         public void Configure(Material peel, Material wet)
@@ -90,6 +95,45 @@ namespace CorporateMeltdown.Gameplay
             transform.position = stand;
             agent.enabled = true;
             if (!agent.isOnNavMesh) agent.Warp(stand);
+
+            HumanoidAnimator anim = GetComponentInChildren<HumanoidAnimator>();
+            if (anim != null) anim.SetSeated(false);
+        }
+
+        // ---------- транспорт ----------
+
+        /// <summary>Сесть на транспорт или ленту. Дальше игрока двигает сам транспорт. lift: высота сиденья над обычным стулом.</summary>
+        public bool Mount(PlayerRide target, float lift, bool handsOnWheel)
+        {
+            if (target == null || ride != null) return false;
+            if (seat != null) Stand();
+
+            pending = Pending.None;
+            pendingPickup = null;
+            pendingTarget = null;
+            if (agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+            agent.enabled = false;
+            ride = target;
+
+            HumanoidAnimator anim = GetComponentInChildren<HumanoidAnimator>();
+            if (anim != null)
+            {
+                anim.SetSeated(true, handsOnWheel);
+                anim.transform.localPosition += Vector3.up * lift;
+            }
+            return true;
+        }
+
+        /// <summary>Слезть с транспорта в точку на NavMesh.</summary>
+        public void Dismount(Vector3 point)
+        {
+            if (ride == null) return;
+            ride = null;
+
+            transform.position = point;
+            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            agent.enabled = true;
+            if (!agent.isOnNavMesh) agent.Warp(point);
 
             HumanoidAnimator anim = GetComponentInChildren<HumanoidAnimator>();
             if (anim != null) anim.SetSeated(false);
@@ -241,6 +285,12 @@ namespace CorporateMeltdown.Gameplay
 
             Inventory inventory = Inventory.Instance;
             if (inventory != null && inventory.TryHandleTap(screenPosition)) return;
+
+            if (ride != null)
+            {
+                ride.HandleTap(screenPosition);
+                return;
+            }
 
             // Сидящий игрок: тап по своему месту ничего не делает, любой другой тап сначала поднимает его.
             if (seat != null)

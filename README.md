@@ -16,10 +16,11 @@ A comedic stealth-puzzle game for Android, built with Unity 6 and URP. You sneak
 
 - **Plan at home.** Between jobs you return to your apartment, where you study the office plan, pack up to two items, change costume and build virus drives on your computer.
 - **Prank the office.** Banana peels, wet floors, salty coffee, a pulled server cable, falling boxes, a runaway conveyor, a fire alarm, a mad printer, memes in the investor slides, fake emails from the boss, a glued chair, an air horn, a spiked water cooler, silly announcements, swapped shipping labels, a hijacked teleprompter, a studio wind machine, blinding spotlights, data theft and a virus attack. Each one moves the stock price.
+- **Drive.** At the airport you can take a baggage tug: hook up carts, ram mountains of suitcases, knock people down like pins and send loose carts rolling into a crowd. The engine is loud, so security comes to look.
 - **Stay out of sight.** The boss, the secretary and security notice you when you walk in front of them, but they can't see through walls. You have three lives.
 - **Pick your moment.** Each working day has its own random schedule of meetings, presentations and other events. A prank at the right time multiplies the damage.
 
-There are four companies to take down, **Startup Garage** (warm-up), **ACME Corp** (full-size office), **Big Box Logistics** (warehouse with a forklift) and **Newsflash TV** (news studio that goes live on air), plus an interactive tutorial. Beating them unlocks new costumes.
+There are five companies to take down, **Startup Garage** (warm-up), **ACME Corp** (full-size office), **Big Box Logistics** (warehouse with a forklift), **Newsflash TV** (news studio that goes live on air) and **Delay Airways** (airport terminal with a tug to drive), plus an interactive tutorial. Beating them unlocks new costumes.
 
 ## Technical highlights
 
@@ -53,7 +54,7 @@ To retake the screenshots above, run **CorporateMeltdown → Take README Screens
 
 To build for Android, use **File → Build Profiles → Android → Build**.
 
-**Controls:** tap to move and interact, drag to pan the camera, pinch to zoom. In the editor, use the mouse and the scroll wheel.
+**Controls:** tap to move and interact, drag to pan the camera, pinch to zoom. On the baggage tug, drag anywhere to steer and drag straight back to reverse. In the editor, use the mouse and the scroll wheel, and drive with the mouse, WASD or the arrow keys.
 
 ## Project structure
 
