@@ -240,7 +240,8 @@ namespace CorporateMeltdown.EditorTools
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Warmup, pranks = new List<PrankDefinition> { banana, wet, printer, glue, horn, email, hack, copy } },
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm, printer, slides, laxative, glue, horn, speaker, email, hack, copy } },
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Warehouse, pranks = WarehousePranks(glue, horn, speaker, email, hack, copy) },
-                new PrankDatabase.LevelEntry { sceneName = SceneNames.TvStudio, pranks = TvStudioPranks(horn, email, hack, copy) }
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.TvStudio, pranks = TvStudioPranks(horn, email, hack, copy) },
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Airport, pranks = AirportPranks(horn, email, hack, copy) }
             };
             Save(db);
             AssetDatabase.SaveAssets();
@@ -321,6 +322,11 @@ namespace CorporateMeltdown.EditorTools
                 "A TV station that is on air all day. Whatever goes wrong in the studio, the whole country sees it. Three guards, a stage manager and a boss who hates surprises.",
                 5, new Color(1f, 0.4f, 0.5f), SceneNames.TvStudio);
 
+            CompanyDefinition airport = Company("airport", "Delay Airways",
+                "Your patience is important to us",
+                "A busy airport terminal where the keys are still in the baggage tug. Hook up the carts, bowl over the luggage and drive out through the front door. The engine is loud, though, and security has good ears.",
+                5, new Color(0.45f, 0.75f, 1f), SceneNames.Airport);
+
             garage.newsEventsMin = 1;
             garage.newsEventsMax = 2;
             acme.newsEventsMin = 4;
@@ -330,20 +336,24 @@ namespace CorporateMeltdown.EditorTools
 
             tvStudio.newsEventsMin = 4;
             tvStudio.newsEventsMax = 6;
+            airport.newsEventsMin = 4;
+            airport.newsEventsMax = 6;
 
             garage.plan = GaragePlan();
             acme.plan = AcmePlan();
             warehouse.plan = WarehousePlan();
             tvStudio.plan = TvStudioPlan();
+            airport.plan = AirportPlan();
             Save(garage);
             Save(acme);
             Save(warehouse);
             Save(tvStudio);
+            Save(airport);
 
             EnsureFolder("Assets/_Project", "Resources");
             const string path = "Assets/_Project/Resources/CompanyDatabase.asset";
             CompanyDatabase db = LoadOrCreate<CompanyDatabase>(path);
-            db.companies = new List<CompanyDefinition> { garage, acme, warehouse, tvStudio };
+            db.companies = new List<CompanyDefinition> { garage, acme, warehouse, tvStudio, airport };
             Save(db);
             AssetDatabase.SaveAssets();
             return db;

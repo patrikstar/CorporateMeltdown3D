@@ -11,6 +11,7 @@ namespace CorporateMeltdown.Core
         public const string Warmup = "Warmup";
         public const string Warehouse = "Warehouse";
         public const string TvStudio = "TvStudio";
+        public const string Airport = "Airport";
         public const string Apartment = "Apartment";
     }
 

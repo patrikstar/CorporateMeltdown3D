@@ -26,6 +26,10 @@ namespace CorporateMeltdown.Core
         public const string Teleprompter = "prompter";
         public const string WindMachine = "wind";
         public const string StudioLights = "lights";
+        public const string Tug = "tug";
+        public const string Carts = "carts";
+        public const string Luggage = "luggage";
+        public const string GateSwap = "gates";
     }
 
     /// <summary>
