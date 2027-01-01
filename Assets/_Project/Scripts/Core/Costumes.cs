@@ -49,6 +49,13 @@ namespace CorporateMeltdown.Core
             },
             new CostumeDef
             {
+                id = "anchor", title = "TV Anchor", hint = "Navy suit, perfect hair, zero facts.",
+                shirt = new Color(0.13f, 0.2f, 0.42f), pants = new Color(0.1f, 0.14f, 0.28f),
+                hair = new Color(0.55f, 0.25f, 0.12f), accent = new Color(1f, 0.45f, 0.15f), tie = true,
+                unlockCompany = "tvstudio"
+            },
+            new CostumeDef
+            {
                 id = "executive", title = "Executive", hint = "White shirt, red tie. Looks like he belongs here.",
                 shirt = new Color(0.93f, 0.93f, 0.96f), pants = new Color(0.12f, 0.12f, 0.16f),
                 hair = new Color(0.12f, 0.10f, 0.09f), accent = new Color(0.78f, 0.1f, 0.15f), tie = true,

@@ -143,10 +143,10 @@ namespace CorporateMeltdown.EditorTools
             Debug.Log("Main menu built: " + MenuPath);
         }
 
-        /// <summary>Порядок сцен: MainMenu, Tutorial, Apartment, Warmup, Office, Warehouse, затем всё остальное.</summary>
+        /// <summary>Порядок сцен: MainMenu, Tutorial, Apartment, Warmup, Office, Warehouse, TvStudio, затем всё остальное.</summary>
         private static void SetBuildOrder()
         {
-            string[] order = { MenuPath, TutorialPath, ApartmentPath, WarmupPath, ScenePath, WarehousePath };
+            string[] order = { MenuPath, TutorialPath, ApartmentPath, WarmupPath, ScenePath, WarehousePath, TvStudioPath };
             var list = new List<EditorBuildSettingsScene>();
             var used = new HashSet<string>();
 

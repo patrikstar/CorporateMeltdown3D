@@ -90,6 +90,18 @@ namespace CorporateMeltdown.Core
                 leadLines = new[] { "Zero accidents this week. So far.", "That dent was always there.", "Every box is perfectly stable.", "Safety is our middle name." },
                 staffLines = new[] { "Where's my hard hat?", "Nobody touch anything!", "Is the inspector writing that down?", "Those boxes look wobbly." },
                 prankLines = new[] { "Don't write that down!", "That never happens here!" }
+            },
+            new NewsTemplate
+            {
+                id = "telethon", title = "Live telethon", venue = VenueKind.Studio, attendees = AttendeeRule.BossAndAll, maxAttendees = 6,
+                description = "The boss and the crew gather in the studio to ask viewers for money.",
+                leadMinutes = 30f, durationMinutes = 45f, multMin = 3f, multMax = 4f,
+                boosted = new[] { PrankIds.Teleprompter, PrankIds.WindMachine, PrankIds.StudioLights, PrankIds.AirHorn },
+                boostedHint = "Anything that breaks in the studio is worth the most",
+                leadLines = new[] { "Call now! Operators are bored!", "Every dollar buys me... us a camera.", "Smile, we're live!", "We do it for the viewers. And the yacht." },
+                staffLines = new[] { "Is my mic on?", "Which camera do I look at?", "The phones are so quiet.", "Hi, mom!" },
+                prankLines = new[] { "Go to commercial!", "Did that go out live?!" },
+                applause = true
             }
         };
 

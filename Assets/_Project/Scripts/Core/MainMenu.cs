@@ -197,9 +197,9 @@ namespace CorporateMeltdown.Core
 
             // Название и слоган.
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.1f, card.width * 0.84f, card.height * 0.11f),
-                c.displayName, Mathf.RoundToInt(H * 0.048f), new Color(1f, 1f, 1f, dim), TextAnchor.MiddleLeft);
+                c.displayName, FitSize(c.displayName, H * 0.048f, card.width * 0.84f, true), new Color(1f, 1f, 1f, dim), TextAnchor.MiddleLeft);
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.205f, card.width * 0.84f, card.height * 0.06f),
-                c.tagline, Mathf.RoundToInt(H * 0.028f), new Color(accent.r, accent.g, accent.b, dim), TextAnchor.MiddleLeft, false);
+                c.tagline, FitSize(c.tagline, H * 0.028f, card.width * 0.84f, false), new Color(accent.r, accent.g, accent.b, dim), TextAnchor.MiddleLeft, false);
 
             // Сложность: пять делений.
             float py = card.y + card.height * 0.29f;
@@ -214,7 +214,7 @@ namespace CorporateMeltdown.Core
 
             // Описание.
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.42f, card.width * 0.84f, card.height * 0.36f),
-                c.description, Mathf.RoundToInt(H * 0.0265f), new Color(0.82f, 0.85f, 0.92f, dim), TextAnchor.UpperLeft, false, true, false);
+                c.description, Mathf.RoundToInt(H * 0.0265f * Mathf.Min(1f, card.width / (H * 0.5f))), new Color(0.82f, 0.85f, 0.92f, dim), TextAnchor.UpperLeft, false, true, false);
 
             // Кнопка.
             Rect b = CardButton(card);
@@ -227,9 +227,18 @@ namespace CorporateMeltdown.Core
                 DrawButtonRect(b, "LOCKED", new Color(0.25f, 0.27f, 0.33f), 0.034f);
                 if (previous != null)
                     UiKit.Text(new Rect(card.x + card.width * 0.06f, b.y - card.height * 0.075f, card.width * 0.88f, card.height * 0.06f),
-                        "Complete " + previous.displayName + " first", Mathf.RoundToInt(H * 0.0235f),
+                        "Complete " + previous.displayName + " first",
+                        FitSize("Complete " + previous.displayName + " first", H * 0.0235f, card.width * 0.88f, false),
                         new Color(0.9f, 0.7f, 0.4f), TextAnchor.MiddleCenter, false);
             }
+        }
+
+        /// <summary>Размер шрифта, при котором строка помещается в ширину: на четырёх карточках длинным названиям тесно.</summary>
+        private static int FitSize(string text, float size, float width, bool bold)
+        {
+            int full = Mathf.RoundToInt(size);
+            float measured = UiKit.Measure(text, full, bold).x;
+            return measured <= width ? full : Mathf.Max(8, Mathf.FloorToInt(full * width / measured));
         }
 
         private void DrawButton(Rect r, string text, Color color, float fontFraction)

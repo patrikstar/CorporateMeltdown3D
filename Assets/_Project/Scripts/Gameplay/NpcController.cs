@@ -104,6 +104,7 @@ namespace CorporateMeltdown.Gameplay
         private float hopStart = -1f;
         private float slowUntil;
         private float slowFactor = 1f;
+        private float blindUntil;
 
         public NpcState State { get; private set; } = NpcState.Patrol;
         public float SlipStockDelta => slipStockDelta;
@@ -332,6 +333,12 @@ namespace CorporateMeltdown.Gameplay
         public void Hop()
         {
             if (State != NpcState.Stunned) hopStart = Time.time;
+        }
+
+        /// <summary>Не видит игрока seconds секунд: ослеплён прожекторами.</summary>
+        public void Blind(float seconds)
+        {
+            blindUntil = Time.time + seconds;
         }
 
         /// <summary>Идти медленнее на seconds секунд. factor меньше 1.</summary>
@@ -703,7 +710,7 @@ namespace CorporateMeltdown.Gameplay
 
             dialogue.TryChatter(target, free && !IsBusy);
 
-            if (canSeePlayer && !dormant && free && CanSeeTarget())
+            if (canSeePlayer && Time.time >= blindUntil && !dormant && free && CanSeeTarget())
             {
                 if (scoldsInsteadOfCatching)
                 {
