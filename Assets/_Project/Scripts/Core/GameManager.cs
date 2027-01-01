@@ -55,7 +55,7 @@ namespace CorporateMeltdown.Core
 
             // Часы дня, события и лента новостей: только в уровнях компаний (не в обучении).
             string scene = SceneManager.GetActiveScene().name;
-            if (scene == SceneNames.Warmup || scene == SceneNames.Office || scene == SceneNames.Warehouse)
+            if (scene == SceneNames.Warmup || scene == SceneNames.Office || scene == SceneNames.Warehouse || scene == SceneNames.TvStudio)
             {
                 if (GetComponent<GameClock>() == null) gameObject.AddComponent<GameClock>();
                 if (GetComponent<NewsDirector>() == null) gameObject.AddComponent<NewsDirector>();

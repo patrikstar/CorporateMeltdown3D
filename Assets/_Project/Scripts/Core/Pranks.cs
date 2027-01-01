@@ -23,6 +23,9 @@ namespace CorporateMeltdown.Core
         public const string AirHorn = "horn";
         public const string Announcement = "speaker";
         public const string LabelSwap = "labels";
+        public const string Teleprompter = "prompter";
+        public const string WindMachine = "wind";
+        public const string StudioLights = "lights";
     }
 
     /// <summary>

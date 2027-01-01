@@ -239,7 +239,8 @@ namespace CorporateMeltdown.EditorTools
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Tutorial, pranks = new List<PrankDefinition> { bananaTraining } },
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Warmup, pranks = new List<PrankDefinition> { banana, wet, printer, glue, horn, email, hack, copy } },
                 new PrankDatabase.LevelEntry { sceneName = SceneNames.Office, pranks = new List<PrankDefinition> { banana, wet, salt, cable, alarm, printer, slides, laxative, glue, horn, speaker, email, hack, copy } },
-                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warehouse, pranks = WarehousePranks(glue, horn, speaker, email, hack, copy) }
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.Warehouse, pranks = WarehousePranks(glue, horn, speaker, email, hack, copy) },
+                new PrankDatabase.LevelEntry { sceneName = SceneNames.TvStudio, pranks = TvStudioPranks(horn, email, hack, copy) }
             };
             Save(db);
             AssetDatabase.SaveAssets();
@@ -315,6 +316,11 @@ namespace CorporateMeltdown.EditorTools
                 "A busy warehouse with long racks, a conveyor and a forklift that never slows down. One guard is on patrol from the first minute, so use the aisles to stay out of sight.",
                 4, new Color(0.95f, 0.78f, 0.25f), SceneNames.Warehouse);
 
+            CompanyDefinition tvStudio = Company("tvstudio", "Newsflash TV",
+                "Live in three, two, one",
+                "A TV station that is on air all day. Whatever goes wrong in the studio, the whole country sees it. Three guards, a stage manager and a boss who hates surprises.",
+                5, new Color(1f, 0.4f, 0.5f), SceneNames.TvStudio);
+
             garage.newsEventsMin = 1;
             garage.newsEventsMax = 2;
             acme.newsEventsMin = 4;
@@ -322,17 +328,22 @@ namespace CorporateMeltdown.EditorTools
             warehouse.newsEventsMin = 3;
             warehouse.newsEventsMax = 5;
 
+            tvStudio.newsEventsMin = 4;
+            tvStudio.newsEventsMax = 6;
+
             garage.plan = GaragePlan();
             acme.plan = AcmePlan();
             warehouse.plan = WarehousePlan();
+            tvStudio.plan = TvStudioPlan();
             Save(garage);
             Save(acme);
             Save(warehouse);
+            Save(tvStudio);
 
             EnsureFolder("Assets/_Project", "Resources");
             const string path = "Assets/_Project/Resources/CompanyDatabase.asset";
             CompanyDatabase db = LoadOrCreate<CompanyDatabase>(path);
-            db.companies = new List<CompanyDefinition> { garage, acme, warehouse };
+            db.companies = new List<CompanyDefinition> { garage, acme, warehouse, tvStudio };
             Save(db);
             AssetDatabase.SaveAssets();
             return db;

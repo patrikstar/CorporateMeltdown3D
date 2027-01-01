@@ -157,9 +157,6 @@ namespace CorporateMeltdown.EditorTools
             Box("Fridge", new Vector3(-3.7f, 0.9f, 13.2f), new Vector3(0.9f, 1.8f, 0.9f), wallMat);
             Box("VendingMachine", new Vector3(-12.2f, 1f, 13.3f), new Vector3(1f, 2f, 0.9f), partMat);
 
-            Deco("CoffeeMachine", WhCoffee + Vector3.up * 1.27f, new Vector3(0.36f, 0.5f, 0.36f), 0x2b2b2b);
-            DecoCyl("CoffeePot", WhCoffee + new Vector3(0f, 1.04f, -0.18f), 0.07f, 0.16f, 0x1d1d1d);
-
             foreach (Vector3 table in new[] { new Vector3(-10.9f, 0f, 8.2f), new Vector3(-5.1f, 0f, 8.2f) })
             {
                 Cylinder("RoundTable", table, 0.8f, 0.8f, deskMat);
@@ -264,35 +261,9 @@ namespace CorporateMeltdown.EditorTools
                 new[] { new Vector3(18f, 0f, 10f), new Vector3(17f, 0f, -9f), new Vector3(-17.5f, 0f, 6.8f) });
 
             // Кофемашина: соль игрок приносит с собой из квартиры.
-            GameObject led = Deco("CoffeeLed", WhCoffee + new Vector3(0f, 1.4f, -0.19f), new Vector3(0.3f, 0.08f, 0.02f), 0xc0392b);
-            led.AddComponent<DoNotCombine>();
-            var coffee = new GameObject("CoffeeMachine Target");
-            coffee.transform.SetParent(root, false);
-            coffee.transform.position = WhCoffee + Vector3.up * 1.25f;
-            var coffeeBox = coffee.AddComponent<BoxCollider>();
-            coffeeBox.isTrigger = true;
-            coffeeBox.size = new Vector3(1.1f, 1.4f, 1.1f);
-            coffee.AddComponent<CoffeeMachineTarget>().Configure(led.GetComponent<Renderer>());
-
+            BuildCoffeeTarget(WhCoffee);
             // Пожарная кнопка на правой стене у упаковки.
-            float wallX = WhHalfX - WallT * 0.5f - 0.03f;
-            float z = WhFireAlarm.z;
-            Deco("FireAlarmBox", new Vector3(wallX - 0.04f, 1.4f, z), new Vector3(0.1f, 0.34f, 0.24f), 0xc0392b);
-            Deco("FireAlarmPlate", new Vector3(wallX - 0.1f, 1.4f, z), new Vector3(0.03f, 0.2f, 0.14f), 0xf4f4f0);
-            Deco("FireAlarmLever", new Vector3(wallX - 0.13f, 1.42f, z), new Vector3(0.03f, 0.1f, 0.05f), 0x8e1b12);
-            Deco("FireAlarmSiren", new Vector3(wallX - 0.06f, 1.72f, z), new Vector3(0.14f, 0.12f, 0.14f), 0xff8c1a);
-
-            var assembly = new GameObject("FireAssembly");
-            assembly.transform.SetParent(root, false);
-            assembly.transform.position = new Vector3(-19.4f, 0f, -11f);
-
-            var fire = new GameObject("FireAlarm Target");
-            fire.transform.SetParent(root, false);
-            fire.transform.position = WhFireAlarm;
-            var fireBox = fire.AddComponent<BoxCollider>();
-            fireBox.isTrigger = true;
-            fireBox.size = new Vector3(1.0f, 1.4f, 1.2f);
-            fire.AddComponent<FireAlarmTarget>().Configure(assembly.transform);
+            BuildFireAlarm(WhHalfX, WhFireAlarm.z, new Vector3(-19.4f, 0f, -11f));
 
             AddVenue("Kitchen", new Vector3(-8f, 0f, 10.7f), VenueKind.Kitchen, 1.5f);
             AddVenue("Lobby", new Vector3(-17.5f, 0f, -10.6f), VenueKind.Lobby, 1.7f);

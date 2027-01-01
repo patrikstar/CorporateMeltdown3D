@@ -31,6 +31,9 @@ namespace CorporateMeltdown.EditorTools
                 EditorUtility.DisplayProgressBar("Corporate Meltdown", "Warehouse...", 0.52f);
                 IsoOfficeBuilder.BuildWarehouse();
 
+                EditorUtility.DisplayProgressBar("Corporate Meltdown", "TV Studio...", 0.56f);
+                IsoOfficeBuilder.BuildTvStudio();
+
                 EditorUtility.DisplayProgressBar("Corporate Meltdown", "Tutorial...", 0.6f);
                 IsoOfficeBuilder.BuildTutorial();
 
@@ -42,7 +45,7 @@ namespace CorporateMeltdown.EditorTools
                 EditorUtility.ClearProgressBar();
             }
 
-            Debug.Log("All scenes rebuilt: Office, Apartment, Warmup, Warehouse, Tutorial, MainMenu.");
+            Debug.Log("All scenes rebuilt: Office, Apartment, Warmup, Warehouse, TvStudio, Tutorial, MainMenu.");
         }
     }
 }

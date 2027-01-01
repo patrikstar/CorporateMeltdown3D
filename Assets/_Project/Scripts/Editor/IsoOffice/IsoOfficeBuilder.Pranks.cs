@@ -21,9 +21,14 @@ namespace CorporateMeltdown.EditorTools
             BuildWetSignPickup(new Vector3(18.5f, 0.7f, 6.5f));
 
             // Солонка стоит на обеденном столе в кухне.
+            BuildSaltPickup(new Vector3(11.4f, 1.0f, 7.6f));
+        }
+
+        private static void BuildSaltPickup(Vector3 pos)
+        {
             var salt = new GameObject("SaltShaker Pickup");
             salt.transform.SetParent(root, false);
-            salt.transform.position = new Vector3(11.4f, 1.0f, 7.6f);
+            salt.transform.position = pos;
             Transform saltVisual = new GameObject("Visual").transform;
             saltVisual.SetParent(salt.transform, false);
             Part(saltVisual, PrimitiveType.Cylinder, new Vector3(0f, 0f, 0f), new Vector3(0.17f, 0.12f, 0.17f), ColorMat(Col(0xf4f4f0)));
@@ -97,6 +102,45 @@ namespace CorporateMeltdown.EditorTools
             var fireBox = fire.AddComponent<BoxCollider>();
             fireBox.isTrigger = true;
             fireBox.size = new Vector3(1.0f, 1.4f, 1.2f);
+            fire.AddComponent<FireAlarmTarget>().Configure(assembly.transform);
+        }
+
+        /// <summary>Кофемашина на стойке высотой 1 м: модель, индикатор и цель для соли. counter: точка на полу под ней.</summary>
+        private static void BuildCoffeeTarget(Vector3 counter)
+        {
+            Deco("CoffeeMachine", counter + Vector3.up * 1.27f, new Vector3(0.36f, 0.5f, 0.36f), 0x2b2b2b);
+            DecoCyl("CoffeePot", counter + new Vector3(0f, 1.04f, -0.18f), 0.07f, 0.16f, 0x1d1d1d);
+            GameObject led = Deco("CoffeeLed", counter + new Vector3(0f, 1.4f, -0.19f), new Vector3(0.3f, 0.08f, 0.02f), 0xc0392b);
+            led.AddComponent<DoNotCombine>();
+
+            var coffee = new GameObject("CoffeeMachine Target");
+            coffee.transform.SetParent(root, false);
+            coffee.transform.position = counter + Vector3.up * 1.25f;
+            var box = coffee.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(1.1f, 1.4f, 1.1f);
+            coffee.AddComponent<CoffeeMachineTarget>().Configure(led.GetComponent<Renderer>());
+        }
+
+        /// <summary>Пожарная кнопка на правой стене уровня шириной halfX * 2. assemblyPoint: куда бегут сотрудники.</summary>
+        private static void BuildFireAlarm(float halfX, float z, Vector3 assemblyPoint)
+        {
+            float wallX = halfX - WallT * 0.5f - 0.03f;
+            Deco("FireAlarmBox", new Vector3(wallX - 0.04f, 1.4f, z), new Vector3(0.1f, 0.34f, 0.24f), 0xc0392b);
+            Deco("FireAlarmPlate", new Vector3(wallX - 0.1f, 1.4f, z), new Vector3(0.03f, 0.2f, 0.14f), 0xf4f4f0);
+            Deco("FireAlarmLever", new Vector3(wallX - 0.13f, 1.42f, z), new Vector3(0.03f, 0.1f, 0.05f), 0x8e1b12);
+            Deco("FireAlarmSiren", new Vector3(wallX - 0.06f, 1.72f, z), new Vector3(0.14f, 0.12f, 0.14f), 0xff8c1a);
+
+            var assembly = new GameObject("FireAssembly");
+            assembly.transform.SetParent(root, false);
+            assembly.transform.position = assemblyPoint;
+
+            var fire = new GameObject("FireAlarm Target");
+            fire.transform.SetParent(root, false);
+            fire.transform.position = new Vector3(halfX - 0.5f, 1.2f, z);
+            var box = fire.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(1.0f, 1.4f, 1.2f);
             fire.AddComponent<FireAlarmTarget>().Configure(assembly.transform);
         }
 
