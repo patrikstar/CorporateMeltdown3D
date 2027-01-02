@@ -46,7 +46,7 @@ namespace CorporateMeltdown.Core
         {
             int i = IndexOf(company);
             if (i < 0) return false;
-            if (i == 0) return true;
+            if (i == 0 || DebugOptions.UnlockLevels) return true;
             return Progress.IsCompanyDone(companies[i - 1].id);
         }
 

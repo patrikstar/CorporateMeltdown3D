@@ -8,6 +8,16 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace CorporateMeltdown.Core
 {
+    /// <summary>Слой поверх всей игры. Нажатие, которое началось на нём, до игры не доходит.</summary>
+    public interface IInputOverlay
+    {
+        bool Hit(Vector2 screenPosition);
+        void Press(Vector2 screenPosition);
+        void Move(Vector2 screenPosition);
+        void Release(Vector2 screenPosition);
+        void Cancel();
+    }
+
     /// <summary>
     /// Единая точка ввода. Превращает мышь (редактор) и тачскрин (телефон) в три события:
     /// Tapped (короткий тап), Dragged (перетаскивание для панорамы камеры), Zoomed (щипок или колесо мыши).
@@ -20,6 +30,9 @@ namespace CorporateMeltdown.Core
         public static event Action<Vector2> Tapped;   // позиция на экране в пикселях
         public static event Action<Vector2> Dragged;  // сдвиг на экране в пикселях
         public static event Action<float> Zoomed;     // > 0 приблизить, < 0 отдалить
+
+        /// <summary>Слой, который забирает ввод первым (дебаг-панель), или null.</summary>
+        public static IInputOverlay Overlay { get; set; }
 
         private const float StickRadiusFraction = 0.11f; // радиус джойстика в долях высоты экрана
 
@@ -56,6 +69,11 @@ namespace CorporateMeltdown.Core
         private float prevPinchDistance;
         private int mainTouch = -1; // палец, который ведёт нажатие или держит джойстик
 
+        private readonly List<ETouch> gameTouches = new List<ETouch>();
+        private readonly HashSet<int> overlayTouches = new HashSet<int>(); // все пальцы, начавшие на слое
+        private int overlayTouch = -1;                                     // тот из них, который ведёт нажатие
+        private bool overlayMouse;
+
         private void OnEnable()
         {
             EnhancedTouchSupport.Enable();
@@ -64,6 +82,7 @@ namespace CorporateMeltdown.Core
         private void OnDisable()
         {
             StickMode = false;
+            CancelOverlay();
             EnhancedTouchSupport.Disable();
         }
 
@@ -72,12 +91,94 @@ namespace CorporateMeltdown.Core
             IReadOnlyList<ETouch> touches = ETouch.activeTouches;
             if (touches.Count > 0)
             {
-                HandleTouches(touches);
+                IReadOnlyList<ETouch> rest = TakeOverlayTouches(touches);
+                if (rest.Count > 0) HandleTouches(rest);
+                else pinching = false;
                 return;
             }
 
+            if (overlayTouches.Count > 0) CancelOverlay();
             pinching = false;
-            HandleMouse();
+            if (!TakeOverlayMouse()) HandleMouse();
+        }
+
+        // ---------- слой поверх игры ----------
+
+        /// <summary>Отдаёт слою его пальцы и возвращает остальные.</summary>
+        private IReadOnlyList<ETouch> TakeOverlayTouches(IReadOnlyList<ETouch> touches)
+        {
+            if (Overlay == null) return touches;
+
+            gameTouches.Clear();
+            for (int i = 0; i < touches.Count; i++)
+            {
+                ETouch touch = touches[i];
+                int id = touch.touchId;
+                Vector2 position = touch.screenPosition;
+
+                if (touch.phase == TouchPhase.Began && Overlay.Hit(position))
+                {
+                    overlayTouches.Add(id);
+                    if (overlayTouch == -1)
+                    {
+                        overlayTouch = id;
+                        Overlay.Press(position);
+                    }
+                    continue;
+                }
+
+                if (!overlayTouches.Contains(id))
+                {
+                    gameTouches.Add(touch);
+                    continue;
+                }
+
+                bool ended = touch.phase == TouchPhase.Ended;
+                bool canceled = touch.phase == TouchPhase.Canceled;
+                if (id == overlayTouch)
+                {
+                    if (ended) Overlay.Release(position);
+                    else if (canceled) Overlay.Cancel();
+                    else Overlay.Move(position);
+                    if (ended || canceled) overlayTouch = -1;
+                }
+                if (ended || canceled) overlayTouches.Remove(id);
+            }
+            return gameTouches;
+        }
+
+        /// <summary>true, пока мышью нажимают на слой.</summary>
+        private bool TakeOverlayMouse()
+        {
+            Mouse mouse = Mouse.current;
+            if (Overlay == null || mouse == null) return false;
+
+            Vector2 position = mouse.position.ReadValue();
+            if (!overlayMouse)
+            {
+                if (!mouse.leftButton.wasPressedThisFrame || !Overlay.Hit(position)) return false;
+                overlayMouse = true;
+                Overlay.Press(position);
+            }
+            else if (mouse.leftButton.isPressed)
+            {
+                Overlay.Move(position);
+            }
+
+            if (!mouse.leftButton.isPressed)
+            {
+                overlayMouse = false;
+                Overlay.Release(position);
+            }
+            return true;
+        }
+
+        private void CancelOverlay()
+        {
+            if (Overlay != null && (overlayMouse || overlayTouch != -1)) Overlay.Cancel();
+            overlayMouse = false;
+            overlayTouch = -1;
+            overlayTouches.Clear();
         }
 
         private static void ReleaseStick()
