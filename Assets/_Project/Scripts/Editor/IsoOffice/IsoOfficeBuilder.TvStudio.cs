@@ -42,7 +42,7 @@ namespace CorporateMeltdown.EditorTools
         private static readonly Vector3 TvWetSign = new Vector3(8.3f, 0.7f, -12.8f);
         private const float TvFireAlarmZ = -4.5f;
 
-        [MenuItem("CorporateMeltdown/Build TV Studio Scene")]
+        [MenuItem("CorporateMeltdown/Scenes/Build TV Studio Scene")]
         public static void BuildTvStudio()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

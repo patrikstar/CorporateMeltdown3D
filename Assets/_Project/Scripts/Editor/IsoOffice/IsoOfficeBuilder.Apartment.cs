@@ -21,7 +21,7 @@ namespace CorporateMeltdown.EditorTools
         private const float ApHalfX = 9f;
         private const float ApHalfZ = 6f;
 
-        [MenuItem("CorporateMeltdown/Build Apartment Scene")]
+        [MenuItem("CorporateMeltdown/Scenes/Build Apartment Scene")]
         public static void BuildApartment()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

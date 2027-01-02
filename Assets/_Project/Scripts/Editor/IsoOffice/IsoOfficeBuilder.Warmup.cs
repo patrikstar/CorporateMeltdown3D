@@ -22,7 +22,7 @@ namespace CorporateMeltdown.EditorTools
         private const float WuHalfX = 12f;
         private const float WuHalfZ = 8f;
 
-        [MenuItem("CorporateMeltdown/Build Warmup Scene")]
+        [MenuItem("CorporateMeltdown/Scenes/Build Warmup Scene")]
         public static void BuildWarmup()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

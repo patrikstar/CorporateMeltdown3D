@@ -53,7 +53,7 @@ namespace CorporateMeltdown.EditorTools
             new Vector3(9.4f, 0f, -12.6f), new Vector3(21f, 0f, -3f), new Vector3(20.8f, 0f, -15.5f), new Vector3(16.8f, 0f, -15.6f)
         };
 
-        [MenuItem("CorporateMeltdown/Build Warehouse Scene")]
+        [MenuItem("CorporateMeltdown/Scenes/Build Warehouse Scene")]
         public static void BuildWarehouse()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

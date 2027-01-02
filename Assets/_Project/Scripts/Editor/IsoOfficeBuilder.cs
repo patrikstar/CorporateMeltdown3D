@@ -11,7 +11,7 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Menu CorporateMeltdown -> Build Iso Office Scene. Builds a one-storey 40x28 office from cubes:
+    /// Menu CorporateMeltdown -> Scenes -> Build Iso Office Scene. Builds a one-storey 40x28 office from cubes:
     /// reception, open space, boss's office, meeting room, kitchen, copy room, toilets, annex; the player,
     /// NPCs, the camera and the NavMesh. The camera looks towards +X +Z: the back walls (z=14, x=20) are high,
     /// the front ones (z=-14, x=-20) are low.
@@ -37,7 +37,7 @@ namespace CorporateMeltdown.EditorTools
         private static Material workerA, workerB, workerC, runnerA, runnerB, runnerC;
         private static Material rugLobby, rugBoss, rugConf, rugBreak, rugCopy, rugToilet, rugAnnex;
 
-        [MenuItem("CorporateMeltdown/Build Iso Office Scene")]
+        [MenuItem("CorporateMeltdown/Scenes/Build Iso Office Scene")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

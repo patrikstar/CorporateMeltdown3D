@@ -50,7 +50,7 @@ There are five companies to take down, **Startup Garage** (warm-up), **ACME Corp
 1. Clone the repository and open it in Unity **6000.6.9f1**.
 2. Open `Assets/_Project/Scenes/MainMenu.unity` and press Play.
 
-After changing the scene builders or the data they generate, run **CorporateMeltdown → Build ALL Scenes** from the Unity menu bar.
+After changing the scene builders or the data they generate, run **CorporateMeltdown → Scenes → Build ALL Scenes** from the Unity menu bar.
 
 To retake the screenshots above, run **CorporateMeltdown → Take README Screenshots**. It plays through the scenes and saves the Game view to `docs/screenshots`.
 

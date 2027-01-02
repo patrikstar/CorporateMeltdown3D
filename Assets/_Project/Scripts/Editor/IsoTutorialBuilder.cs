@@ -11,7 +11,7 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Menu CorporateMeltdown -> Build Tutorial Scene / Build Main Menu Scene. Tutorial: a small 16x12 room
+    /// Menu CorporateMeltdown -> Scenes -> Build Tutorial Scene / Build Main Menu Scene. Tutorial: a small 16x12 room
     /// separate from the office. Menu: a dark screen with buttons. The build also sets the scene order in Build
     /// Settings.
     /// </summary>
@@ -23,7 +23,7 @@ namespace CorporateMeltdown.EditorTools
         private const float TutHalfX = 8f;
         private const float TutHalfZ = 6f;
 
-        [MenuItem("CorporateMeltdown/Build Tutorial Scene")]
+        [MenuItem("CorporateMeltdown/Scenes/Build Tutorial Scene")]
         public static void BuildTutorial()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -114,7 +114,7 @@ namespace CorporateMeltdown.EditorTools
             Debug.Log("Tutorial built: " + TutorialPath);
         }
 
-        [MenuItem("CorporateMeltdown/Build Main Menu Scene")]
+        [MenuItem("CorporateMeltdown/Scenes/Build Main Menu Scene")]
         public static void BuildMainMenu()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
