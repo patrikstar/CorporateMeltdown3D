@@ -29,6 +29,9 @@ namespace CorporateMeltdown.Core
         public float SecurityMsgUntil => securityMsgUntil;
         public bool GoalReached => price <= targetPrice;
 
+        /// <summary>Охрана ловит игрока только после первого пранка: до него он обычный сотрудник.</summary>
+        public static bool SecurityAlerted => Instance == null || Instance.securityAnnounced;
+
         private void Awake()
         {
             Instance = this;

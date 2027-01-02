@@ -364,7 +364,7 @@ namespace CorporateMeltdown.Gameplay
         private void MakeNoise()
         {
             if (Time.time < nextNoise) return;
-            if (Mathf.Abs(speed) < Crash.MinSpeed) return;
+            if (Mathf.Abs(speed) < Crash.MinSpeed || !StockTicker.SecurityAlerted) return; // до первого пранка мотор никого не удивляет
             nextNoise = Time.time + noiseInterval;
 
             for (int i = 0; i < NpcController.All.Count; i++)

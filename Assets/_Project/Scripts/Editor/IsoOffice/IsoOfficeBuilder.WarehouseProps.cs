@@ -9,11 +9,15 @@ namespace CorporateMeltdown.EditorTools
     // Часть IsoOfficeBuilder: предметы склада (стеллажи, ворота, конвейер, шаткие штабели, погрузчик).
     public static partial class IsoOfficeBuilder
     {
+        /// <summary>Высота полки верхнего яруса: сюда ставится паллета для вил.</summary>
+        private const float RackShelfTop = 0.95f;
+
         /// <summary>
         /// Складской стеллаж в два яруса с паллетами, длинная сторона вдоль X. Высота 1,65 м: выше глаз охраны (1,4 м),
         /// поэтому закрывает обзор, но достаточно низко, чтобы камера видела людей в проходе за ним.
+        /// freeTop: середина верхнего яруса пустая, там будет паллета для вил.
         /// </summary>
-        private static void PalletRack(Vector3 floorPos, float length, System.Random rng)
+        private static Collider PalletRack(Vector3 floorPos, float length, System.Random rng, bool freeTop = false)
         {
             const float depth = 1.1f;
             const float height = 1.65f;
@@ -36,6 +40,7 @@ namespace CorporateMeltdown.EditorTools
 
                 for (int i = 0; i < bays; i++)
                 {
+                    if (freeTop && y > 0.5f && i == bays / 2) continue;
                     float cx = -length * 0.5f + (i + 0.5f) * bay;
                     foreach (float side in new[] { -bay * 0.24f, bay * 0.24f })
                     {
@@ -59,6 +64,7 @@ namespace CorporateMeltdown.EditorTools
             var col = g.gameObject.AddComponent<BoxCollider>();
             col.center = new Vector3(0f, height * 0.5f, 0f);
             col.size = new Vector3(length + 0.1f, height, depth);
+            return col;
         }
 
         /// <summary>Погрузочные ворота на правой стене. open: полотно поднято, видно кузов грузовика.</summary>
@@ -275,8 +281,9 @@ namespace CorporateMeltdown.EditorTools
 
         /// <summary>
         /// Паллета, которую можно поднять на вилы. От обычных отличается зелёными стяжками.
+        /// rack: стеллаж, на котором она стоит, или null.
         /// </summary>
-        private static void BuildCargoPallet(Vector3 floorPos, float yaw, System.Random rng)
+        private static void BuildCargoPallet(Vector3 floorPos, float yaw, System.Random rng, Collider rack = null)
         {
             var go = new GameObject("CargoPallet");
             go.transform.SetParent(root, false);
@@ -306,7 +313,7 @@ namespace CorporateMeltdown.EditorTools
             }
 
             NavMeshObstacle obstacle = MovingBody(go.transform, new Vector3(1.2f, 0.91f, 1f));
-            go.AddComponent<CargoPallet>().Configure(boxes.ToArray(), obstacle.GetComponent<Collider>(), obstacle);
+            go.AddComponent<CargoPallet>().Configure(boxes.ToArray(), obstacle.GetComponent<Collider>(), obstacle, rack);
         }
 
         /// <summary>

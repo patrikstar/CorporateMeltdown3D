@@ -8,6 +8,7 @@ namespace CorporateMeltdown.Gameplay
     /// <summary>
     /// Паллета с коробками для вил погрузчика. Стоит и перегораживает проход, едет на вилах или разлетается от броска
     /// и сбивает людей. После броска через какое-то время на прежнем месте появляется новая.
+    /// Может стоять на верхней полке стеллажа: вилы поднимаются к ней и вытаскивают её в проход.
     /// </summary>
     public class CargoPallet : MonoBehaviour
     {
@@ -27,11 +28,13 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private Transform[] boxes = new Transform[0];
         [SerializeField] private Collider solid;
         [SerializeField] private NavMeshObstacle obstacle;
+        [SerializeField] private Collider rack;
         [SerializeField] private float restockSeconds = 40f;
         [SerializeField] private float stockDelta = -2f;
         [SerializeField] private float damageShare = 0.5f;
 
         private State state;
+        private bool onRack;
         private Transform homeParent;
         private Vector3 home;
         private Quaternion homeTurn;
@@ -46,8 +49,12 @@ namespace CorporateMeltdown.Gameplay
         public bool CanLift => state == State.Standing;
         public bool IsThrown => state == State.Thrown;
 
-        public void Configure(Transform[] cargo, Collider body, NavMeshObstacle standingObstacle)
+        /// <summary>Стеллаж, на полке которого паллета стоит сейчас, или null.</summary>
+        public Collider Rack => onRack ? rack : null;
+
+        public void Configure(Transform[] cargo, Collider body, NavMeshObstacle standingObstacle, Collider homeRack)
         {
+            rack = homeRack;
             boxes = cargo;
             solid = body;
             obstacle = standingObstacle;
@@ -64,6 +71,16 @@ namespace CorporateMeltdown.Gameplay
             to = new Vector3[n];
             fromTurn = new Quaternion[n];
             for (int i = 0; i < n; i++) boxHome[i] = boxes[i].localPosition;
+            PutHome();
+        }
+
+        /// <summary>На полке паллета не мешает ни людям, ни машинам: их держит сам стеллаж.</summary>
+        private void PutHome()
+        {
+            state = State.Standing;
+            onRack = rack != null;
+            solid.enabled = !onRack;
+            SetObstacle(!onRack);
         }
 
         private void OnEnable()
@@ -86,6 +103,8 @@ namespace CorporateMeltdown.Gameplay
         public void Lift(Transform vehicle)
         {
             state = State.Carried;
+            onRack = false;
+            solid.enabled = true;
             SetObstacle(false);
             transform.SetParent(vehicle, true);
 
@@ -93,13 +112,14 @@ namespace CorporateMeltdown.Gameplay
             carriedYaw = Mathf.Round(transform.localEulerAngles.y / 90f) * 90f;
         }
 
-        /// <summary>Держаться на вилах. point: место груза в координатах машины.</summary>
-        public void Carry(Vector3 point)
+        /// <summary>Держаться на вилах. point: место груза в координатах машины. true, когда груз уже у мачты.</summary>
+        public bool Carry(Vector3 point)
         {
             Vector3 p = transform.localPosition;
             Vector3 flat = Vector3.MoveTowards(new Vector3(p.x, 0f, p.z), new Vector3(point.x, 0f, point.z), SlideSpeed * Time.deltaTime);
             transform.localPosition = new Vector3(flat.x, point.y, flat.z);
             transform.localRotation = Quaternion.RotateTowards(transform.localRotation, Quaternion.Euler(0f, carriedYaw, 0f), TurnSpeed * Time.deltaTime);
+            return Mathf.Abs(flat.x - point.x) + Mathf.Abs(flat.z - point.z) < 0.01f;
         }
 
         public void SetDown()
@@ -155,8 +175,8 @@ namespace CorporateMeltdown.Gameplay
             {
                 // Поставили с высоты вил: опускается на пол.
                 Vector3 p = transform.position;
-                if (p.y <= home.y) return;
-                p.y = Mathf.MoveTowards(p.y, home.y, DropSpeed * Time.deltaTime);
+                if (onRack || p.y <= 0f) return;
+                p.y = Mathf.MoveTowards(p.y, 0f, DropSpeed * Time.deltaTime);
                 transform.position = p;
                 return;
             }
@@ -171,7 +191,7 @@ namespace CorporateMeltdown.Gameplay
 
             float k = Mathf.Clamp01(t / FlightSeconds);
             Vector3 body = transform.position;
-            body.y = Mathf.MoveTowards(body.y, home.y, DropSpeed * Time.deltaTime);
+            body.y = Mathf.MoveTowards(body.y, 0f, DropSpeed * Time.deltaTime);
             transform.position = body;
             for (int i = 0; i < boxes.Length; i++)
             {
@@ -220,15 +240,13 @@ namespace CorporateMeltdown.Gameplay
 
         private void Restock()
         {
-            state = State.Standing;
             transform.SetPositionAndRotation(home, homeTurn);
             for (int i = 0; i < boxes.Length; i++)
             {
                 boxes[i].localPosition = boxHome[i];
                 boxes[i].localRotation = Quaternion.identity;
             }
-            solid.enabled = true;
-            SetObstacle(true);
+            PutHome();
         }
 
         private static float Flat(Vector3 a, Vector3 b)

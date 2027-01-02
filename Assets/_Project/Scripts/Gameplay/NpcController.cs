@@ -716,7 +716,7 @@ namespace CorporateMeltdown.Gameplay
                 {
                     if (Time.time >= nextScoldTime) StartScold();
                 }
-                else
+                else if (StockTicker.SecurityAlerted)
                 {
                     State = NpcState.Alerted;
                     agent.isStopped = true;
