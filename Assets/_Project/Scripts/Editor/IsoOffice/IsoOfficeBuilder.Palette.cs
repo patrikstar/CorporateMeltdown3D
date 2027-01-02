@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Palette. Все цвета персонажей лежат в одной маленькой текстуре.
-    // Вершина ссылается на свой цвет через UV, поэтому всем NPC хватает одного материала и одного draw-вызова на человека.
+    // All character colours are in one small texture. A vertex refers to its colour through UV, so all NPCs
+    // need just one material and one draw call per person.
     public static partial class IsoOfficeBuilder
     {
         private const int PaletteSize = 16;
@@ -21,7 +21,7 @@ namespace CorporateMeltdown.EditorTools
             string texturePath = MatFolder + "/CharacterPalette.asset";
             string materialPath = MatFolder + "/CharacterPalette.mat";
 
-            // Ассеты не пересоздаются, цвета только дописываются: ими пользуются уже собранные сцены.
+            // Assets are not recreated, colours are only appended: scenes that are already built use them.
             paletteColors.Clear();
             paletteTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
             if (paletteTexture == null)
@@ -54,7 +54,7 @@ namespace CorporateMeltdown.EditorTools
             return paletteMaterial;
         }
 
-        /// <summary>Центр клетки палитры с этим цветом. Нового цвета ещё нет: занимает следующую клетку.</summary>
+        /// <summary>Centre of the palette cell with this colour. A new colour takes the next free cell.</summary>
         private static Vector2 PaletteUv(Color color)
         {
             PaletteMaterial();

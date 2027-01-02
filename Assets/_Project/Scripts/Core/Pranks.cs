@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Идентификаторы пранков. Совпадают с id в ассетах PrankDefinition.</summary>
+    /// <summary>Prank ids. They match the ids in PrankDefinition assets.</summary>
     public static class PrankIds
     {
         public const string Banana = "banana";
@@ -35,8 +35,8 @@ namespace CorporateMeltdown.Core
     }
 
     /// <summary>
-    /// Слушает GameEvents.PrankPerformed и сохраняет прогресс. Пранки сами ничего не знают о сохранениях:
-    /// они только сообщают, что сработали.
+    /// Listens to GameEvents.PrankPerformed and saves the progress. Pranks know nothing about saves, they only
+    /// report that they worked.
     /// </summary>
     public static class PrankTracker
     {

@@ -5,8 +5,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Кофемашина. Игрок подсыпает соль, и первый NPC, который остановится рядом попить кофе,
-    /// плюётся и падает. Индикатор на машине меняет цвет, пока соль внутри.
+    /// Coffee machine. The player adds salt, and the first NPC who stops by for coffee spits it out and falls.
+    /// The indicator changes colour while the salt is inside.
     /// </summary>
     public class CoffeeMachineTarget : PrankTarget
     {
@@ -64,7 +64,7 @@ namespace CorporateMeltdown.Gameplay
                 if (Time.time - t < drinkDelay) continue;
 
                 npc.Slip(stunSeconds);
-                npc.Say("BLEH! Who salted my coffee?!", 2.6f); // после Slip: он прячет облачко
+                npc.Say("BLEH! Who salted my coffee?!", 2.6f); // after Slip: it hides the speech bubble
                 GameEvents.RaisePrankPerformed(PrankIds.SaltCoffee);
                 GameEvents.RaisePrankScored(npc.SlipStockDelta, "SALTY COFFEE!");
 

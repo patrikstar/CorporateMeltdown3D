@@ -5,8 +5,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Гора чемоданов. Тягач или тележка на скорости разносят её: чемоданы летят по ходу удара и сбивают людей рядом.
-    /// Через какое-то время гору складывают снова.
+    /// A pile of suitcases. The tug or a cart at speed breaks it: suitcases fly in the direction of the hit and
+    /// knock down people nearby. Some time later the pile is put together again.
     /// </summary>
     public class LuggagePile : MonoBehaviour
     {
@@ -55,7 +55,7 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        /// <summary>Удар. true, если гора разлетелась и проезд свободен; на малой скорости она держится.</summary>
+        /// <summary>A hit. true if the pile broke apart and the way is clear; at low speed it holds.</summary>
         public bool Hit(Vector3 velocity)
         {
             velocity.y = 0f;
@@ -74,7 +74,7 @@ namespace CorporateMeltdown.Gameplay
                 from[i] = bags[i].position;
                 Vector3 p = transform.position + dir * Random.Range(0.4f, 3.4f) + side * Random.Range(-1.9f, 1.9f);
 
-                // Чемодан не улетает за стену: ложится перед ней.
+                // A suitcase does not fly past a wall: it lands in front of it.
                 Vector3 start = transform.position + Vector3.up * 0.4f;
                 Vector3 d = p + Vector3.up * 0.4f - start;
                 if (Physics.Raycast(start, d.normalized, out RaycastHit wall, d.magnitude, ~0, QueryTriggerInteraction.Ignore))
@@ -138,7 +138,7 @@ namespace CorporateMeltdown.Gameplay
             GameEvents.RaisePrankScored(delta, victims > 0 ? "BAG STRIKE!" : "LUGGAGE EVERYWHERE!");
         }
 
-        /// <summary>Рядом никого, кто застрял бы в новой горе.</summary>
+        /// <summary>Nobody is near who would get stuck in the new pile.</summary>
         private bool IsClear()
         {
             foreach (Collider c in Physics.OverlapSphere(transform.position, RebuildClearance, ~0, QueryTriggerInteraction.Ignore))

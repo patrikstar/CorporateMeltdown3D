@@ -10,17 +10,16 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: RoomDetails.
     public static partial class IsoOfficeBuilder
     {
-        // ---------- детали остальных комнат ----------
+        // ---------- details of other rooms ----------
 
         private static Color Col(int rgb)
         {
             return new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
         }
 
-        /// <summary>Декор без коллайдера (не влияет на NavMesh).</summary>
+        /// <summary>Decor without a collider (does not affect the NavMesh).</summary>
         private static GameObject Deco(string name, Vector3 center, Vector3 size, int rgb)
         {
             GameObject go = Box(name, center, size, ColorMat(Col(rgb)));
@@ -35,7 +34,7 @@ namespace CorporateMeltdown.EditorTools
             return go;
         }
 
-        /// <summary>Круглая плоская деталь, повёрнутая лицом по оси Z (часы, ручки).</summary>
+        /// <summary>A round flat part that faces along Z (clocks, handles).</summary>
         private static void DecoDiscZ(string name, Vector3 center, float diameter, int rgb)
         {
             GameObject go = Cylinder(name, center, 0.5f, 1f, ColorMat(Col(rgb)));
@@ -45,7 +44,10 @@ namespace CorporateMeltdown.EditorTools
             go.transform.localScale = new Vector3(diameter, 0.02f, diameter);
         }
 
-        /// <summary>Рамка с картинкой на стене. alongX = true для стены x=20 (смотрит в -X), иначе стена z=14 (смотрит в -Z).</summary>
+        /// <summary>
+        /// A framed picture on a wall. alongX = true for the x=20 wall (faces -X), otherwise the z=14 wall
+        /// (faces -Z).
+        /// </summary>
         private static void Frame(Vector3 center, float w, float h, int inner, bool alongX)
         {
             Vector3 outer = alongX ? new Vector3(0.05f, h, w) : new Vector3(w, h, 0.05f);
@@ -83,7 +85,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildRoomDetails()
         {
-            // ----- Open space: мелочи на столах и корзины -----
+            // ----- Open space: desk items and bins -----
             foreach (float rowOffset in new[] { 1.5f, -3.5f })
             {
                 foreach (float cx in new[] { -13f, 0f, 13f })
@@ -95,7 +97,7 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // ----- Кабинет босса -----
+            // ----- Boss's office -----
             Deco("BossDeskPad", new Vector3(-14f, 0.805f, 9.05f), new Vector3(1.3f, 0.015f, 0.6f), 0x2a2420);
             Deco("BossNameplate", new Vector3(-14f, 0.84f, 8.45f), new Vector3(0.5f, 0.07f, 0.1f), 0xd4af37);
             DecoCyl("BossPenCup", new Vector3(-12.9f, 0.8f, 9.1f), 0.05f, 0.1f, 0x333333);
@@ -106,7 +108,7 @@ namespace CorporateMeltdown.EditorTools
             ChairFacing(new Vector3(-15.4f, 0f, 7.7f), new Vector3(-15.4f, 0f, 9f));
             ChairFacing(new Vector3(-12.6f, 0f, 7.7f), new Vector3(-12.6f, 0f, 9f));
 
-            // Диван и журнальный столик у левой стены.
+            // Sofa and coffee table by the left wall.
             Box("BossSofa", new Vector3(-19.2f, 0.25f, 11f), new Vector3(1f, 0.5f, 2.6f), ColorMat(Col(0x4a3b2f)));
             Deco("BossSofaBack", new Vector3(-19.7f, 0.7f, 11f), new Vector3(0.2f, 0.6f, 2.6f), 0x3a2e24);
             Deco("BossSofaArmA", new Vector3(-19.2f, 0.55f, 9.8f), new Vector3(1f, 0.25f, 0.2f), 0x3a2e24);
@@ -116,7 +118,7 @@ namespace CorporateMeltdown.EditorTools
             Box("BossCoffeeTable", new Vector3(-17.9f, 0.2f, 11f), new Vector3(0.7f, 0.4f, 1.3f), ColorMat(Col(0x6b4a2f)));
             Deco("BossTableGlass", new Vector3(-17.9f, 0.41f, 11f), new Vector3(0.74f, 0.02f, 1.34f), 0xa8c6d9);
 
-            // Книги на полке и шкаф с наградами.
+            // Books on the shelf and a cabinet with awards.
             int[] bookCols = { 0xc0392b, 0x2e86c1, 0x27ae60, 0xf1c40f, 0x8e44ad, 0xe67e22, 0x1abc9c, 0xecf0f1 };
             var br = new System.Random(21);
             foreach (float y in new[] { 0.55f, 1.05f, 1.55f })
@@ -135,7 +137,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("ShelfBoardC", new Vector3(-17f, 1.5f, 13.17f), new Vector3(4f, 0.03f, 0.22f), 0x4a3a2a);
             Deco("Trophy", new Vector3(-14.9f, 2.1f, 13.2f), new Vector3(0.14f, 0.28f, 0.14f), 0xd4af37);
 
-            // Дипломы на задней стене и глобус.
+            // Diplomas on the back wall and a globe.
             Frame(new Vector3(-14f, 2f, BackZ), 0.8f, 0.55f, 0xe8dcc0, false);
             Frame(new Vector3(-12.6f, 2f, BackZ), 0.8f, 0.55f, 0xc9d6e3, false);
             Frame(new Vector3(-11.2f, 2f, BackZ), 0.55f, 0.55f, 0xd9a8a0, false);
@@ -150,7 +152,7 @@ namespace CorporateMeltdown.EditorTools
             Object.DestroyImmediate(globe.GetComponent<Collider>());
             Bin(new Vector3(-16.2f, 0f, 9.2f), 0x2e2e2e);
 
-            // ----- Переговорная -----
+            // ----- Meeting room -----
             foreach (float x in new[] { -4f, -2f, 0f })
             {
                 Deco("ConfPaperA", new Vector3(x, 0.805f, 8.35f), new Vector3(0.4f, 0.01f, 0.3f), 0xf4f4ef);
@@ -162,7 +164,7 @@ namespace CorporateMeltdown.EditorTools
             DecoCyl("ConfJug", new Vector3(-1.2f, 0.8f, 9f), 0.09f, 0.28f, 0x9fd3e8);
             DecoCyl("ConfJug2", new Vector3(-2.8f, 0.8f, 9f), 0.09f, 0.28f, 0x9fd3e8);
 
-            // Доска: рамка, лоток, пометки и часы.
+            // Board: frame, tray, notes and a clock.
             Deco("WhiteboardFrame", new Vector3(-2f, 1.2f, 13.6f), new Vector3(4.15f, 1.75f, 0.06f), 0x9aa0a8);
             Deco("WhiteboardGlass", new Vector3(-2f, 1.2f, 13.58f), new Vector3(3.95f, 1.55f, 0.03f), 0xf7f9fb);
             Deco("WhiteboardTray", new Vector3(-2f, 0.35f, 13.5f), new Vector3(3.2f, 0.05f, 0.15f), 0x9aa0a8);
@@ -176,7 +178,7 @@ namespace CorporateMeltdown.EditorTools
             DecoDiscZ("WallClock", new Vector3(1.2f, 2.3f, BackZ), 0.5f, 0xf2f2f2);
             DecoDiscZ("WallClockRim", new Vector3(1.2f, 2.3f, BackZ + 0.01f), 0.56f, 0x222222);
 
-            // Сервант, флипчарт и корзина.
+            // Sideboard, flip chart and a bin.
             Box("ConfCredenza", new Vector3(3.5f, 0.45f, 9f), new Vector3(0.6f, 0.9f, 3f), ColorMat(Col(0x7a5a3a)));
             DecoCyl("Thermos1", new Vector3(3.5f, 0.9f, 8.3f), 0.07f, 0.3f, 0xb0b5bb);
             DecoCyl("Thermos2", new Vector3(3.5f, 0.9f, 8.7f), 0.07f, 0.3f, 0xb0b5bb);
@@ -190,7 +192,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("FlipchartMark2", new Vector3(-7f, 1.25f, 11.93f), new Vector3(0.4f, 0.05f, 0.01f), 0x2e86c1);
             Bin(new Vector3(3.3f, 0f, 12.6f), 0x4a4f57);
 
-            // ----- Кухня -----
+            // ----- Kitchen -----
             Deco("CounterTop", new Vector3(9f, 1.02f, 13.3f), new Vector3(6.1f, 0.04f, 0.9f), 0x30343a);
             Deco("SinkBasin", new Vector3(11.2f, 1.045f, 13.3f), new Vector3(0.7f, 0.02f, 0.5f), 0xb8c0c8);
             DecoCyl("Faucet", new Vector3(11.2f, 1.04f, 13.6f), 0.02f, 0.3f, 0xb8c0c8);
@@ -209,7 +211,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("CabDoorLine", new Vector3(7.2f, 2.2f, 13.36f), new Vector3(0.02f, 0.78f, 0.02f), 0x6b4a2f);
             Deco("CabDoorLine2", new Vector3(10.8f, 2.2f, 13.36f), new Vector3(0.02f, 0.78f, 0.02f), 0x6b4a2f);
 
-            // Торговый автомат и холодильник.
+            // Vending machine and fridge.
             Deco("VendingPanel", new Vector3(5f, 1.35f, 12.83f), new Vector3(0.75f, 1.05f, 0.03f), 0x9fd3e8);
             for (int row = 0; row < 4; row++)
                 for (int col = 0; col < 3; col++)
@@ -220,7 +222,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("FridgeMagnet", new Vector3(13.2f, 1.55f, 12.12f), new Vector3(0.1f, 0.1f, 0.01f), 0xe74c3c);
             Deco("FridgeNote", new Vector3(13.0f, 1.0f, 12.12f), new Vector3(0.14f, 0.18f, 0.01f), 0xffe36e);
 
-            // Обеденные столы: скатерти, подносы, кружки.
+            // Dining tables: tablecloths, trays, mugs.
             foreach (Vector3 t in new[] { new Vector3(8f, 0f, 8f), new Vector3(11f, 0f, 8f) })
             {
                 DecoCyl("TableTop", t + Vector3.up * 0.8f, 0.85f, 0.03f, 0xf3ead2);
@@ -232,7 +234,7 @@ namespace CorporateMeltdown.EditorTools
             Bin(new Vector3(13.3f, 0f, 6.3f), 0x2e86c1);
             Frame(new Vector3(12.5f, 2.4f, BackZ), 0.9f, 0.6f, 0xf4c27a, false);
 
-            // ----- Лобби -----
+            // ----- Lobby -----
             Deco("ReceptionTop", new Vector3(-12f, 1.12f, -12f), new Vector3(5.1f, 0.05f, 1.1f), 0x7a5a3a);
             Deco("ReceptionFront", new Vector3(-12f, 0.55f, -11.47f), new Vector3(4.6f, 0.75f, 0.04f), 0x2e5f8f);
             Deco("ReceptionLogo", new Vector3(-12f, 0.65f, -11.44f), new Vector3(0.9f, 0.35f, 0.02f), 0xf1c40f);
@@ -243,7 +245,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("ReceptionPapers", new Vector3(-11.6f, 1.16f, -12.2f), new Vector3(0.35f, 0.03f, 0.3f), 0xf4f4ef);
             DecoCyl("ReceptionPen", new Vector3(-12.5f, 1.15f, -12.3f), 0.04f, 0.1f, 0x333333);
 
-            // Диван с подлокотниками, подушки, журнальный столик.
+            // Sofa with armrests, cushions, coffee table.
             Deco("LobbySofaBack", new Vector3(-17f, 0.75f, -8.55f), new Vector3(3f, 0.55f, 0.15f), 0x3d4f66);
             Deco("LobbySofaArmL", new Vector3(-18.45f, 0.55f, -9f), new Vector3(0.15f, 0.3f, 0.9f), 0x3d4f66);
             Deco("LobbySofaArmR", new Vector3(-15.55f, 0.55f, -9f), new Vector3(0.15f, 0.3f, 0.9f), 0x3d4f66);
@@ -253,7 +255,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("LobbyMagazine", new Vector3(-16.1f, 0.41f, -10.2f), new Vector3(0.28f, 0.02f, 0.2f), 0xe74c3c);
             Deco("LobbyMagazine2", new Vector3(-15.7f, 0.41f, -10.15f), new Vector3(0.26f, 0.02f, 0.2f), 0x2e86c1);
 
-            // Скамья у стены, вешалка, зонтичница.
+            // Bench by the wall, coat rack, umbrella stand.
             Box("LobbyBench", new Vector3(-8.7f, 0.25f, -10f), new Vector3(0.6f, 0.5f, 2f), ColorMat(Col(0x6b4a2f)));
             Deco("LobbyBenchPad", new Vector3(-8.7f, 0.52f, -10f), new Vector3(0.55f, 0.06f, 1.9f), 0x5a7191);
             DecoCyl("CoatRackPole", new Vector3(-19.4f, 0f, -13.2f), 0.03f, 1.7f, 0x3a2e24);
@@ -285,14 +287,14 @@ namespace CorporateMeltdown.EditorTools
             }
             Deco("AnnexBinders", new Vector3(10f, 1.7f, -13.5f), new Vector3(1.6f, 0.2f, 0.3f), 0x2e86c1);
 
-            // IT-стойка у правой стены.
+            // IT rack by the right wall.
             Box("ServerRack", new Vector3(19.3f, 0.95f, -13.3f), new Vector3(0.9f, 1.9f, 0.8f), ColorMat(Col(0x23262b)));
             for (int i = 0; i < 8; i++)
             {
                 Deco("RackUnit", new Vector3(18.84f, 0.3f + i * 0.2f, -13.3f), new Vector3(0.02f, 0.14f, 0.7f), 0x353a41);
                 Deco("RackLed", new Vector3(18.83f, 0.3f + i * 0.2f, -13.5f), new Vector3(0.02f, 0.04f, 0.04f), i % 3 == 0 ? 0xe74c3c : 0x2ecc71);
             }
-            // Пробковая доска и рамки на стене x=20.
+            // Cork board and frames on the x=20 wall.
             Deco("Corkboard", new Vector3(SideX, 1.9f, -11f), new Vector3(0.05f, 1.0f, 2.2f), 0xb98b5b);
             Deco("CorkFrameTop", new Vector3(SideX - 0.005f, 2.43f, -11f), new Vector3(0.06f, 0.06f, 2.3f), 0x6b4a2f);
             Deco("CorkFrameBot", new Vector3(SideX - 0.005f, 1.37f, -11f), new Vector3(0.06f, 0.06f, 2.3f), 0x6b4a2f);

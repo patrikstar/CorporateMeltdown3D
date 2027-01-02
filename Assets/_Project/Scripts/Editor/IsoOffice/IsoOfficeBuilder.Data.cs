@@ -10,10 +10,9 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Data.
     public static partial class IsoOfficeBuilder
     {
-        // ---------- ассеты данных ----------
+        // ---------- data assets ----------
 
         private static T EnsureAsset<T>(string folder, string fileName) where T : ScriptableObject
         {
@@ -25,8 +24,8 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// Загружает ассет или создаёт новый. Если файл есть, но скрипт не подцепился
-        /// (класс переносили между файлами), старый файл удаляется и создаётся заново.
+        /// Loads an asset or creates a new one. If the file exists but its script was not found (the class was
+        /// moved between files), the old file is deleted and created again.
         /// </summary>
         private static T LoadOrCreate<T>(string path) where T : ScriptableObject
         {
@@ -96,7 +95,7 @@ namespace CorporateMeltdown.EditorTools
             return p;
         }
 
-        /// <summary>Босс разминочного уровня: не замечает игрока, просто ходит и падает.</summary>
+        /// <summary>The boss of the warm-up level: does not notice the player, just walks and falls.</summary>
         private static NpcProfile WarmupBossProfile()
         {
             NpcProfile p = Profile("WarmupBoss");
@@ -178,7 +177,9 @@ namespace CorporateMeltdown.EditorTools
             return d;
         }
 
-        /// <summary>Создаёт или обновляет ассеты пранков и базу «какой пранк на каком уровне».</summary>
+        /// <summary>
+        /// Creates or updates the prank assets and the database of which prank is in which level.
+        /// </summary>
         private static PrankDatabase BuildPrankDatabase()
         {
             PrankDefinition banana = Prank(PrankIds.Banana, "Banana Peel",
@@ -187,7 +188,7 @@ namespace CorporateMeltdown.EditorTools
             PrankDefinition bananaTraining = Prank(PrankIds.Banana + "_training", "Banana Peel",
                 "Pick up the banana from the desk, select it in the inventory and tap the floor on the long rug where the boss walks. When he steps on it, he falls.",
                 new Color(1f, 0.85f, 0.25f));
-            bananaTraining.id = PrankIds.Banana; // тот же прогресс, другой текст подсказки
+            bananaTraining.id = PrankIds.Banana; // the same progress, a different hint text
             Save(bananaTraining);
 
             PrankDefinition wet = Prank(PrankIds.WetFloor, "Wet Floor",
@@ -249,13 +250,13 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// PanelSettings для UI Toolkit с настоящей темой (Resources/HudPanelSettings). Если темы в проекте нет,
-        /// Ui.cs создаёт настройки в рантайме с пустой темой.
+        /// PanelSettings for UI Toolkit with a real theme (Resources/HudPanelSettings). If the project has no
+        /// theme, Ui.cs creates the settings at runtime with an empty one.
         /// </summary>
         public static void EnsurePanelSettings()
         {
             const string path = "Assets/_Project/Resources/HudPanelSettings.asset";
-            // Тема создаётся как обычный .tss с импортом встроенной темы Unity.
+            // The theme is a regular .tss that imports the built-in Unity theme.
             const string themePath = "Assets/_Project/UI/HudTheme.tss";
             EnsureFolder("Assets/_Project", "UI");
             if (!System.IO.File.Exists(themePath))
@@ -283,7 +284,7 @@ namespace CorporateMeltdown.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        // ---------- компании ----------
+        // ---------- companies ----------
 
         private static CompanyDefinition Company(string id, string name, string tagline, string description, int difficulty,
             Color accent, string sceneName)
@@ -300,7 +301,9 @@ namespace CorporateMeltdown.EditorTools
             return c;
         }
 
-        /// <summary>Создаёт или обновляет компании и список CompanyDatabase в Assets/_Project/Resources.</summary>
+        /// <summary>
+        /// Creates or updates the companies and the CompanyDatabase list in Assets/_Project/Resources.
+        /// </summary>
         public static CompanyDatabase EnsureCompanyDatabase()
         {
             CompanyDefinition garage = Company("garage", "Startup Garage",

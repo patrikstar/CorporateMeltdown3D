@@ -5,8 +5,8 @@ using UnityEngine;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Предметы, которые игрок берёт с собой из квартиры. Количество ограничено слотами сумки.
-    /// Хранится в PlayerPrefs; на уровне компании инвентарь стартует с этими предметами.
+    /// Items the player takes from the apartment, limited by the bag slots. Stored in PlayerPrefs; in a company
+    /// level the inventory starts with them.
     /// </summary>
     public static class Loadout
     {
@@ -20,10 +20,12 @@ namespace CorporateMeltdown.Core
         private static readonly ItemKind[] withFlash =
             { ItemKind.BananaPeel, ItemKind.WetFloorSign, ItemKind.SaltShaker, ItemKind.BlankDrive, ItemKind.FlashDrive };
 
-        /// <summary>Что можно положить в сумку. Вирусная флешка доступна, только если она сделана дома.</summary>
+        /// <summary>
+        /// What can go into the bag. The virus flash drive is available only if it was made at home.
+        /// </summary>
         public static ItemKind[] Available => Progress.FlashDrives > 0 ? withFlash : baseAvailable;
 
-        /// <summary>Убирает из сумки флешку, которой больше нет в запасе.</summary>
+        /// <summary>Removes from the bag a flash drive that is no longer in stock.</summary>
         public static void Refresh()
         {
             if (cache == null) Load();
@@ -53,7 +55,7 @@ namespace CorporateMeltdown.Core
             return cache.Contains(kind);
         }
 
-        /// <summary>Кладёт предмет в сумку или достаёт. false, если класть некуда.</summary>
+        /// <summary>Puts an item into the bag or takes it out. false if there is no room.</summary>
         public static bool Toggle(ItemKind kind)
         {
             if (cache == null) Load();

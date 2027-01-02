@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Какие пранки доступны на каком уровне (ключ: имя сцены).</summary>
+    /// <summary>Which pranks are available in which level (key: scene name).</summary>
     [CreateAssetMenu(menuName = "CorporateMeltdown/Prank Database", fileName = "PrankDatabase")]
     public class PrankDatabase : ScriptableObject
     {

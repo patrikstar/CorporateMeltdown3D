@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Пожарная кнопка. Тап без предмета: включается тревога, все сотрудники встают и бегут к выходу,
-    /// охранник бежит к кнопке (игроку лучше успеть убежать). Тревога мигает красным по экрану.
+    /// Fire alarm button. A tap without an item turns on the alarm: all employees get up and run to the exit,
+    /// and the guard runs to the button, so the player had better leave. The screen blinks red.
     /// </summary>
     public class FireAlarmTarget : PrankTarget
     {
@@ -42,7 +42,7 @@ namespace CorporateMeltdown.Gameplay
             for (int i = 0; i < NpcController.All.Count; i++)
             {
                 NpcController npc = NpcController.All[i];
-                if (npc.RespondsToAlarms) continue; // охранник идёт к кнопке, а не к точке сбора
+                if (npc.RespondsToAlarms) continue; // the guard goes to the button, not to the assembly point
 
                 Vector3 spot = center + new Vector3(Random.Range(-1.2f, 1.6f), 0f, Random.Range(-2.2f, 2.2f));
                 npc.Evacuate(spot, evacuateSeconds);

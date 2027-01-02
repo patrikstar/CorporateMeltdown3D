@@ -4,10 +4,10 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Офисный компьютер, к которому можно вставить флешку. Игрок садится за стол (если место свободно) и:
-    /// с вирусной флешкой заливает вирус (компьютер ломается, сотрудник паникует, когда вернётся);
-    /// с пустой флешкой копирует данные в мини-игре (даёт очки акций сразу). Один компьютер используется один раз.
-    /// Без предмета открывает почту босса (FakeEmail): письмо можно отправить с любого исправного компьютера.
+    /// An office computer that takes a flash drive. The player sits down at the desk (if the seat is free).
+    /// With a virus drive they upload the virus: the computer breaks, and the employee panics on return. With
+    /// an empty drive they copy data in a mini-game, which lowers the stock at once. One computer is used once.
+    /// Without an item the boss's mail opens (FakeEmail): an email can be sent from any working computer.
     /// </summary>
     public class ComputerTarget : PrankTarget
     {
@@ -24,7 +24,8 @@ namespace CorporateMeltdown.Gameplay
         private NpcController arrivedNpc;
         private Color originalColor;
 
-        // Флешка тратится по результату мини-игры, а без предмета работает почта, поэтому предмет не обязателен.
+        // The drive is spent by the result of the mini-game, and the mail works without an item, so the item is
+        // optional.
         public override bool NeedsItem => false;
 
         public override bool Accepts(ItemKind kind)
@@ -72,7 +73,7 @@ namespace CorporateMeltdown.Gameplay
             ItemKind kind = inventory.Selected;
             if (!Accepts(kind)) return false;
 
-            // Каждой флешкой можно воспользоваться один раз на компьютер, но обеими на одном можно.
+            // Each drive can be used once per computer, but both can be used on the same one.
             if ((kind == ItemKind.FlashDrive && hacked) || (kind == ItemKind.BlankDrive && copied))
             {
                 PlayerController.Notify(kind == ItemKind.FlashDrive ? "This computer is already hacked" : "Data already copied from this computer");
@@ -87,10 +88,10 @@ namespace CorporateMeltdown.Gameplay
             else
                 HackTerminal.OpenMemory("COPYING DATA", 3, 2, 2, result => OnCopyDone(result));
 
-            return false; // предмет тратится по результату, а не при тапе
+            return false; // the item is spent by the result, not on the tap
         }
 
-        /// <summary>Сажает игрока за этот компьютер. false, если места нет или оно занято.</summary>
+        /// <summary>Seats the player at this computer. false if there is no seat or it is taken.</summary>
         private bool TakeSeat(PlayerController player)
         {
             Seat seat = FindSeat();
@@ -162,7 +163,7 @@ namespace CorporateMeltdown.Gameplay
             if (!watchOwner) return;
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
-            // Первый сотрудник, подошедший к сломанному компьютеру, пугается.
+            // The first employee who comes to the broken computer gets scared.
             NpcController near = null;
             for (int i = 0; i < NpcController.All.Count; i++)
             {
@@ -195,7 +196,7 @@ namespace CorporateMeltdown.Gameplay
             if (Time.time - arrivedAt < reactDelay) return;
 
             near.Slip(2.8f);
-            near.Say("MY COMPUTER! IT'S HACKED!!", 2.8f); // после Slip: он прячет облачко
+            near.Say("MY COMPUTER! IT'S HACKED!!", 2.8f); // after Slip: it hides the speech bubble
             GameEvents.RaisePrankScored(near.SlipStockDelta, "PANIC!");
             watchOwner = false;
         }

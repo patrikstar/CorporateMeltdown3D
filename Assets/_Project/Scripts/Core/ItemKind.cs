@@ -15,7 +15,7 @@ namespace CorporateMeltdown.Core
 
     public static class ItemInfo
     {
-        /// <summary>Название на текущем языке, в две строки для слота инвентаря.</summary>
+        /// <summary>Name in the current language, in two lines for the inventory slot.</summary>
         public static string DisplayName(ItemKind kind)
         {
             switch (kind)
@@ -50,7 +50,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Подсказка, что делать с выбранным предметом.</summary>
+        /// <summary>A hint on what to do with the selected item.</summary>
         public static string UseHint(ItemKind kind)
         {
             switch (kind)

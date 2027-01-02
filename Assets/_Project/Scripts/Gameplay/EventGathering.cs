@@ -5,8 +5,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Сбор сотрудников на событие. Зовёт участников, пока идёт событие (занятые, упавшие и эвакуированные приходят,
-    /// как только освободятся), ведёт разговор по очереди и отпускает всех в конце. Тикает из NewsDirector.
+    /// Gathers the staff for an event. Calls the participants while the event goes on (the busy, fallen and
+    /// evacuated ones come as soon as they are free), runs the conversation in turns and lets everyone go at
+    /// the end. Ticked by NewsDirector.
     /// </summary>
     public class EventGathering
     {
@@ -41,7 +42,7 @@ namespace CorporateMeltdown.Gameplay
                 slots.Add(new Slot { npc = attendees[i], spot = spots[i] });
         }
 
-        /// <summary>started: событие уже началось. До начала участники просто болтают в ожидании.</summary>
+        /// <summary>started: the event has begun. Before that the participants just chat while they wait.</summary>
         public void Tick(bool started)
         {
             if (Time.time >= nextInvite)
@@ -54,7 +55,7 @@ namespace CorporateMeltdown.Gameplay
             if (Time.time >= nextLine) Converse(started);
         }
 
-        /// <summary>Событие закончилось: участники возвращаются к своим делам.</summary>
+        /// <summary>The event is over: the participants return to their own business.</summary>
         public void End()
         {
             foreach (Slot s in slots)
@@ -70,7 +71,7 @@ namespace CorporateMeltdown.Gameplay
             foreach (Slot s in slots)
             {
                 if (s.npc == null || !s.npc.AtEvent) continue;
-                if (s.npc.IsReacting) return; // все смотрят на пранк, разговор ждёт
+                if (s.npc.IsReacting) return; // everyone looks at the prank, the conversation waits
                 present.Add(s.npc);
             }
             if (present.Count < 2) return;
@@ -101,7 +102,7 @@ namespace CorporateMeltdown.Gameplay
             nextLine = Time.time + LineSeconds + Random.Range(0.6f, 2f);
         }
 
-        /// <summary>Босс говорит через раз, остальные по очереди; дважды подряд никто не говорит.</summary>
+        /// <summary>The boss speaks every other time, the rest take turns; nobody speaks twice in a row.</summary>
         private NpcController PickSpeaker()
         {
             foreach (NpcController n in present)

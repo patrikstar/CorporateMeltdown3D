@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Окно «план офиса» для квартиры: вид сверху с комнатами, выходом, предметами, целями пранков и маршрутами охраны.
-    /// Справа список объектов: тап по строке или по значку на плане показывает заметку.
+    /// The office plan window in the apartment: a top view with rooms, the exit, items, prank targets and guard
+    /// routes. The object list is on the right: a tap on a row or on a marker shows its note.
     /// </summary>
     public class PlanViewer : MonoBehaviour
     {
@@ -68,7 +68,7 @@ namespace CorporateMeltdown.Core
             if (open && kb != null && kb.escapeKey.wasPressedThisFrame) Close();
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private static Rect Card => new Rect(Screen.width * 0.04f, Screen.height * 0.05f, Screen.width * 0.92f, Screen.height * 0.9f);
         private static Rect CloseRect => new Rect(Card.xMax - Screen.height * 0.17f, Card.y + Screen.height * 0.02f, Screen.height * 0.15f, Screen.height * 0.065f);
@@ -95,7 +95,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // На большом плане строки сжимаются: под списком должны поместиться заметка и маршруты.
+        // On a large plan the rows shrink, because the note and the routes must fit under the list.
         private float RowHeight => Mathf.Min(Screen.height * 0.055f, SidePanel.height * 0.66f / Mathf.Max(1, Rows) - 4f);
 
         private const int MaxSingleColumn = 12;
@@ -153,7 +153,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
@@ -189,7 +189,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private void OnGUI()
         {
@@ -218,7 +218,6 @@ namespace CorporateMeltdown.Core
             Rect area = MapArea;
             UiKit.Panel(area, new Color(0.05f, 0.06f, 0.09f, 1f), H * 0.015f);
 
-            // Комнаты.
             foreach (PlanRoom r in plan.rooms)
             {
                 Vector2 a = t.ToScreen(new Vector2(r.center.x - r.size.x * 0.5f, r.center.y + r.size.y * 0.5f));
@@ -228,7 +227,6 @@ namespace CorporateMeltdown.Core
                     new Color(1f, 1f, 1f, 0.35f), 2f, 6f);
             }
 
-            // Маршруты.
             foreach (PlanRoute route in plan.routes)
             {
                 int n = route.points.Count;
@@ -245,7 +243,7 @@ namespace CorporateMeltdown.Core
 
             float size = H * 0.05f;
 
-            // Названия комнат: поверх маршрутов. Если вверху комнаты стоит значок, название уходит вниз.
+            // Room names go above the routes. If there is a marker at the top of the room, the name moves down.
             foreach (PlanRoom r in plan.rooms)
             {
                 Vector2 a = t.ToScreen(new Vector2(r.center.x - r.size.x * 0.5f, r.center.y + r.size.y * 0.5f));
@@ -258,7 +256,6 @@ namespace CorporateMeltdown.Core
                 UiKit.Text(label, name, fs, new Color(1f, 1f, 1f, 0.85f));
             }
 
-            // Значки.
             for (int i = 0; i < plan.markers.Count; i++)
             {
                 PlanMarker m = plan.markers[i];
@@ -298,7 +295,7 @@ namespace CorporateMeltdown.Core
                     new Color(0.07f, 0.08f, 0.12f), c, 2f, r.height * 0.2f);
                 UiKit.Text(new Rect(r.x + r.height * 0.12f, r.y, r.height * 0.76f, r.height), KindLetter(m.kind), Mathf.RoundToInt(fs * 0.9f), c);
 
-                // Длинная подпись в узкой колонке печатается мельче, чтобы не залезть на соседнюю.
+                // A long label in a narrow column is printed smaller so that it does not run into the next one.
                 float room = r.width - r.height * 1.1f;
                 string label = Loc.T(m.label);
                 float width = UiKit.Measure(label, fs).x;
@@ -308,7 +305,7 @@ namespace CorporateMeltdown.Core
 
             float y = RowRect(Mathf.Max(0, plan.markers.Count - 1)).yMax + H * 0.015f;
 
-            // Заметка выбранного объекта: занимает место, которое остаётся до легенды у нижнего края карточки.
+            // The note of the selected object takes the space left above the legend at the bottom of the card.
             Rect side = SidePanel;
             float legendGap = H * 0.015f;
             float legendRow = H * 0.04f;
@@ -320,7 +317,6 @@ namespace CorporateMeltdown.Core
             UiKit.Text(new Rect(note.x + 12f, note.y + 8f, note.width - 24f, note.height - 16f), text, Mathf.RoundToInt(H * 0.0235f),
                 tc, TextAnchor.UpperLeft, false, true, false);
 
-            // Легенда маршрутов.
             float ly = note.yMax + legendGap;
             foreach (PlanRoute route in plan.routes)
             {

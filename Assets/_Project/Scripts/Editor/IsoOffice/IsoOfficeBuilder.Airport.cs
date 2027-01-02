@@ -9,10 +9,11 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Уровень «Delay Airways»: терминал 52x32. Сверху кабинет босса, кафе и три выхода на посадку, посередине широкий зал,
-    /// снизу лобби с регистрацией, выдача багажа и сортировка, где игрок начинает рядом с багажным тягачом.
-    /// Проезды шире трёх метров, поэтому на тягаче можно добраться почти всюду и даже выехать через главный вход.
-    /// Вдоль передней стены идёт багажная лента: по ней можно проехать из сортировки в выдачу незаметно.
+    /// The "Delay Airways" level: a 52x32 terminal. At the top the boss's office, a cafe and three gates, in
+    /// the middle a wide hall, at the bottom the lobby with check-in, baggage claim and the sorting room, where
+    /// the player starts next to the baggage tug. Passages are wider than three metres, so the tug can get
+    /// almost everywhere and even leave through the main entrance. A baggage belt runs along the front wall:
+    /// the player can ride it unseen from sorting to baggage claim.
     /// </summary>
     public static partial class IsoOfficeBuilder
     {
@@ -21,8 +22,8 @@ namespace CorporateMeltdown.EditorTools
         private const float AirHalfX = 26f;
         private const float AirHalfZ = 16f;
 
-        private const float AirRoomsZ = 7f;      // передняя стена кабинета и кафе
-        private const float AirLowerZ = -5f;     // линия нижних помещений
+        private const float AirRoomsZ = 7f;      // front wall of the office and the cafe
+        private const float AirLowerZ = -5f;     // line of the bottom rooms
         private const float AirNorthLaneZ = 5.3f;
         private const float AirSouthLaneZ = -3.5f;
         private const float AirGateSeatZ = 11.8f;
@@ -34,7 +35,7 @@ namespace CorporateMeltdown.EditorTools
         private static readonly Vector3 AirExit = new Vector3(-24.8f, 0f, -10.5f);
         private static readonly Vector3 AirTug = new Vector3(16.5f, 0f, -7.9f);
 
-        // x, z и поворот (w). Первая тележка стоит прямо за тягачом: чуть сдал назад, и она прицепилась.
+        // x, z and rotation (w). The first cart is right behind the tug: back up a little and it hooks on.
         private static readonly Vector4[] AirCarts =
         {
             new Vector4(16.5f, 0f, -12.2f, 0f), new Vector4(10.8f, 0f, -8f, 90f), new Vector4(-2f, 0f, -11.3f, 0f)
@@ -59,7 +60,7 @@ namespace CorporateMeltdown.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("Выйди из Play, потом запускай сборку сцены.");
+                Debug.LogWarning("Leave Play mode first, then build the scene.");
                 return;
             }
 
@@ -97,7 +98,7 @@ namespace CorporateMeltdown.EditorTools
             Debug.Log("Airport built: " + AirportPath);
         }
 
-        // ---------- стены и пол ----------
+        // ---------- walls and floor ----------
 
         private static void BuildAirportShell()
         {
@@ -115,13 +116,13 @@ namespace CorporateMeltdown.EditorTools
             Wall("OuterFront_X_A", -AirHalfX, -AirHalfZ, -AirHalfX, AirExit.z - 1.2f, Low, lowMat);
             Wall("OuterFront_X_B", -AirHalfX, AirExit.z + 1.2f, -AirHalfX, AirHalfZ, Low, lowMat);
 
-            // Верхний ряд: стеклянный кабинет босса и кафе. Выходы на посадку открыты в зал.
+            // Top row: the boss's glass office and the cafe. The gates are open to the hall.
             WallX("Boss_Front", AirRoomsZ, -AirHalfX, -15f, new[] { -20f }, Tall, glassMat);
             Wall("Boss_Side", -15f, AirRoomsZ, -15f, AirHalfZ, Tall, glassMat);
             WallX("Cafe_Front", AirRoomsZ, -15f, -5f, new[] { -10f }, Divider, lowMat);
             Wall("Cafe_Side", -5f, AirRoomsZ, -5f, AirHalfZ, Divider, lowMat);
 
-            // Нижний ряд: широкие проёмы без дверей.
+            // Bottom row: wide openings without doors.
             Wall("Lobby_Front", -AirHalfX, AirLowerZ, -22.5f, AirLowerZ, Divider, lowMat);
             Wall("Arrivals_Front_A", -12f, AirLowerZ, -4.5f, AirLowerZ, Divider, lowMat);
             Wall("Arrivals_Front_B", 0.5f, AirLowerZ, 8f, AirLowerZ, Divider, lowMat);
@@ -131,7 +132,7 @@ namespace CorporateMeltdown.EditorTools
             Wall("Lobby_Side_A", -12f, -AirHalfZ, -12f, -10.5f, Divider, lowMat);
             Wall("Lobby_Side_B", -12f, -6.8f, -12f, AirLowerZ, Divider, lowMat);
 
-            // В стене сортировки окно для ленты: человек рядом с ней не пролезет.
+            // The sorting room wall has a window for the belt: a person cannot squeeze through next to it.
             Wall("Sorting_Side", 8f, AirBeltZ + 0.75f, 8f, AirLowerZ, Divider, lowMat);
             Wall("Sorting_Side_Low", 8f, -AirHalfZ, 8f, AirBeltZ - 0.75f, Divider, lowMat);
             Deco("BeltFlapHeader", new Vector3(8f, 1.5f, AirBeltZ), new Vector3(0.24f, 0.2f, 1.7f), 0xf5c518);
@@ -139,7 +140,7 @@ namespace CorporateMeltdown.EditorTools
                 Deco("BeltFlap", new Vector3(8f, 1.2f, AirBeltZ - 0.5f + i * 0.25f), new Vector3(0.04f, 0.5f, 0.2f), 0x23262b);
         }
 
-        // ---------- помещения ----------
+        // ---------- rooms ----------
 
         private static void BuildAirportBossOffice()
         {
@@ -149,7 +150,7 @@ namespace CorporateMeltdown.EditorTools
             BuildBossChair(new Vector3(-20.5f, 0f, 12.7f), 180f);
             Box("BossShelf", new Vector3(-20.5f, 0.6f, 15.6f), new Vector3(5f, 1.2f, 0.5f), deskMat);
 
-            // Модели самолётов на полке: у босса их больше, чем у компании.
+            // Model planes on a shelf: the boss has more of them than the company does.
             int[] tails = { 0xd9534f, 0x3a78b5, 0xf5c518 };
             for (int i = 0; i < tails.Length; i++)
             {
@@ -191,7 +192,7 @@ namespace CorporateMeltdown.EditorTools
             int[] colors = { 0x2e8b6f, 0xd98a2b, 0x8e5bd0 };
             for (int i = 0; i < AirGateX.Length; i++) BuildGate(AirGateX[i], colors[i]);
 
-            // Низкие перегородки между выходами: от окна до кресел, дальше проезд свободен.
+            // Low partitions between the gates: from the window to the seats, after that the way is clear.
             Wall("Gate_Divider", 5.4f, 12f, 5.4f, AirHalfZ, Divider, lowMat);
             Wall("Gate_Divider", 15.6f, 11f, 15.6f, AirHalfZ, Divider, lowMat);
 
@@ -200,7 +201,7 @@ namespace CorporateMeltdown.EditorTools
             AdStand(new Vector3(7f, 0f, 1.4f), 90f, 0x3a78b5);
             AdStand(new Vector3(20.5f, 0f, 0.6f), 0f, 0x2e8b6f);
 
-            // Разметка: дорожки тягача вдоль зала.
+            // Floor marking: tug lanes along the hall.
             foreach (float z in new[] { AirNorthLaneZ + 1.2f, AirSouthLaneZ + 1.2f })
                 FloorLine("TugLane", 0f, z, AirHalfX * 2f - 2f, 0.08f);
 
@@ -210,14 +211,14 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildAirportLobby()
         {
-            // Досмотр: рентген посередине и рамки слева и справа. Между ними проходит даже тягач.
+            // Security: the X-ray in the middle, metal detectors on both sides. Even the tug fits between them.
             Box("XRay", new Vector3(-17.4f, 0.65f, AirLowerZ), new Vector3(1.6f, 1.3f, 1.4f), ColorMat(Col(0xd8dde3)));
             Deco("XRayMouth", new Vector3(-17.4f, 0.85f, AirLowerZ - 0.71f), new Vector3(1f, 0.55f, 0.03f), 0x23262b);
             Deco("XRayStripe", new Vector3(-17.4f, 1.32f, AirLowerZ), new Vector3(1.62f, 0.05f, 1.42f), 0x3a78b5);
             MetalDetector(new Vector3(-20.4f, 0f, AirLowerZ), 3.4f);
             MetalDetector(new Vector3(-14.4f, 0f, AirLowerZ), 3.4f);
 
-            // Регистрация вдоль передней стены, третья стойка свободна.
+            // Check-in along the front wall, the third desk is free.
             foreach (float x in new[] { -21.4f, -17.9f, -14.4f })
             {
                 Box("CheckInDesk", new Vector3(x, 0.5f, -13f), new Vector3(2.2f, 1f, 0.8f), deskMat);
@@ -234,7 +235,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildAirportArrivals()
         {
-            // Встречающие сидят у стены, на полу забытый багаж.
+            // People waiting for arrivals sit by the wall, forgotten luggage is on the floor.
             Box("ArrivalsSofa", new Vector3(5f, 0.25f, -5.7f), new Vector3(2.4f, 0.5f, 0.9f), partMat);
             AddSeat(new Vector3(4.4f, 0f, -5.8f), 180f, SeatKind.Sofa, 0.05f);
             AddSeat(new Vector3(5.6f, 0f, -5.8f), 180f, SeatKind.Sofa, 0.05f);
@@ -243,7 +244,7 @@ namespace CorporateMeltdown.EditorTools
             WallScreenStand(new Vector3(-7.5f, 0f, -5.6f));
         }
 
-        /// <summary>Экран «выдача багажа» на стойке.</summary>
+        /// <summary>The baggage claim screen on a stand.</summary>
         private static void WallScreenStand(Vector3 floorPos)
         {
             Box("ClaimPost", floorPos + Vector3.up * 1.1f, new Vector3(0.14f, 2.2f, 0.14f), ColorMat(Col(0x3a3f47)));
@@ -260,12 +261,12 @@ namespace CorporateMeltdown.EditorTools
             Box("SortingShelf", new Vector3(25.5f, 0.9f, -8f), new Vector3(0.5f, 1.8f, 2.6f), partMat);
             Pallet(new Vector3(9.2f, 0f, -11.8f), 90f, 2, rng);
 
-            // Разметка стоянки тягача.
+            // Parking marks for the tug.
             foreach (float x in new[] { -1.1f, 1.1f })
                 FloorLine("TugBay", AirTug.x + x, AirTug.z, 0.1f, 3.4f);
         }
 
-        // ---------- пранки и точки для NPC ----------
+        // ---------- pranks and NPC points ----------
 
         private static void BuildAirportTargets(List<NpcController> passengers)
         {
@@ -297,9 +298,9 @@ namespace CorporateMeltdown.EditorTools
             AddRoutinePoint("Cooler", new Vector3(-6.5f, 0f, 12.8f), RoutineKind.Water, "They took my water at security.", "Hydration time.");
         }
 
-        // ---------- персонажи ----------
+        // ---------- characters ----------
 
-        /// <summary>Возвращает пассажиров: их гоняет табло вылетов.</summary>
+        /// <summary>Returns the passengers: the departures board makes them run.</summary>
         private static List<NpcController> BuildAirportNpcs(Transform player)
         {
             NpcProfile guard = GuardProfile(false);
@@ -309,7 +310,7 @@ namespace CorporateMeltdown.EditorTools
             NpcProfile passenger = PassengerProfile();
             NpcProfile worker = WorkerProfile();
 
-            // Первый охранник с начала дня обходит зал по кругу.
+            // The first guard walks around the hall from the start of the day.
             BuildNpc("Guard_Patrol",
                 new Vector3(-22.5f, 0f, AirNorthLaneZ),
                 new[]
@@ -320,7 +321,8 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 1.5f, 1.5f, 1.5f, 1.5f },
                 90f, GuardLook(), patrolGuard, player, label: "Otto - Airport security");
 
-            // Второй дремлет у досмотра, третий у дальнего выхода. Просыпаются от первого пранка или шума мотора.
+            // The second one dozes at security, the third at the far gate. The first prank or engine noise
+            // wakes them.
             BuildNpc("Guard_Lobby",
                 new Vector3(-18f, 0f, -7.4f),
                 new[]
@@ -340,7 +342,8 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 1.5f, 1f, 1f, 2f },
                 225f, GuardLook(), guard, player, label: "Greta - Gate security");
 
-            // Босс: кабинет, весь зал, стойка Gate B, кофе и обратно. Большую часть пути он на открытом месте.
+            // The boss: office, the whole hall, the Gate B desk, coffee and back. Most of the way is in the
+            // open.
             BuildNpc("Boss",
                 new Vector3(-20f, 0f, 9.4f),
                 new[]
@@ -352,14 +355,14 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 3f, 0.3f, 4f, 0.3f, 0.3f },
                 180f, BossLook(), boss, player, label: "Mr. Layover - BOSS");
 
-            // Дежурная по терминалу ругается, но не ловит.
+            // The terminal supervisor scolds but does not catch.
             BuildNpc("Supervisor",
                 new Vector3(-10.5f, 0f, -2f),
                 new[] { new Vector3(-10.5f, 0f, -2f), new Vector3(3.5f, 0f, 3f), new Vector3(3.5f, 0f, -2.4f) },
                 new[] { 4f, 3f, 3f },
                 0f, SecretaryLook(), supervisor, player, label: "Ms. Stamp - Terminal manager");
 
-            // Персонал: регистрация, стойка Gate B, сортировщик.
+            // Staff: check-in, the Gate B desk, the sorter.
             BuildNpc("Worker1", new Vector3(-21.4f, 0f, -13.9f), new[] { new Vector3(-21.4f, 0f, -13.9f) }, new[] { 1000000f }, 0f,
                 WorkerLook(0), worker, player, seated: true, label: "Nadia - Check-in");
             BuildNpc("Worker2", new Vector3(-17.9f, 0f, -13.9f), new[] { new Vector3(-17.9f, 0f, -13.9f) }, new[] { 1000000f }, 0f,
@@ -367,7 +370,7 @@ namespace CorporateMeltdown.EditorTools
             StandingWorker("Worker3", new Vector3(AirGateX[1], 0f, 15f), 180f, 1, "Faye - Gate agent", worker, player);
             StandingWorker("Worker4", new Vector3(13f, 0f, -12.9f), 180f, 6, "Mack - Baggage handler", worker, player);
 
-            // Пассажиры: шестеро ждут у выходов, двое бродят по залу.
+            // Passengers: six wait at the gates, two wander around the hall.
             var passengers = new List<NpcController>();
             string[] names = { "Susan - Gate A", "Greg - Gate A", "Lin - Gate B", "Pablo - Gate B", "Mrs. Birch - Gate C", "Tariq - Gate C" };
             for (int i = 0; i < names.Length; i++)
@@ -393,7 +396,7 @@ namespace CorporateMeltdown.EditorTools
             return passengers;
         }
 
-        /// <summary>Пассажиры одеты пёстро, по-отпускному, чтобы не путать их с персоналом.</summary>
+        /// <summary>Passengers wear bright holiday clothes so that they are not confused with the staff.</summary>
         private static HumanoidLook PassengerLook(int i)
         {
             Color[] shirts = { Col(0xff7f6b), Col(0x3fb8af), Col(0xffd166), Col(0x7d5fff), Col(0x6bcb77), Col(0xff9ff3), Col(0xf8f1e5), Col(0xe84a5f) };
@@ -410,7 +413,7 @@ namespace CorporateMeltdown.EditorTools
             };
         }
 
-        // ---------- данные уровня ----------
+        // ---------- level data ----------
 
         private static NpcProfile AirportBossProfile()
         {
@@ -451,7 +454,7 @@ namespace CorporateMeltdown.EditorTools
             return p;
         }
 
-        /// <summary>Пассажир: сидит или бродит, игрока не замечает, падение стоит немного.</summary>
+        /// <summary>A passenger: sits or wanders, does not notice the player, and a fall costs little.</summary>
         private static NpcProfile PassengerProfile()
         {
             NpcProfile p = Profile("Passenger");
@@ -513,7 +516,7 @@ namespace CorporateMeltdown.EditorTools
         private static PrankDefinition AirportPrank(string id, string title, string hint, Color accent)
         {
             PrankDefinition d = Prank(id + "_airport", title, hint, accent);
-            d.id = id; // тот же прогресс, что на других уровнях
+            d.id = id; // the same progress as in other levels
             Save(d);
             return d;
         }

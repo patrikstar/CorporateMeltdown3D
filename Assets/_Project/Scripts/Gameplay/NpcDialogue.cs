@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Реплики NPC: случайная болтовня, когда игрок проходит рядом, и ругань вместо поимки.
-    /// Показывает текст через SpeechBubble на том же объекте.
+    /// NPC lines: random chatter when the player passes by, and scolding instead of catching. The text is shown
+    /// by the SpeechBubble on the same object.
     /// </summary>
     public class NpcDialogue : MonoBehaviour
     {
@@ -44,14 +44,19 @@ namespace CorporateMeltdown.Gameplay
             if (speech != null) speech.Hide();
         }
 
-        /// <summary>Ругает игрока, а если он здесь свой (костюм этой компании), здоровается.</summary>
+        /// <summary>
+        /// Scolds the player, or greets them if they are an insider here (costume of this company).
+        /// </summary>
         public void SayScold(NpcRole role, float seconds)
         {
             string line = Disguise.PickLine(role, scoldPhrases, Disguise.IsWelcome ? 1f : 0.6f);
             if (line != null) Say(line, seconds);
         }
 
-        /// <summary>Если игрок рядом, иногда говорит случайную фразу. allowed = false, когда NPC не до разговоров.</summary>
+        /// <summary>
+        /// Sometimes says a random line if the player is near. allowed = false when the NPC has no time to
+        /// talk.
+        /// </summary>
         public void TryChatter(NpcRole role, Transform target, bool allowed)
         {
             if (!allowed || chatterPhrases == null || chatterPhrases.Length == 0 || target == null) return;

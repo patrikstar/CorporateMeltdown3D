@@ -5,9 +5,9 @@ using UnityEngine.SceneManagement;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Кнопка паузы в левом нижнем углу любого уровня и диалог «Выйти в меню?» с подтверждением.
-    /// Пока диалог открыт, игра стоит на паузе. Кнопка «Назад» на Android (Escape) тоже открывает диалог.
-    /// Создаётся автоматически в каждой сцене, кроме главного меню.
+    /// The pause button in the bottom left corner of every level and the "Leave to menu?" dialog. The game is
+    /// paused while the dialog is open. The Android Back button (Escape) opens it too. Created automatically in
+    /// every scene except the main menu.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
@@ -38,7 +38,9 @@ namespace CorporateMeltdown.Core
             new GameObject("PauseMenu").AddComponent<PauseMenu>();
         }
 
-        /// <summary>true, если тап попал в кнопку паузы или диалог открыт: игровой мир такой тап игнорирует.</summary>
+        /// <summary>
+        /// true if the tap hit the pause button or the dialog is open: the game world ignores such a tap.
+        /// </summary>
         public static bool ConsumesTap(Vector2 screenPosition)
         {
             if (active == null) return false;
@@ -64,7 +66,7 @@ namespace CorporateMeltdown.Core
             if (open) Time.timeScale = 1f;
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private bool ButtonVisible
         {
@@ -111,7 +113,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- логика ----------
+        // ---------- logic ----------
 
         private void Update()
         {
@@ -159,7 +161,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private void OnGUI()
         {

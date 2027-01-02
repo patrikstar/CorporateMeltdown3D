@@ -3,9 +3,9 @@ using UnityEngine;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Лента новостей компании справа: часы и фаза дня, активное событие с множителем, список новостей.
-    /// Панель сворачивается кнопкой NEWS; новые новости всплывают карточкой и считаются в бейдже.
-    /// Ночью есть кнопка «SKIP TO MORNING».
+    /// Company news feed on the right: the clock and the day phase, the active event with its multiplier, the
+    /// list of news. The NEWS button collapses the panel; fresh news pop up as a card and are counted in the
+    /// badge. At night there is a SKIP TO MORNING button.
     /// </summary>
     public class NewsFeedView : MonoBehaviour
     {
@@ -49,11 +49,12 @@ namespace CorporateMeltdown.Core
             toastUntil = Time.unscaledTime + 5f;
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private const float Gap = 8f;
 
-        // Часы и кнопка NEWS стоят столбиком слева от панели акций и вместе с ней одной высоты.
+        // The clock and the NEWS button form a column to the left of the stock panel, and together they are as
+        // tall as it.
         private static Rect ClockRect
         {
             get
@@ -84,7 +85,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Под чем висят лента и всплывающая новость.</summary>
+        /// <summary>What the feed and the pop-up news hang under.</summary>
         private static Rect FeedAnchor => IsNight ? SkipRect : HudView.StockRect;
 
         private static float FeedWidth => Mathf.Min(Screen.width * 0.46f, Screen.height * 0.62f);
@@ -97,7 +98,7 @@ namespace CorporateMeltdown.Core
                 Rect anchor = FeedAnchor;
                 float w = FeedWidth;
                 float y = anchor.yMax + Gap;
-                // Терминал взлома начинается на 0.56 высоты: лента не должна закрывать его кнопку CANCEL.
+                // The hacking terminal starts at 0.56 of the height: the feed must not cover its CANCEL button.
                 float bottom = H * (HackTerminal.IsOpen ? 0.545f : 0.63f);
                 return new Rect(anchor.xMax - w, y, w, bottom - y);
             }
@@ -113,7 +114,7 @@ namespace CorporateMeltdown.Core
             return open && PanelRect.Contains(gui);
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
@@ -144,7 +145,7 @@ namespace CorporateMeltdown.Core
             if (ClockRect.Contains(gui) || (open && PanelRect.Contains(gui))) consumedFrame = Time.frameCount;
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private void OnGUI()
         {
@@ -157,13 +158,11 @@ namespace CorporateMeltdown.Core
             float H = Screen.height;
             bool night = clock.IsNight;
 
-            // Часы.
             Rect cr = ClockRect;
             Color accent = night ? new Color(0.6f, 0.7f, 1f) : new Color(1f, 0.85f, 0.4f);
             UiKit.PanelOutlined(cr, new Color(0.07f, 0.08f, 0.12f, 0.9f), new Color(accent.r, accent.g, accent.b, 0.7f), 2f, cr.height * 0.4f);
             UiKit.Text(cr, Loc.F("Day {0}", clock.Day) + "   " + GameClock.Format(clock.MinuteOfDay) + (night ? "   " + Loc.T("NIGHT") : ""), Mathf.RoundToInt(H * 0.034f), accent);
 
-            // Кнопка NEWS с бейджем.
             Rect tr = ToggleRect;
             UiKit.PanelOutlined(tr, new Color(0.12f, 0.14f, 0.2f, 0.92f), new Color(1f, 1f, 1f, 0.25f), 2f, tr.height * 0.4f);
             UiKit.Text(tr, Loc.T("NEWS") + (open ? "  ▲" : "  ▼"), Mathf.RoundToInt(H * 0.03f), Color.white);
@@ -175,7 +174,6 @@ namespace CorporateMeltdown.Core
                 UiKit.Text(badge, unread.ToString(), Mathf.RoundToInt(H * 0.026f), Color.white);
             }
 
-            // Перемотка ночи.
             if (night)
             {
                 Rect sr = SkipRect;
@@ -216,7 +214,7 @@ namespace CorporateMeltdown.Core
             float y = p.y + pad;
             float w = p.width - pad * 2f;
 
-            // Активное или ближайшее событие.
+            // The active or the nearest event.
             NewsEvent ev = director.ActiveEvent;
             bool live = ev != null;
             if (ev == null) ev = director.NextEvent;
@@ -231,7 +229,7 @@ namespace CorporateMeltdown.Core
                 string head = live ? Loc.F("NOW: {0}  x{1}", ev.Title, ev.multiplier.ToString("0.#")) : Loc.F("NEXT {0}: {1}", GameClock.Format(ev.start), ev.Title);
                 UiKit.Text(new Rect(card.x + pad * 0.6f, card.y + fs * 0.2f, card.width - pad * 1.2f, fs * 1.5f), head, fs, c, TextAnchor.MiddleLeft);
 
-                // Полоска: идёт событие (до конца) или обратный отсчёт до начала.
+                // Bar: time left in the event, or the countdown to its start.
                 float frac = live ? Mathf.InverseLerp(ev.start, ev.end, clock.Absolute) : 1f - Mathf.Clamp01((ev.start - clock.Absolute) / 120f);
                 var bar = new Rect(card.x + pad * 0.6f, card.y + fs * 2.0f, card.width - pad * 1.2f, fs * 0.6f);
                 UiKit.Panel(bar, new Color(1f, 1f, 1f, 0.12f), bar.height * 0.5f);
@@ -243,7 +241,7 @@ namespace CorporateMeltdown.Core
                 y += h + pad * 0.7f;
             }
 
-            // Новости: новые сверху, сколько поместится.
+            // News: newest on top, as many as fit.
             var feed = director.Feed;
             for (int i = 0; i < feed.Count; i++)
             {

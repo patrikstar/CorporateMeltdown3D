@@ -1,5 +1,5 @@
 namespace CorporateMeltdown.Gameplay
 {
-    /// <summary>Жесты поверх базовой позы. Позы описаны в HumanoidAnimator.</summary>
+    /// <summary>Gestures over the base pose. The poses are described in HumanoidAnimator.</summary>
     public enum NpcGesture { None, Talk, Nod, Clap, Point, Facepalm, Laugh, HandsUp, Drink }
 }

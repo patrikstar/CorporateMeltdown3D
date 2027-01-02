@@ -4,10 +4,10 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Вилы погрузчика. Перед паллетой появляется кнопка LIFT. С грузом: на скорости THROW (коробки летят вперёд),
-    /// на месте SET DOWN (паллета перегораживает проход). Поднятый груз закрывает водителя от тех, кто впереди.
-    /// Паллету с полки стеллажа вилы достают сами: поднимаются к ней и тянут на себя, дальше нужно сдать назад.
-    /// Удар о шаткий штабель роняет его.
+    /// Forklift forks. The LIFT button appears in front of a pallet. With a load: THROW at speed (the boxes fly
+    /// forward), SET DOWN when standing (the pallet blocks the way). A raised load hides the driver from those
+    /// in front. The forks take a pallet from a rack shelf by themselves: they rise to it and pull it in, then
+    /// the player has to back up. Hitting a loose stack knocks it over.
     /// </summary>
     [RequireComponent(typeof(DriveableVehicle))]
     public class ForkliftForks : MonoBehaviour, IVehicleTool
@@ -16,13 +16,13 @@ namespace CorporateMeltdown.Gameplay
 
         private const float RaisedY = 0.35f;
         private const float LiftSpeed = 1.1f;
-        private const float DeckOnForks = 0.105f;    // на сколько паллета выше каретки
+        private const float DeckOnForks = 0.105f;    // how much higher the pallet is than the carriage
         private const float LoadedSpeed = 0.85f;
-        private const float GrabAhead = 2.5f;        // дальше этого от центра машины паллету не достать
+        private const float GrabAhead = 2.5f;        // a pallet further than this from the vehicle centre is out of reach
         private const float GrabAside = 0.8f;
-        private const float ShelfAside = 1.2f;       // на полке паллета одна на стеллаж, промахнуться нельзя
-        private const float RackAngle = 30f;         // к стеллажу надо встать почти прямо
-        private const float ReachSlack = 0.3f;       // машина уехала дальше этого, пока вилы поднимались: отмена
+        private const float ShelfAside = 1.2f;       // there is one pallet per rack shelf, it cannot be missed
+        private const float RackAngle = 30f;         // the vehicle must face the rack almost straight
+        private const float ReachSlack = 0.3f;       // the vehicle moved further than this while the forks were rising: cancel
         private const float StackRamSpeed = 2.5f;
 
         private static readonly Vector2 EmptyFront = new Vector2(0.35f, 0.2f);
@@ -30,16 +30,16 @@ namespace CorporateMeltdown.Gameplay
         private static readonly Collider[] Hits = new Collider[24];
 
         [SerializeField] private Transform carriage;
-        [SerializeField] private float loadAhead = 1.22f; // центр груза от центра машины
+        [SerializeField] private float loadAhead = 1.22f; // centre of the load from the centre of the vehicle
 
         private DriveableVehicle vehicle;
         private CargoPallet load;
-        private CargoPallet released; // только что поставлена: вилы ещё под ней
+        private CargoPallet released; // just set down: the forks are still under it
         private CargoPallet near;
-        private CargoPallet reaching; // на полке, вилы к ней поднимаются
+        private CargoPallet reaching; // on a shelf, the forks are rising to it
         private Vector3 reachFrom;
-        private Collider openRack;    // стеллаж, из которого груз ещё не выехал
-        private bool settled = true;  // груз у мачты, вилы можно опускать
+        private Collider openRack;    // the rack the load has not left yet
+        private bool settled = true;  // the load is at the mast, the forks may go down
         private bool noticed;
 
         public bool IsLoaded => load != null;
@@ -173,8 +173,8 @@ namespace CorporateMeltdown.Gameplay
         }
 
         /// <summary>
-        /// Поставленная паллета ещё на вилах: назад из-под неё выехать можно, вперёд нельзя.
-        /// Так же и со стеллажом, пока груз не выехал из него.
+        /// A pallet that was set down is still on the forks: the vehicle can back out from under it but not go
+        /// forward. The same with a rack until the load has left it.
         /// </summary>
         public bool Owns(Collider other)
         {
@@ -215,7 +215,7 @@ namespace CorporateMeltdown.Gameplay
             return Quaternion.Inverse(transform.rotation) * (p.transform.position - transform.position);
         }
 
-        /// <summary>Поднятый груз не должен оказаться в стене: машина не смогла бы сдвинуться.</summary>
+        /// <summary>A raised load must not end up inside a wall: the vehicle could not move.</summary>
         private bool HasRoomFor(CargoPallet pallet)
         {
             int n = FindAroundLoad();
@@ -236,7 +236,7 @@ namespace CorporateMeltdown.Gameplay
             return false;
         }
 
-        /// <summary>Что стоит там, где едет груз. Складывает в Hits.</summary>
+        /// <summary>What is in the way of the load. Puts it into Hits.</summary>
         private int FindAroundLoad()
         {
             Vector3 center = transform.position + transform.forward * (vehicle.HalfSize.y + LoadedFront.y * 0.5f) + Vector3.up * 0.55f;

@@ -15,10 +15,9 @@ using Object = UnityEngine.Object;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Меню CorporateMeltdown -> Take README Screenshots.
-    /// Сам запускает Play, проходит по сценам, сохраняет картинку Game view (вместе с HUD и IMGUI)
-    /// в docs/screenshots и выходит из Play. Прогресс игрока (PlayerPrefs) не меняет:
-    /// пранки здесь не засчитываются, а падение акций показывается только в этом запуске.
+    /// Menu CorporateMeltdown -> Take README Screenshots. Starts Play, goes through the scenes, saves the Game
+    /// view (with the HUD and IMGUI) to docs/screenshots and leaves Play. It does not change the player's
+    /// progress (PlayerPrefs): pranks are not recorded here, and the stock drop is shown only in this run.
     /// </summary>
     [InitializeOnLoad]
     public static class ReadmeScreenshots
@@ -27,7 +26,7 @@ namespace CorporateMeltdown.EditorTools
         private const string OutputFolder = "docs/screenshots";
         private const string TempFolder = "Temp/ReadmeScreenshots";
 
-        // SessionState переживает перезагрузку домена при входе в Play.
+        // SessionState survives the domain reload on entering Play.
         private const string ActiveKey = "ReadmeScreenshots.Active";
         private const string StartSceneKey = "ReadmeScreenshots.PreviousStartScene";
 
@@ -97,7 +96,7 @@ namespace CorporateMeltdown.EditorTools
             }
         }
 
-        // ---------- ход съёмки ----------
+        // ---------- capture flow ----------
 
         private static void Begin()
         {
@@ -107,7 +106,7 @@ namespace CorporateMeltdown.EditorTools
             failed.Clear();
             current = null;
             DebugPanel.Hidden = true;
-            Loc.UseForThisRun(Language.English); // README на английском, даже если в редакторе выбран другой язык
+            Loc.UseForThisRun(Language.English); // the README is in English even if the editor uses another language
             Directory.CreateDirectory(OutputFolder);
             Directory.CreateDirectory(TempFolder);
 
@@ -127,7 +126,7 @@ namespace CorporateMeltdown.EditorTools
             shots.Enqueue(new KeyValuePair<string, IEnumerator>(name, steps));
         }
 
-        /// <summary>Один шаг за обновление редактора. Ошибка в одном кадре не мешает снять остальные.</summary>
+        /// <summary>One step per editor update. An error in one shot does not stop the others.</summary>
         private static void Tick()
         {
             if (!EditorApplication.isPlaying || EditorApplication.isPaused) return;
@@ -172,7 +171,7 @@ namespace CorporateMeltdown.EditorTools
             EditorApplication.ExitPlaymode();
         }
 
-        // ---------- кадры ----------
+        // ---------- shots ----------
 
         private static IEnumerator MenuShot()
         {
@@ -195,7 +194,7 @@ namespace CorporateMeltdown.EditorTools
             yield return Capture();
         }
 
-        /// <summary>Офис: игрок стоит рядом с сотрудником, который только что поскользнулся.</summary>
+        /// <summary>Office: the player stands next to an employee who has just slipped.</summary>
         private static IEnumerator OfficeShot()
         {
             yield return OpenOffice();
@@ -216,7 +215,7 @@ namespace CorporateMeltdown.EditorTools
             yield return Capture();
         }
 
-        /// <summary>Игрок за офисным компьютером, открыта мини-игра на память.</summary>
+        /// <summary>The player at an office computer with the memory mini-game open.</summary>
         private static IEnumerator HackingShot()
         {
             yield return OpenOffice();
@@ -226,13 +225,13 @@ namespace CorporateMeltdown.EditorTools
             Player().Sit(seat);
             yield return Wait(1f);
 
-            // Без колбэка: результат мини-игры никуда не записывается.
+            // No callback: the result of the mini-game is not recorded.
             HackTerminal.OpenMemory("COPYING DATA", 3, 2, 2, null);
-            yield return Wait(1.4f); // первая кнопка последовательности горит
+            yield return Wait(1.4f); // the first button of the sequence is lit
             yield return Capture();
         }
 
-        /// <summary>Сотрудники собрались на событие дня.</summary>
+        /// <summary>The staff have gathered for the event of the day.</summary>
         private static IEnumerator EventShot()
         {
             yield return OpenOffice();
@@ -253,7 +252,7 @@ namespace CorporateMeltdown.EditorTools
             yield return Capture();
         }
 
-        // ---------- помощники ----------
+        // ---------- helpers ----------
 
         private static IEnumerator OpenApartment()
         {
@@ -270,7 +269,8 @@ namespace CorporateMeltdown.EditorTools
             GameManager.ResetLives();
             yield return Load(SceneNames.Office);
 
-            // Сотрудники не ловят игрока, иначе поверх кадра появится «CAUGHT!». Меняется только запущенная сцена.
+            // The staff must not catch the player, otherwise "CAUGHT!" covers the shot. Only the running scene
+            // changes.
             foreach (NpcController npc in NpcController.All)
             {
                 var so = new SerializedObject(npc);
@@ -289,7 +289,7 @@ namespace CorporateMeltdown.EditorTools
             int frame = Time.frameCount;
             while (Time.frameCount < frame + 3) yield return null;
 
-            // Случайный клик по окну не должен вмешаться в съёмку.
+            // A random click on the window must not interfere with the capture.
             var input = Object.FindAnyObjectByType<GameInput>();
             if (input != null) input.enabled = false;
         }
@@ -313,7 +313,7 @@ namespace CorporateMeltdown.EditorTools
                 yield return null;
             }
 
-            yield return Wait(0.3f); // файл дописывается
+            yield return Wait(0.3f); // the file is still being written
             File.Copy(temp, OutputFolder + "/" + current + ".png", true);
             saved.Add(current);
         }
@@ -331,7 +331,7 @@ namespace CorporateMeltdown.EditorTools
             Player().GetComponent<NavMeshAgent>().Warp(position);
         }
 
-        /// <summary>Сотрудник, который идёт по open space (не у дальних стен).</summary>
+        /// <summary>An employee who walks around the open space (not by the far walls).</summary>
         private static NpcController WalkingRunner()
         {
             foreach (NpcController npc in NpcController.All)
@@ -344,7 +344,7 @@ namespace CorporateMeltdown.EditorTools
             return null;
         }
 
-        /// <summary>Свободный стул у компьютера, ближайший к центру офиса.</summary>
+        /// <summary>The free chair at a computer that is closest to the centre of the office.</summary>
         private static Seat FreeComputerSeat()
         {
             Seat best = null;

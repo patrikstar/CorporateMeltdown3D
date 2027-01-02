@@ -6,9 +6,10 @@ namespace CorporateMeltdown.Core
     public enum Language { English, Ukrainian, Polish, Spanish }
 
     /// <summary>
-    /// Перевод текстов. Ключ: сама английская фраза, поэтому код, ассеты и сцены хранят английский текст,
-    /// а перевод подставляется при показе и сцены пересобирать не нужно. Таблица: Resources/Strings.txt,
-    /// колонки через табуляцию (en, uk, pl, es), перенос строки пишется как \n. Фраза без перевода остаётся английской.
+    /// Text translation. The key is the English phrase itself, so code, assets and scenes keep English text,
+    /// the translation is substituted when it is shown, and scenes do not need to be rebuilt. The table is
+    /// Resources/Strings.txt with tab-separated columns (en, uk, pl, es); a line break is written as \n. A
+    /// phrase without a translation stays in English.
     /// </summary>
     public static class Loc
     {
@@ -23,7 +24,10 @@ namespace CorporateMeltdown.Core
         private static bool loaded;
         private static Language current;
 
-        /// <summary>Язык игры. Пока игрок не выбрал сам, берётся язык телефона, а если его нет в списке, английский.</summary>
+        /// <summary>
+        /// Game language. Until the player picks one, it is the phone's language, or English if that one is not
+        /// in the list.
+        /// </summary>
         public static Language Current
         {
             get
@@ -46,7 +50,7 @@ namespace CorporateMeltdown.Core
             table.Clear();
         }
 
-        /// <summary>Название языка на нём самом.</summary>
+        /// <summary>The name of the language in that language.</summary>
         public static string NameOf(Language language)
         {
             return Names[(int)language];
@@ -57,20 +61,25 @@ namespace CorporateMeltdown.Core
             return Codes[(int)language];
         }
 
-        /// <summary>Включает язык до конца запуска, не меняя выбор игрока (например, для скриншотов README).</summary>
+        /// <summary>
+        /// Sets the language until the end of this run without changing the player's choice (for example, for
+        /// README screenshots).
+        /// </summary>
         public static void UseForThisRun(Language language)
         {
             Load(language);
         }
 
-        /// <summary>Перевод фразы на текущий язык.</summary>
+        /// <summary>Translates a phrase into the current language.</summary>
         public static string T(string english)
         {
             if (string.IsNullOrEmpty(english) || Current == Language.English) return english;
             return table.TryGetValue(english, out string translated) ? translated : english;
         }
 
-        /// <summary>Перевод шаблона с подстановками {0}, {1}... Сами значения, если это фразы, переводит вызывающий.</summary>
+        /// <summary>
+        /// Translates a template with {0}, {1}... If the values are phrases, the caller translates them.
+        /// </summary>
         public static string F(string english, params object[] args)
         {
             return string.Format(T(english), args);
@@ -100,7 +109,7 @@ namespace CorporateMeltdown.Core
             var asset = Resources.Load<TextAsset>(TableName);
             if (asset == null)
             {
-                Debug.LogError("Нет таблицы переводов Resources/" + TableName + ".txt");
+                Debug.LogError("Missing translation table Resources/" + TableName + ".txt");
                 return;
             }
 

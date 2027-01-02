@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Окно шкафа со снаряжением в квартире: выбор предметов, которые игрок возьмёт на уровень.
-    /// В сумке ограниченное число слотов (Loadout.Slots). Тап по карточке кладёт предмет в сумку или достаёт.
+    /// The gear closet window in the apartment: picking the items for the level. The bag has a limited number
+    /// of slots (Loadout.Slots). A tap on a card puts the item into the bag or takes it out.
     /// </summary>
     public class StashViewer : MonoBehaviour
     {
@@ -73,7 +73,7 @@ namespace CorporateMeltdown.Core
             return null;
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private static Rect Card
         {
@@ -103,7 +103,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
@@ -131,7 +131,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private void OnGUI()
         {
@@ -152,7 +152,7 @@ namespace CorporateMeltdown.Core
             int n = Loadout.Available.Length;
             for (int i = 0; i < n; i++) DrawItemCard(ItemCard(i, n), Loadout.Available[i]);
 
-            // Сообщение, например «сумка полна».
+            // A message, for example "the bag is full".
             if (!string.IsNullOrEmpty(message) && Time.unscaledTime < messageUntil)
             {
                 UiKit.Text(new Rect(card.x, card.y + H * 0.64f, card.width, H * 0.06f), Loc.T(message),

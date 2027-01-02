@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CorporateMeltdown.EditorTools
 {
-    /// <summary>Одна команда: пересобирает все сцены игры и обновляет Always Included Shaders.</summary>
+    /// <summary>One command that rebuilds all game scenes and updates Always Included Shaders.</summary>
     public static class BuildAllScenes
     {
         [MenuItem("CorporateMeltdown/Build ALL Scenes %#&b")]

@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Выбор костюма в квартире. Панель внизу экрана, чтобы персонаж был виден: костюм применяется сразу.
-    /// Закрытые костюмы показывают, что нужно сделать для открытия.
+    /// Costume picker in the apartment. The panel is at the bottom so that the character stays visible: the
+    /// costume is applied at once. Locked costumes show what unlocks them.
     /// </summary>
     public class WardrobeViewer : MonoBehaviour
     {
@@ -16,7 +16,7 @@ namespace CorporateMeltdown.Core
         private bool open;
         private readonly bool[] isNew = new bool[Costumes.All.Length];
 
-        /// <summary>В гардеробе есть костюм, которого игрок ещё не видел.</summary>
+        /// <summary>The wardrobe has a costume the player has not seen yet.</summary>
         public static bool HasNew => active != null && System.Array.IndexOf(active.isNew, true) >= 0;
 
         public static bool IsOpen => active != null && active.open;
@@ -133,7 +133,7 @@ namespace CorporateMeltdown.Core
             CompanyDefinition job = ApartmentFlow.Target;
             int fits = Costumes.ForCompany(job);
 
-            // Что выбранный костюм даёт на завтрашней работе.
+            // What the selected costume gives in tomorrow's job.
             float infoX = p.x + H * 0.29f;
             UiKit.Text(new Rect(infoX, p.y + H * 0.012f, done.x - H * 0.02f - infoX, H * 0.055f), Disguise.Describe(Costumes.All[selected], job),
                 Mathf.RoundToInt(H * 0.023f), selected == fits ? FitColor : new Color(0.82f, 0.85f, 0.92f), TextAnchor.MiddleLeft, false, true);
@@ -149,7 +149,7 @@ namespace CorporateMeltdown.Core
 
         private static readonly Color FitColor = new Color(0.45f, 1f, 0.55f);
 
-        /// <summary>Плашка на верхней кромке карточки.</summary>
+        /// <summary>A badge on the top edge of a card.</summary>
         private static void DrawBadge(Rect card, string text, Color color)
         {
             float H = Screen.height;
@@ -169,7 +169,7 @@ namespace CorporateMeltdown.Core
             Color outline = selected ? new Color(0.45f, 1f, 0.55f) : new Color(1f, 1f, 1f, 0.15f);
             UiKit.PanelOutlined(r, selected ? new Color(0.13f, 0.2f, 0.17f, 0.98f) : new Color(0.1f, 0.11f, 0.16f, 0.98f), outline, 3f, H * 0.02f);
 
-            // Образец: цвета рубашки, штанов и аксессуара.
+            // Swatch: colours of the shirt, trousers and accessory.
             float sw = r.width * 0.22f;
             float sy = r.y + r.height * 0.08f;
             float a = unlocked ? 1f : 0.25f;

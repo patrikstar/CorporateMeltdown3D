@@ -6,12 +6,11 @@ using UnityEngine.InputSystem;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// «Хакерский терминал»: панель внизу экрана с тремя режимами.
-    /// Memory: повтори последовательность цветных кнопок (мини-игра для крафта флешки дома и копирования данных в офисе).
-    /// Progress: шкала загрузки (вирус с флешки заливается в компьютер).
-    /// Choice: до трёх карточек на выбор (какое письмо разослать). Результат: номер карточки.
-    /// Панель не закрывает персонажа и не ставит игру на паузу. Результат приходит в колбэк:
-    /// число ошибок (0 и больше) при успехе, -1 при провале или отмене.
+    /// The "hacking terminal": a panel at the bottom of the screen with three modes. Memory: repeat a sequence
+    /// of coloured buttons (crafting a flash drive at home, copying data in the office). Progress: a loading
+    /// bar (the virus is uploaded to a computer). Choice: up to three cards to pick from (which email to send),
+    /// the result is the card index. The panel does not cover the character and does not pause the game. The
+    /// callback gets the number of mistakes (0 or more) on success, -1 on failure or cancel.
     /// </summary>
     public class HackTerminal : MonoBehaviour
     {
@@ -51,7 +50,6 @@ namespace CorporateMeltdown.Core
         private string prompt;
         private string[] options, notes;
 
-        // Результат.
         private int resultValue;
         private string resultText;
         private float resultUntil;
@@ -72,7 +70,7 @@ namespace CorporateMeltdown.Core
             return active;
         }
 
-        /// <summary>Мини-игра на память. Колбэк: число ошибок при успехе или -1.</summary>
+        /// <summary>Memory mini-game. Callback: number of mistakes on success, or -1.</summary>
         public static void OpenMemory(string title, int rounds, int startLength, int maxMistakes, Action<int> onDone)
         {
             HackTerminal t = Ensure();
@@ -87,7 +85,9 @@ namespace CorporateMeltdown.Core
             t.phaseUntil = Time.time + 0.9f;
         }
 
-        /// <summary>Шкала загрузки на заданное число секунд. Колбэк: 0 при успехе или -1 при отмене.</summary>
+        /// <summary>
+        /// A loading bar for the given number of seconds. Callback: 0 on success, or -1 on cancel.
+        /// </summary>
         public static void OpenProgress(string title, float seconds, Action<int> onDone, string doneText = "VIRUS UPLOADED")
         {
             HackTerminal t = Ensure();
@@ -99,7 +99,9 @@ namespace CorporateMeltdown.Core
             t.phase = Phase.Input;
         }
 
-        /// <summary>Выбор из карточек: заголовок и пояснение к каждой. Колбэк: номер карточки или -1 при отмене.</summary>
+        /// <summary>
+        /// A choice of cards with a title and a note on each. Callback: card index, or -1 on cancel.
+        /// </summary>
         public static void OpenChoice(string title, string prompt, string[] options, string[] notes, Action<int> onDone)
         {
             HackTerminal t = Ensure();
@@ -133,7 +135,7 @@ namespace CorporateMeltdown.Core
             if (active == this) active = null;
         }
 
-        // ---------- логика ----------
+        // ---------- logic ----------
 
         private void Close(int result)
         {
@@ -166,7 +168,7 @@ namespace CorporateMeltdown.Core
         {
             if (!open) return;
 
-            // Игра закончилась (поймали) или игрок отменил.
+            // The game ended (caught) or the player cancelled.
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying)
             {
                 Close(-1);
@@ -224,7 +226,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private static Rect Panel
         {
@@ -265,7 +267,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
@@ -328,7 +330,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private string StatusText()
         {

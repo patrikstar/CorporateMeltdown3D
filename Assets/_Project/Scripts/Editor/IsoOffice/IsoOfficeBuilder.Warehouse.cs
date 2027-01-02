@@ -10,28 +10,29 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Уровень «Big Box Logistics»: склад 44x30,4. Сверху кабинет босса, комната отдыха и упаковка с конвейером,
-    /// посередине три ряда стеллажей, снизу лобби, учётный отдел и зарядка погрузчиков, справа погрузочная зона.
-    /// Стеллажи закрывают охране обзор. Один охранник патрулирует периметр с самого начала,
-    /// второй просыпается после первого пранка, по внутренним проходам ездит погрузчик.
-    /// Второй погрузчик стоит на зарядке: за него может сесть игрок.
+    /// The "Big Box Logistics" level: a 44x30.4 warehouse. At the top the boss's office, a break room and
+    /// packing with a conveyor, in the middle three rows of racks, at the bottom the lobby, accounting and
+    /// forklift charging, on the right the loading area. Racks block the guards' view. One guard patrols the
+    /// perimeter from the very start, the second wakes up after the first prank, and a forklift drives through
+    /// the inner aisles. Another forklift is charging: the player can drive it.
     /// </summary>
     public static partial class IsoOfficeBuilder
     {
         private const string WarehousePath = "Assets/_Project/Scenes/Warehouse.unity";
 
         private const float WhHalfX = 22f;
-        private const float WhHalfZ = 14f;      // задняя стена
-        private const float WhFrontZ = -16.4f;  // передняя стена
+        private const float WhHalfZ = 14f;      // back wall
+        private const float WhFrontZ = -16.4f;  // front wall
 
-        private const float WhRoomsZ = 5f;     // линия дверей верхних комнат
-        private const float WhLowerZ = -10.9f; // линия нижних комнат
+        private const float WhRoomsZ = 5f;     // door line of the top rooms
+        private const float WhLowerZ = -10.9f; // line of the bottom rooms
         private const float WhCorridorZ = 3.5f;
         private const float WhAisleNorthZ = -0.83f;
         private const float WhAisleSouthZ = -5.08f;
         private const float WhLowerAisleZ = -9.3f;
 
-        // Стеллажи: три ряда по три. Между рядами 3,15 м: погрузчик с паллетой разворачивается, поперечные проходы 2,6 м.
+        // Racks: three rows of three. There are 3.15 m between rows, so a forklift with a pallet can turn;
+        // cross aisles are 2.6 m.
         private const float WhRackLength = 6.4f;
         private static readonly float[] WhRackX = { -15.5f, -6.5f, 2.5f };
         private static readonly float[] WhRackZ = { 1.3f, -2.95f, -7.2f };
@@ -46,7 +47,7 @@ namespace CorporateMeltdown.EditorTools
         private static readonly Vector3 WhWetSign = new Vector3(11.8f, 0.7f, -15f);
         private static readonly Vector3 WhForklift = new Vector3(6.2f, 0f, -14f);
 
-        // Паллеты для вил: первая рядом с погрузчиком, остальные в погрузочной зоне.
+        // Pallets for the forks: the first one is next to the forklift, the rest are in the loading area.
         private static readonly Vector3[] WhCargo =
         {
             new Vector3(9.4f, 0f, -12.6f), new Vector3(21f, 0f, -3f), new Vector3(20.8f, 0f, -15.5f), new Vector3(16.8f, 0f, -15.6f)
@@ -57,7 +58,7 @@ namespace CorporateMeltdown.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("Выйди из Play, потом запускай сборку сцены.");
+                Debug.LogWarning("Leave Play mode first, then build the scene.");
                 return;
             }
 
@@ -94,7 +95,7 @@ namespace CorporateMeltdown.EditorTools
             Debug.Log("Warehouse built: " + WarehousePath);
         }
 
-        // ---------- стены и пол ----------
+        // ---------- walls and floor ----------
 
         private static void BuildWarehouseShell()
         {
@@ -105,32 +106,33 @@ namespace CorporateMeltdown.EditorTools
             Rug("Rug_Lobby", -17.5f, -13.65f, 8.8f, 5.3f, rugLobby);
             Rug("Rug_Inventory", -6f, -13.65f, 13.8f, 5.3f, rugConf);
 
-            // Внешние стены: задние (z=14, x=22) высокие, передние низкие; вход слева в лобби.
+            // Outer walls: the back ones (z=14, x=22) are high, the front ones are low; the entrance is on the
+            // left, into the lobby.
             Wall("OuterBack_Z", -WhHalfX, WhHalfZ, WhHalfX, WhHalfZ, Tall, wallMat);
             Wall("OuterBack_X", WhHalfX, WhFrontZ, WhHalfX, WhHalfZ, Tall, wallMat);
             Wall("OuterFront_Z", -WhHalfX, WhFrontZ, WhHalfX, WhFrontZ, Low, lowMat);
             Wall("OuterFront_X_A", -WhHalfX, WhFrontZ, -WhHalfX, WhExit.z - 1.2f, Low, lowMat);
             Wall("OuterFront_X_B", -WhHalfX, WhExit.z + 1.2f, -WhHalfX, WhHalfZ, Low, lowMat);
 
-            // Верхний ряд: стеклянный кабинет босса и комната отдыха. Упаковка открыта в зал.
+            // Top row: the boss's glass office and the break room. Packing is open to the hall.
             WallX("Boss_Front", WhRoomsZ, -WhHalfX, -13f, new[] { -17.5f }, Tall, glassMat);
             Wall("Boss_Side", -13f, WhRoomsZ, -13f, WhHalfZ, Tall, glassMat);
             WallX("Break_Front", WhRoomsZ, -13f, -3f, new[] { -8f }, Divider, lowMat);
             Wall("Break_Side", -3f, WhRoomsZ, -3f, WhHalfZ, Divider, lowMat);
 
-            // Нижний ряд: учётный отдел. Лобби и зарядка открыты.
+            // Bottom row: accounting. The lobby and charging are open.
             WallX("Inventory_Front", WhLowerZ, -13f, 1f, new[] { -6f }, Divider, lowMat);
             Wall("Lobby_Side", -13f, WhFrontZ, -13f, WhLowerZ, Divider, lowMat);
             Wall("Inventory_Side", 1f, WhFrontZ, 1f, WhLowerZ, Divider, lowMat);
         }
 
-        // ---------- зал со стеллажами ----------
+        // ---------- hall with racks ----------
 
         private static void BuildWarehouseHall()
         {
             var rng = new System.Random(21);
 
-            // В каждом втором стеллаже на верхнем ярусе стоит паллета, которую можно снять вилами с любой стороны.
+            // Every second rack has a pallet on the top level that the forks can take from either side.
             for (int row = 0; row < WhRackZ.Length; row++)
             {
                 for (int i = 0; i < WhRackX.Length; i++)
@@ -142,14 +144,14 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Разметка: коридор вдоль комнат и полосы, по которым ездит погрузчик.
+            // Floor marking: the corridor along the rooms and the lanes where the forklift drives.
             FloorLine("Lane_Corridor", -1f, 4.85f, 41f, 0.1f);
             foreach (float z in new[] { WhAisleNorthZ, WhAisleSouthZ })
                 foreach (float side in new[] { -1.2f, 1.2f })
                     FloorLine("Lane_Forklift", -2f, z + side, 33f, 0.08f);
         }
 
-        // ---------- комнаты ----------
+        // ---------- rooms ----------
 
         private static void BuildWarehouseBossOffice()
         {
@@ -164,7 +166,7 @@ namespace CorporateMeltdown.EditorTools
             Plant(new Vector3(-21.2f, 0f, 13.2f));
             Plant(new Vector3(-13.8f, 0f, 13.2f));
 
-            // График отгрузок на задней стене.
+            // Shipping chart on the back wall.
             Deco("ShippingBoard", new Vector3(-20.6f, 1.75f, 13.87f), new Vector3(1.8f, 1.1f, 0.06f), 0xf4f4ef);
             int[] bars = { 0x4f8fd9, 0xf0ad4e, 0xd9534f };
             for (int i = 0; i < bars.Length; i++)
@@ -192,7 +194,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildWarehousePacking()
         {
-            // Упаковочные столы за конвейером, четвёртый свободен.
+            // Packing tables behind the conveyor, the fourth one is free.
             foreach (float x in new[] { 2f, 6.5f, 11f, 15.5f })
             {
                 Box("PackingDesk", new Vector3(x, 0.375f, 11.6f), new Vector3(1.8f, 0.75f, 0.9f), deskMat);
@@ -200,7 +202,7 @@ namespace CorporateMeltdown.EditorTools
                 Chair(new Vector3(x, 0f, 12.4f), 180f);
             }
 
-            // Рулоны упаковочной бумаги у задней стены.
+            // Rolls of packing paper by the back wall.
             int[] rolls = { 0xb98b5b, 0xe8dcc0, 0x9b7b5a };
             for (int i = 0; i < rolls.Length; i++)
                 Cylinder("PaperRoll", new Vector3(19.2f + i * 0.7f, 0f, 13.4f), 0.28f, 1.1f, ColorMat(Col(rolls[i])));
@@ -210,14 +212,14 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildWarehouseLowerRooms()
         {
-            // Лобби.
+            // Lobby.
             Box("LobbySofa", new Vector3(-16.5f, 0.25f, -15.7f), new Vector3(3f, 0.5f, 0.9f), partMat);
             AddSeat(new Vector3(-17.2f, 0f, -15.6f), 0f, SeatKind.Sofa, 0.05f);
             AddSeat(new Vector3(-15.8f, 0f, -15.6f), 0f, SeatKind.Sofa, 0.05f);
             Plant(new Vector3(-21.2f, 0f, -15.6f));
             Plant(new Vector3(-13.8f, 0f, -15.6f));
 
-            // Учётный отдел.
+            // Accounting.
             foreach (float x in new[] { -11.2f, -7.8f, -4.4f, -1f })
             {
                 Box("InventoryDesk", new Vector3(x, 0.375f, -14.9f), new Vector3(1.8f, 0.75f, 0.9f), deskMat);
@@ -226,7 +228,8 @@ namespace CorporateMeltdown.EditorTools
                 Chair(new Vector3(x, 0f, -14.1f), 180f);
             }
 
-            // Зарядка: два погрузчика (за правый можно сесть), зарядные шкафы, тележка и уголок уборщика.
+            // Charging: two forklifts (the right one can be driven), charging cabinets, a cart and the
+            // janitor's corner.
             BuildPlayerForklift(WhForklift, 0f);
             foreach (float x in new[] { 3.4f, WhForklift.x })
             {
@@ -252,10 +255,10 @@ namespace CorporateMeltdown.EditorTools
             var rng = new System.Random(9);
 
             DockGate(-10.5f, false);
-            DockGate(-5.5f, true); // открыта: отсюда вошёл игрок
+            DockGate(-5.5f, true); // open: the player came in from here
             DockGate(-0.5f, false);
 
-            // Паллеты у стены между воротами и по углам, проходы остаются свободными.
+            // Pallets by the wall between the gates and in the corners, the aisles stay free.
             Pallet(new Vector3(21f, 0f, -8f), 90f, 3, rng);
             Pallet(new Vector3(21f, 0f, 2.4f), 90f, 3, rng);
             for (int i = 0; i < WhCargo.Length; i++) BuildCargoPallet(WhCargo[i], i == 1 ? 90f : 0f, rng);
@@ -263,7 +266,7 @@ namespace CorporateMeltdown.EditorTools
             FloorLine("DockEdge", 13.2f, -5.7f, 0.12f, 20.8f);
         }
 
-        // ---------- пранки и точки для NPC ----------
+        // ---------- pranks and NPC points ----------
 
         private static void BuildWarehouseTargets()
         {
@@ -283,9 +286,9 @@ namespace CorporateMeltdown.EditorTools
                 new[] { "Security runs to the top right corner.", "Security runs to the loading dock.", "Security runs to the boss's office." },
                 new[] { new Vector3(18f, 0f, 10f), new Vector3(17f, 0f, -9f), new Vector3(-17.5f, 0f, 6.8f) });
 
-            // Кофемашина: соль игрок приносит с собой из квартиры.
+            // Coffee machine: the player brings the salt from the apartment.
             BuildCoffeeTarget(WhCoffee);
-            // Пожарная кнопка на правой стене у упаковки.
+            // Fire alarm button on the right wall by packing.
             BuildFireAlarm(WhHalfX, WhFireAlarm.z, new Vector3(-19.4f, 0f, -13.4f));
 
             AddVenue("Kitchen", new Vector3(-8f, 0f, 10.7f), VenueKind.Kitchen, 1.5f);
@@ -296,7 +299,7 @@ namespace CorporateMeltdown.EditorTools
             AddRoutinePoint("Cooler", new Vector3(-4.5f, 0f, 10.6f), RoutineKind.Water, "Hydration time.", "Lifting makes me thirsty.");
         }
 
-        // ---------- персонажи ----------
+        // ---------- characters ----------
 
         private static void BuildWarehouseNpcs(Transform player)
         {
@@ -307,7 +310,7 @@ namespace CorporateMeltdown.EditorTools
             NpcProfile runner = RunnerProfile();
             NpcProfile driver = ForkliftDriverProfile();
 
-            // Первый охранник не спит с самого начала: обходит стеллажи по периметру.
+            // The first guard is awake from the very start: walks around the racks along the perimeter.
             BuildNpc("Guard_Patrol",
                 new Vector3(-20.5f, 0f, WhCorridorZ),
                 new[]
@@ -318,7 +321,7 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 1.5f, 1.5f, 1.5f, 1.5f },
                 90f, GuardLook(), patrolGuard, player, label: "Vera - Security");
 
-            // Второй дремлет у ворот и после первого пранка обходит погрузочную зону.
+            // The second one dozes at the gates and patrols the loading area after the first prank.
             BuildNpc("Guard",
                 new Vector3(19f, 0f, 3.4f),
                 new[]
@@ -329,7 +332,7 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 1.5f, 1.5f, 1.5f, 1.5f },
                 270f, GuardLook(), guard, player, label: "Rocco - Security");
 
-            // Босс: кабинет, весь верхний коридор, пульт конвейера, кофе и обратно.
+            // The boss: office, the whole top corridor, conveyor console, coffee and back.
             BuildNpc("Boss",
                 new Vector3(-17.5f, 0f, 7.3f),
                 new[]
@@ -343,7 +346,7 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
                 0f, BossLook(), boss, player, label: "Mr. Crane - BOSS");
 
-            // Упаковщики и учётчики за столами (не замечают игрока).
+            // Packers and accountants at their desks (do not notice the player).
             Vector3[] seats =
             {
                 new Vector3(2f, 0f, 12.4f), new Vector3(6.5f, 0f, 12.4f), new Vector3(11f, 0f, 12.4f),
@@ -357,7 +360,7 @@ namespace CorporateMeltdown.EditorTools
                 BuildNpc("Worker" + (i + 1), seats[i], new[] { seats[i] }, new[] { 1000000f }, 180f,
                     WorkerLook(i), worker, player, seated: true, label: labels[i]);
 
-            // Комплектовщик носит заказы от нижнего прохода к упаковке.
+            // The picker carries orders from the bottom aisle to packing.
             BuildNpc("Runner_Picker",
                 new Vector3(4f, 0f, 6.6f),
                 new[]
@@ -368,7 +371,7 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 4f, 0.2f, 0.2f, 3f, 0.2f, 0.2f },
                 180f, RunnerLook(0), runner, player, label: "Tom - Picker");
 
-            // Приёмщица ходит между воротами и комнатой отдыха.
+            // The receiving clerk walks between the gates and the break room.
             BuildNpc("Runner_Receiver",
                 new Vector3(16.5f, 0f, -8f),
                 new[]
@@ -379,7 +382,7 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 4f, 0.2f, 0.2f, 4f, 0.2f, 0.2f },
                 0f, RunnerLook(1), runner, player, label: "Lena - Receiving");
 
-            // Погрузчик: туда по верхнему проходу между стеллажами, обратно по нижнему.
+            // Forklift: there along the top aisle between the racks, back along the bottom one.
             BuildForkliftNpc(
                 new Vector3(17.2f, 0f, WhAisleNorthZ),
                 new[]
@@ -391,9 +394,11 @@ namespace CorporateMeltdown.EditorTools
                 270f, driver, player);
         }
 
-        // ---------- данные уровня ----------
+        // ---------- level data ----------
 
-        /// <summary>Охранник склада: не спит с начала дня и видит чуть дальше обычного.</summary>
+        /// <summary>
+        /// Warehouse guard: awake from the start of the day and sees slightly further than usual.
+        /// </summary>
         private static NpcProfile WarehouseGuardProfile()
         {
             NpcProfile p = Profile("WarehouseGuard");
@@ -455,7 +460,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static List<PrankDefinition> WarehousePranks(params PrankDefinition[] shared)
         {
-            // Те же id, что на других уровнях (общий прогресс), но подсказки описывают склад.
+            // The same ids as in other levels (shared progress), but the hints describe the warehouse.
             var pranks = new List<PrankDefinition>
             {
                 WarehousePrank(PrankIds.Banana, "Banana Peel",
@@ -519,7 +524,7 @@ namespace CorporateMeltdown.EditorTools
                 foreach (float x in WhRackX)
                     p.rooms.Add(PRoom("", x, z, WhRackLength, 1.1f, new Color(0.3f, 0.42f, 0.62f, 0.95f)));
 
-            // До 12 объектов список идёт в один столбец, дальше PlanViewer делит его на два.
+            // Up to 12 objects are listed in one column, above that PlanViewer splits them into two.
             p.markers = new List<PlanMarker>
             {
                 PMark(PlanMarkerKind.Exit, "Main entrance", WhExit.x, WhExit.z,

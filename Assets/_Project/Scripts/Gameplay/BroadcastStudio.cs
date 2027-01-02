@@ -5,8 +5,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Телестудия: эфир и перерывы сменяют друг друга весь рабочий день. Пока горит ON AIR, ведущие читают новости,
-    /// а каждое падение внутри студии видят зрители: оно роняет акции ещё раз. Ночью эфира нет.
+    /// TV studio: broadcasts and breaks alternate all working day. While ON AIR is lit, the anchors read the
+    /// news, and the audience sees every fall inside the studio: it lowers the stock once more. There are no
+    /// broadcasts at night.
     /// </summary>
     public class BroadcastStudio : MonoBehaviour
     {
@@ -20,7 +21,7 @@ namespace CorporateMeltdown.Gameplay
             "Scientists confirm: Mondays are real.", "Back to you, Chip."
         };
 
-        private const float AiredDelay = 1.4f; // сначала своя надпись пранка, потом бонус эфира
+        private const float AiredDelay = 1.4f; // the prank's own caption first, then the on-air bonus
 
         public static BroadcastStudio Instance { get; private set; }
 
@@ -53,7 +54,9 @@ namespace CorporateMeltdown.Gameplay
             Instance = null;
         }
 
-        /// <summary>signRenderers: таблички ON AIR. min и max: границы студии (x, z). label: где висит таймер.</summary>
+        /// <summary>
+        /// signRenderers: ON AIR signs. min and max: studio bounds (x, z). label: where the timer hangs.
+        /// </summary>
         public void Configure(Renderer[] signRenderers, List<NpcController> newsAnchors, Vector3 newsDesk, Vector2 min, Vector2 max, Vector3 label)
         {
             signs = signRenderers;
@@ -94,7 +97,7 @@ namespace CorporateMeltdown.Gameplay
             return p.x >= areaMin.x && p.x <= areaMax.x && p.z >= areaMin.y && p.z <= areaMax.y;
         }
 
-        /// <summary>Ведущий, который сейчас за столом и может читать, или null.</summary>
+        /// <summary>An anchor who is at the desk now and can read, or null.</summary>
         public NpcController AnchorAtDesk()
         {
             foreach (NpcController n in anchors)
@@ -112,7 +115,7 @@ namespace CorporateMeltdown.Gameplay
             return anchors.Contains(npc);
         }
 
-        /// <summary>Ведущие молчат со своими новостями: идёт текст из суфлёра.</summary>
+        /// <summary>Anchors stop their own news: the teleprompter text is being read.</summary>
         public void HoldHeadlines(float seconds)
         {
             quietUntil = Time.time + seconds;
@@ -168,7 +171,7 @@ namespace CorporateMeltdown.Gameplay
             airedDelta += npc.SlipStockDelta;
         }
 
-        /// <summary>Таймер эфира над студией: виден, когда студия в кадре.</summary>
+        /// <summary>Broadcast timer above the studio: visible while the studio is in the frame.</summary>
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || HackTerminal.IsOpen) return;

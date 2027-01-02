@@ -6,9 +6,8 @@ using UnityEngine.SceneManagement;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Кнопка «PRANKS»: открывает список пранков этого уровня с галочками у уже сделанных.
-    /// Подсказка, как выполнить пранк, показывается при наведении мышью (редактор/ПК)
-    /// или по тапу на строку (телефон).
+    /// The PRANKS button: opens the list of pranks of this level with check marks on the completed ones. The
+    /// hint on how to do a prank appears on mouse hover (editor, PC) or on a tap on the row (phone).
     /// </summary>
     public class PrankList : MonoBehaviour
     {
@@ -48,11 +47,11 @@ namespace CorporateMeltdown.Core
             if (active == this) active = null;
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private Rect FieldRect => new Rect(16f, Screen.height * (SceneManager.GetActiveScene().name == SceneNames.Tutorial ? 0.22f : 0.13f), Screen.height * 0.26f, Screen.height * 0.05f);
 
-        // Длинный список сжимается, чтобы не доходить до кнопки паузы, а подсказка встаёт справа от него.
+        // A long list shrinks so that it does not reach the pause button, and the hint moves to its right.
         private const int MaxRowsWithHintBelow = 8;
         private float RowHeight => Mathf.Min(Screen.height * 0.05f, Screen.height * 0.7f / Mathf.Max(1, pranks.Count) - 3f);
         private float PanelWidth => Mathf.Min(Screen.width * 0.5f, Screen.height * 0.62f);
@@ -91,7 +90,7 @@ namespace CorporateMeltdown.Core
             return -1;
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
@@ -123,7 +122,7 @@ namespace CorporateMeltdown.Core
             open = false;
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private void OnGUI()
         {

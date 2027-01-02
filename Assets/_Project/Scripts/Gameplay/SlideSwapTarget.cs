@@ -6,13 +6,14 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Ноутбук и экран в переговорной. Игрок вставляет флешку с мемами, и на ближайшей встрече или презентации
-    /// вместо графиков появляются мемы: сотрудники смеются, босс краснеет, акции падают с множителем события.
+    /// The laptop and the screen in the meeting room. The player inserts the meme flash drive, and at the next
+    /// meeting or presentation memes appear instead of charts: the staff laugh, the boss turns red, the stock
+    /// falls with the event multiplier.
     /// </summary>
     public class SlideSwapTarget : PrankTarget
     {
         private const float SwapSeconds = 3f;
-        private const float StartDelay = 4f;     // босс успевает начать речь
+        private const float StartDelay = 4f;     // the boss has time to start the speech
         private const float ShowSeconds = 13f;
         private const float SlideSeconds = 2.2f;
 
@@ -69,7 +70,7 @@ namespace CorporateMeltdown.Gameplay
 
             busy = true;
             HackTerminal.OpenProgress("SWAPPING SLIDES", SwapSeconds, OnSwapped, "MEMES ARE READY");
-            return false; // флешка тратится, когда загрузка закончилась
+            return false; // the drive is spent when the upload is finished
         }
 
         private void OnSwapped(int result)
@@ -141,7 +142,7 @@ namespace CorporateMeltdown.Gameplay
             playing = false;
         }
 
-        /// <summary>Босс кричит и краснеет, остальные участники поворачиваются к экрану и смеются.</summary>
+        /// <summary>The boss shouts and turns red, the other participants turn to the screen and laugh.</summary>
         private void React(string bossLine, NpcGesture bossGesture)
         {
             const float seconds = 4.5f;

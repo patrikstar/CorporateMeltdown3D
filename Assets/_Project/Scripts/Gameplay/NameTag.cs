@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Подпись над персонажем: имя и должность. Рисуется через OnGUI с чёрной обводкой.
-    /// Появляется, только когда игрок ближе showRadius, и плавно гаснет у границы радиуса.
+    /// Label above a character: name and job title. Drawn with OnGUI with a black outline. It appears only when
+    /// the player is closer than showRadius and fades smoothly at the edge of the radius.
     /// </summary>
     public class NameTag : MonoBehaviour
     {
@@ -34,7 +34,7 @@ namespace CorporateMeltdown.Gameplay
             WorldLabelLayer.Tags.Remove(this);
         }
 
-        /// <summary>Вызывается WorldLabelLayer в событии Repaint.</summary>
+        /// <summary>Called by WorldLabelLayer in the Repaint event.</summary>
         internal void DrawLabel()
         {
             if (string.IsNullOrEmpty(label)) return;
@@ -42,7 +42,7 @@ namespace CorporateMeltdown.Gameplay
             if (cam == null) cam = Camera.main;
             if (cam == null || player == null) return;
 
-            // Прозрачность: полностью видна на 70% радиуса и ближе, дальше плавно гаснет.
+            // Opacity: fully visible at 70% of the radius and closer, then it fades.
             Vector3 toPlayer = player.position - transform.position;
             toPlayer.y = 0f;
             float distance = toPlayer.magnitude;

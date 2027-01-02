@@ -6,27 +6,27 @@ using UnityEngine;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Дебаг-панель: плавающая кнопка поверх всего интерфейса во всех сценах. Тап открывает панель, перетаскивание
-    /// двигает кнопку, место запоминается. В релизную сборку класс не попадает совсем.
-    /// Новый пункт: одна строка Toggle или Action в Awake.
+    /// Debug panel: a floating button above the whole interface in every scene. A tap opens the panel, a drag
+    /// moves the button, and its place is remembered. The class is not compiled into release builds. To add an
+    /// item, add one Toggle or Action line in Awake.
     /// </summary>
     public class DebugPanel : MonoBehaviour, IInputOverlay
     {
         private class Row
         {
             public string label;
-            public Func<bool> get;        // null у разовых действий
+            public Func<bool> get;        // null for one-time actions
             public Action<bool> set;
             public Action run;
-            public Func<string> value;    // что показать на кнопке действия вместо RUN
-            public Func<bool> available;  // null: доступно всегда
+            public Func<string> value;    // what an action button shows instead of RUN
+            public Func<bool> available;  // null: always available
             public bool Available => available == null || available();
         }
 
         private const string PosXKey = "debug_button_x";
         private const string PosYKey = "debug_button_y";
 
-        /// <summary>Прячет кнопку, например на время съёмки скриншотов для README.</summary>
+        /// <summary>Hides the button, for example while README screenshots are taken.</summary>
         public static bool Hidden { get; set; }
 
         private readonly List<Row> rows = new List<Row>();
@@ -35,7 +35,7 @@ namespace CorporateMeltdown.Core
         private bool dragging;
         private Vector2 pressStart;
         private Vector2 grabOffset;
-        private Vector2 place; // центр кнопки в долях свободной области, координаты OnGUI
+        private Vector2 place; // button centre as a fraction of the free area, OnGUI coordinates
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -94,12 +94,12 @@ namespace CorporateMeltdown.Core
             GameEvents.RaisePrankScored(s.TargetPrice - s.Price, "DEBUG");
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private static float Unit => Mathf.Min(Screen.width, Screen.height);
         private static float ButtonSize => Unit * 0.1f;
 
-        /// <summary>Где может стоять центр кнопки: экран без вырезов и с полями.</summary>
+        /// <summary>Where the button centre may be: the screen without cutouts and margins.</summary>
         private static Rect Travel
         {
             get
@@ -162,14 +162,16 @@ namespace CorporateMeltdown.Core
             return new Rect(c.x + u * 0.04f, c.y + u * (0.15f + 0.13f * i), c.width - u * 0.08f, u * 0.11f);
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private static Vector2 ToGui(Vector2 screen)
         {
             return new Vector2(screen.x, Screen.height - screen.y);
         }
 
-        /// <summary>Открытая панель забирает весь экран: тап мимо закрывает её и не доходит до игры.</summary>
+        /// <summary>
+        /// An open panel takes the whole screen: a tap outside closes it and does not reach the game.
+        /// </summary>
         public bool Hit(Vector2 screenPosition)
         {
             return !Hidden && (open || ButtonRect.Contains(ToGui(screenPosition)));
@@ -231,11 +233,11 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private void OnGUI()
         {
-            GUI.depth = -1000; // поверх остальных OnGUI
+            GUI.depth = -1000; // above every other OnGUI
             if (Hidden || Event.current.type != EventType.Repaint) return;
 
             if (open) DrawCard();

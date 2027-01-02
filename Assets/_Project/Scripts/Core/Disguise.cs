@@ -4,19 +4,20 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Кем игрок кажется сотрудникам в этом костюме и в этой компании.</summary>
+    /// <summary>Who the staff take the player for in this costume and this company.</summary>
     public enum Standing
     {
-        Neutral,   // стажёр: как обычно
-        Trusted,   // костюм этой компании: свой человек
-        Invisible, // уборщик: на него не смотрят нигде
-        OutOfPlace,// костюм другой компании: чужой
-        Spectacle  // клоун: его видно издалека
+        Neutral,   // intern: the usual rules
+        Trusted,   // costume of this company: an insider
+        Invisible, // janitor: nobody looks at them anywhere
+        OutOfPlace,// costume of another company: an outsider
+        Spectacle  // clown: visible from far away
     }
 
     /// <summary>
-    /// Роль игрока на уровне. Зависит от костюма и компании, задаёт дальность зрения NPC и их реплики.
-    /// Костюм на уровне не меняется, поэтому PlayerCostume вызывает Refresh один раз при загрузке сцены.
+    /// The player's role in a level. It depends on the costume and the company, and sets the sight range of
+    /// NPCs and their lines. The costume does not change during a level, so PlayerCostume calls Refresh once
+    /// when the scene loads.
     /// </summary>
     public static class Disguise
     {
@@ -30,10 +31,10 @@ namespace CorporateMeltdown.Core
         private static CostumeDef costume;
         private static Lines lines;
 
-        /// <summary>Босс и ресепшен здороваются с игроком вместо того, чтобы ругать.</summary>
+        /// <summary>The boss and the receptionist greet the player instead of scolding them.</summary>
         public static bool IsWelcome => Current == Standing.Trusted;
 
-        /// <summary>Множитель дальности зрения NPC.</summary>
+        /// <summary>Multiplier for the sight range of NPCs.</summary>
         public static float SightFactor => FactorFor(Current);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -44,7 +45,10 @@ namespace CorporateMeltdown.Core
             lines = null;
         }
 
-        /// <summary>Пересчитывает роль для текущей сцены. Вне компаний (обучение, квартира) роль обычная.</summary>
+        /// <summary>
+        /// Updates the role for the current scene. Outside companies (tutorial, apartment) the role is the
+        /// usual one.
+        /// </summary>
         public static void Refresh()
         {
             costume = Costumes.All[Costumes.Selected];
@@ -71,7 +75,9 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Что костюм даёт в этой компании: одна строка для гардероба и начала уровня.</summary>
+        /// <summary>
+        /// What the costume gives in this company: one line for the wardrobe and the start of a level.
+        /// </summary>
         public static string Describe(CostumeDef d, CompanyDefinition company)
         {
             string title = Loc.T(d.title);
@@ -85,9 +91,12 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- реплики ----------
+        // ---------- lines ----------
 
-        /// <summary>Фраза для NPC этой роли: про костюм с вероятностью chance, иначе обычная из его профиля. null, если сказать нечего.</summary>
+        /// <summary>
+        /// A line for an NPC in this role: about the costume with probability chance, otherwise a usual one
+        /// from the profile. null if there is nothing to say.
+        /// </summary>
         public static string PickLine(NpcRole role, string[] usual, float chance)
         {
             string[] special = lines == null ? null
@@ -102,7 +111,7 @@ namespace CorporateMeltdown.Core
             return line != null && line.Contains("{0}") ? Loc.F(line, Loc.T(costume.title)) : line;
         }
 
-        /// <summary>Обычная фраза. Стажёром называют только того, кто одет стажёром.</summary>
+        /// <summary>A usual line. Only a player dressed as an intern is called an intern.</summary>
         private static string PickUsual(string[] usual)
         {
             if (usual == null || usual.Length == 0) return null;
@@ -183,7 +192,7 @@ namespace CorporateMeltdown.Core
             reception = new[] { "The party is NOT here!", "Do you have an appointment... to juggle?" }
         };
 
-        // {0}: название костюма.
+        // {0}: costume name.
         private static readonly Lines OutOfPlaceLines = new Lines
         {
             staff = new[] { "{0}? Here?", "Are you lost?", "Wrong building?", "Who are you again?" },

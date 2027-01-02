@@ -9,9 +9,10 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Уровень «Newsflash TV»: телестанция 44x28. Сверху кабинет босса, аппаратная и большая студия (новости, погода, зрители),
-    /// посередине ньюсрум и коридор студии, снизу лобби, гримёрка, кухня и склад реквизита, откуда начинает игрок.
-    /// Студия то в эфире, то на перерыве: падения в эфире стоят дороже. Охранников трое, один патрулирует с самого начала.
+    /// The "Newsflash TV" level: a 44x28 TV station. At the top the boss's office, the control room and a large
+    /// studio (news, weather, audience), in the middle the newsroom and the studio corridor, at the bottom the
+    /// lobby, dressing room, kitchen and the prop storage, where the player starts. The studio is either on air
+    /// or on a break: falls on air cost more. There are three guards, one patrols from the very start.
     /// </summary>
     public static partial class IsoOfficeBuilder
     {
@@ -20,10 +21,10 @@ namespace CorporateMeltdown.EditorTools
         private const float TvHalfX = 22f;
         private const float TvHalfZ = 14f;
 
-        private const float TvRoomsZ = 5f;    // передняя стена кабинета и аппаратной
-        private const float TvStudioZ = -1f;  // передняя стена студии
-        private const float TvLowerZ = -7f;   // линия нижних комнат
-        private const float TvAisleZ = 3.4f;  // проход ньюсрума вдоль верхних комнат
+        private const float TvRoomsZ = 5f;    // front wall of the office and the control room
+        private const float TvStudioZ = -1f;  // front wall of the studio
+        private const float TvLowerZ = -7f;   // line of the bottom rooms
+        private const float TvAisleZ = 3.4f;  // newsroom passage along the top rooms
 
         private static readonly Vector3 TvExit = new Vector3(-20.8f, 0f, -10.5f);
         private static readonly Vector3 TvNewsDesk = new Vector3(6.5f, 0f, 11.6f);
@@ -46,7 +47,7 @@ namespace CorporateMeltdown.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("Выйди из Play, потом запускай сборку сцены.");
+                Debug.LogWarning("Leave Play mode first, then build the scene.");
                 return;
             }
 
@@ -86,7 +87,7 @@ namespace CorporateMeltdown.EditorTools
             Debug.Log("TV studio built: " + TvStudioPath);
         }
 
-        // ---------- стены и пол ----------
+        // ---------- walls and floor ----------
 
         private static void BuildTvShell()
         {
@@ -99,31 +100,32 @@ namespace CorporateMeltdown.EditorTools
             Rug("Rug_Break", 2f, -10.5f, 9.8f, 6.8f, rugBreak);
             Rug("Rug_Props", 14.5f, -10.5f, 14.8f, 6.8f, rugCopy);
 
-            // Внешние стены: задние (z=14, x=22) высокие, передние низкие; вход слева в лобби.
+            // Outer walls: the back ones (z=14, x=22) are high, the front ones are low; the entrance is on the
+            // left, into the lobby.
             Wall("OuterBack_Z", -TvHalfX, TvHalfZ, TvHalfX, TvHalfZ, Tall, wallMat);
             Wall("OuterBack_X", TvHalfX, -TvHalfZ, TvHalfX, TvHalfZ, Tall, wallMat);
             Wall("OuterFront_Z", -TvHalfX, -TvHalfZ, TvHalfX, -TvHalfZ, Low, lowMat);
             Wall("OuterFront_X_A", -TvHalfX, -TvHalfZ, -TvHalfX, TvExit.z - 1.2f, Low, lowMat);
             Wall("OuterFront_X_B", -TvHalfX, TvExit.z + 1.2f, -TvHalfX, TvHalfZ, Low, lowMat);
 
-            // Кабинет босса и аппаратная: между ними и студией стекло.
+            // The boss's office and the control room: glass between them and the studio.
             WallX("Boss_Front", TvRoomsZ, -TvHalfX, -9f, new[] { -13f }, Tall, glassMat);
             Wall("Boss_Side", -9f, TvRoomsZ, -9f, TvHalfZ, Tall, glassMat);
             WallX("Control_Front", TvRoomsZ, -9f, 0f, new[] { -4.5f }, Divider, lowMat);
             Wall("Control_Side", 0f, TvRoomsZ, 0f, TvHalfZ, Tall, glassMat);
 
-            // Студия: проём из ньюсрума слева и две двери из коридора.
+            // Studio: an opening from the newsroom on the left and two doors from the corridor.
             Wall("Studio_Left_A", 0f, TvStudioZ, 0f, 1f, Divider, lowMat);
             Wall("Studio_Left_B", 0f, 3.6f, 0f, TvRoomsZ, Divider, lowMat);
             WallX("Studio_Front", TvStudioZ, 0f, TvHalfX, new[] { 4f, 17f }, Divider, lowMat);
 
-            // Нижний ряд: лобби открыто, остальное за дверями.
+            // Bottom row: the lobby is open, the rest is behind doors.
             WallX("Lower_Front", TvLowerZ, -12f, TvHalfX, new[] { -7.5f, 2f, 14.5f }, Divider, lowMat);
             foreach (float x in new[] { -12f, -3f, 7f })
                 Wall("Lower_Side", x, -TvHalfZ, x, TvLowerZ, Divider, lowMat);
         }
 
-        // ---------- студия ----------
+        // ---------- studio ----------
 
         private static void BuildTvStage()
         {
@@ -134,7 +136,7 @@ namespace CorporateMeltdown.EditorTools
             StudioCamera(new Vector3(10.4f, 0f, 8.2f), -45f, false);
             StudioCamera(new Vector3(15.5f, 0f, 8.2f), 0f, false);
 
-            // Зрители: два ряда диванов лицом к съёмочным площадкам.
+            // Audience: two rows of sofas facing the sets.
             foreach (float z in new[] { 1.2f, 3.4f })
             {
                 foreach (float x in new[] { 8.2f, 12.2f })
@@ -146,13 +148,13 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Кабели на полу от камер к стене.
+            // Cables on the floor from the cameras to the wall.
             foreach (float x in new[] { 6.5f, 10.4f, 15.5f })
                 Deco("Cable", new Vector3(x, 0.025f, 6.2f), new Vector3(0.06f, 0.02f, 2f), 0x14141a);
             Deco("Cable", new Vector3(11f, 0.025f, 5.2f), new Vector3(9.1f, 0.02f, 0.06f), 0x14141a);
         }
 
-        // ---------- комнаты ----------
+        // ---------- rooms ----------
 
         private static void BuildTvBossOffice()
         {
@@ -161,7 +163,7 @@ namespace CorporateMeltdown.EditorTools
             DeskClutter(new Vector3(-16.5f, 0.8f, 9.4f), 41);
             BuildBossChair(new Vector3(-16f, 0f, 10.5f), 180f);
 
-            // Полка с наградами за лучшие новости.
+            // A shelf with awards for the best news.
             Box("AwardShelf", new Vector3(-16f, 0.6f, 13.6f), new Vector3(5f, 1.2f, 0.5f), deskMat);
             for (int i = 0; i < 5; i++)
             {
@@ -180,7 +182,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildTvControlRoom()
         {
-            // Стена мониторов и режиссёрский пульт: три места, среднее свободно.
+            // Monitor wall and the director's console: three seats, the middle one is free.
             int[] feeds = { 0x4f8fd9, 0x2ecc71, 0xd9534f, 0xf0ad4e, 0x6b99ab, 0x8a6f9e, 0x4f8fd9, 0xe8e8e8 };
             for (int i = 0; i < feeds.Length; i++)
                 WallScreen(new Vector3(-7.2f + (i % 4) * 1.8f, 1.35f + (i / 4) * 0.95f, 13.86f), 1.6f, 0.85f, feeds[i]);
@@ -217,7 +219,7 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Стол выпускающего редактора с картой города.
+            // News editor's desk with a city map.
             Cylinder("AssignmentDesk", new Vector3(-4.3f, 0f, -1f), 1f, 0.8f, deskMat);
             DecoCyl("CityMap", new Vector3(-4.3f, 0.8f, -1f), 0.85f, 0.02f, 0x7d8f6a);
             Deco("MapPin", new Vector3(-4.5f, 0.9f, -0.8f), new Vector3(0.08f, 0.16f, 0.08f), 0xd9261f);
@@ -231,7 +233,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildTvCorridor()
         {
-            // Гости ждут эфира на диванах у студии, у правой стены афиши передач.
+            // Guests wait for the broadcast on sofas by the studio, show posters are on the right wall.
             foreach (float x in new[] { 8.5f, 12.5f })
             {
                 Box("GuestSofa", new Vector3(x, 0.25f, -1.6f), new Vector3(3f, 0.5f, 0.9f), partMat);
@@ -245,7 +247,7 @@ namespace CorporateMeltdown.EditorTools
             Frame(new Vector3(wallX, 1.8f, -2.9f), 1.1f, 1.4f, 0xd9534f, true);
             Frame(new Vector3(wallX, 1.8f, -6f), 1.1f, 1.4f, 0x4f8fd9, true);
 
-            // Кофры с техникой: за ними можно переждать охранника.
+            // Equipment cases: the player can wait for a guard to pass behind them.
             FlightCase(new Vector3(9.6f, 0f, -6.3f), 2f);
             FlightCase(new Vector3(18.8f, 0f, -6.3f), 2.4f);
             FlightCase(new Vector3(-2.4f, 0f, -6.3f), 1.8f);
@@ -253,7 +255,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildTvDressingRoom()
         {
-            // Гримёрные столики с зеркалами вдоль правой стены.
+            // Dressing tables with mirrors along the right wall.
             foreach (float z in new[] { -8.6f, -10.6f, -12.6f })
             {
                 Box("Vanity", new Vector3(-3.5f, 0.4f, z), new Vector3(0.7f, 0.8f, 1.4f), ColorMat(Col(0xe8dcc0)));
@@ -312,7 +314,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("VisitorDeskTop", new Vector3(-12.9f, 1.12f, -9.6f), new Vector3(1f, 0.05f, 2.7f), 0xd9534f);
         }
 
-        // ---------- пранки и точки для NPC ----------
+        // ---------- pranks and NPC points ----------
 
         private static void BuildTvTargets(List<NpcController> anchors)
         {
@@ -345,9 +347,9 @@ namespace CorporateMeltdown.EditorTools
             AddRoutinePoint("Cooler", new Vector3(5.5f, 0f, -9.6f), RoutineKind.Water, "Hydration time.", "My voice needs this.");
         }
 
-        // ---------- персонажи ----------
+        // ---------- characters ----------
 
-        /// <summary>Возвращает ведущих новостей: за ними следит BroadcastStudio.</summary>
+        /// <summary>Returns the news anchors: BroadcastStudio watches them.</summary>
         private static List<NpcController> BuildTvNpcs(Transform player)
         {
             NpcProfile guard = GuardProfile(false);
@@ -358,7 +360,8 @@ namespace CorporateMeltdown.EditorTools
             NpcProfile worker = WorkerProfile();
             NpcProfile runner = RunnerProfile();
 
-            // Первый охранник не спит с начала дня: обходит ньюсрум и коридор студии.
+            // The first guard is awake from the start of the day: walks around the newsroom and the studio
+            // corridor.
             BuildNpc("Guard_Patrol",
                 new Vector3(-20.3f, 0f, TvAisleZ),
                 new[]
@@ -369,7 +372,7 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 1.5f, 0.5f, 0.3f, 2f, 0.3f, 1.5f },
                 90f, GuardLook(), patrolGuard, player, label: "Brock - Security");
 
-            // Второй дремлет в студии, третий у выхода. Оба просыпаются после первого пранка.
+            // The second one dozes in the studio, the third at the exit. Both wake up after the first prank.
             BuildNpc("Guard",
                 new Vector3(19.6f, 0f, 1f),
                 new[]
@@ -389,7 +392,8 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 1.5f, 1.5f, 1f, 1f, 2f },
                 225f, GuardLook(), guard, player, label: "Hank - Lobby security");
 
-            // Босс: кабинет, аппаратная, площадка погоды (прямо перед ветродуем), кофе и обратно.
+            // The boss: office, control room, weather set (right in front of the wind machine), coffee and
+            // back.
             BuildNpc("Boss",
                 new Vector3(-16f, 0f, 7.4f),
                 new[]
@@ -402,14 +406,14 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f, 5f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
                 0f, BossLook(), boss, player, label: "Mr. Sterling - BOSS");
 
-            // Помощник режиссёра следит за тишиной между камерами и зрителями.
+            // The floor manager keeps the silence between the cameras and the audience.
             BuildNpc("StageManager",
                 new Vector3(4f, 0f, 5.4f),
                 new[] { new Vector3(4f, 0f, 5.4f), new Vector3(17.8f, 0f, 5.4f), new Vector3(17.8f, 0f, 9.4f), new Vector3(17.8f, 0f, 5.4f) },
                 new[] { 4f, 2f, 4f, 0.3f },
                 0f, SecretaryLook(), manager, player, label: "Roxy - Stage manager");
 
-            // Ведущие за столом и прогноз погоды. Они на месте весь день.
+            // Anchors at the desk and the weather forecast. They are in place all day.
             var anchors = new List<NpcController>();
             for (int i = 0; i < 2; i++)
             {
@@ -421,11 +425,11 @@ namespace CorporateMeltdown.EditorTools
             BuildNpc("WeatherAnchor", TvWeather, new[] { TvWeather }, new[] { 1000000f }, 180f,
                 AnchorLook(2), anchor, player, label: "Sunny - Weather");
 
-            // Операторы стоят за камерами.
+            // Camera operators stand behind the cameras.
             StandingWorker("Camera1", new Vector3(11.3f, 0f, 7.3f), -45f, 5, "Gil - Camera", worker, player);
             StandingWorker("Camera2", new Vector3(15.5f, 0f, 7f), 0f, 1, "Joan - Camera", worker, player);
 
-            // Репортёры и аппаратная (не замечают игрока).
+            // Reporters and the control room (do not notice the player).
             Vector3[] seats =
             {
                 new Vector3(-18f, 0f, 0.3f), new Vector3(-9f, 0f, 0.3f), new Vector3(-16f, 0f, -2.3f), new Vector3(-11f, 0f, -2.3f),
@@ -439,7 +443,8 @@ namespace CorporateMeltdown.EditorTools
                 BuildNpc("Worker" + (i + 1), seats[i], new[] { seats[i] }, new[] { 1000000f }, i < 2 ? 180f : 0f,
                     WorkerLook(i), worker, player, seated: true, label: labels[i]);
 
-            // Ассистент носит тексты от принтера в студию, гримёр ходит к ведущим.
+            // The assistant carries scripts from the printer to the studio, the make-up artist visits the
+            // anchors.
             BuildNpc("Runner_Scripts",
                 new Vector3(-2.4f, 0f, 3.4f),
                 new[] { new Vector3(-2.4f, 0f, 3.4f), new Vector3(3.2f, 0f, 10f), new Vector3(-2.4f, 0f, 3.4f), new Vector3(-13.5f, 0f, 2.2f) },
@@ -458,7 +463,7 @@ namespace CorporateMeltdown.EditorTools
             BuildNpc(name, pos, new[] { pos }, new[] { 1000000f }, yaw, WorkerLook(look), profile, player, label: label);
         }
 
-        /// <summary>Ведущие: яркие пиджаки и идеальные причёски.</summary>
+        /// <summary>Anchors: bright jackets and perfect hair.</summary>
         private static HumanoidLook AnchorLook(int i)
         {
             Color[] suits = { new Color(0.13f, 0.2f, 0.42f), new Color(0.75f, 0.16f, 0.25f), new Color(0.95f, 0.75f, 0.2f) };
@@ -473,7 +478,7 @@ namespace CorporateMeltdown.EditorTools
             };
         }
 
-        // ---------- данные уровня ----------
+        // ---------- level data ----------
 
         private static NpcProfile TvBossProfile()
         {
@@ -495,7 +500,10 @@ namespace CorporateMeltdown.EditorTools
             return p;
         }
 
-        /// <summary>Помощник режиссёра: ругается, но не ловит. Роль секретаря: на общие сборы ходит, на остальные события нет.</summary>
+        /// <summary>
+        /// Floor manager: scolds but does not catch. Has the secretary role: goes to general gatherings, but
+        /// not to other events.
+        /// </summary>
         private static NpcProfile StageManagerProfile()
         {
             NpcProfile p = Profile("StageManager");
@@ -515,7 +523,7 @@ namespace CorporateMeltdown.EditorTools
             return p;
         }
 
-        /// <summary>Ведущий: сидит в кадре весь день, по своим делам не отходит.</summary>
+        /// <summary>Anchor: sits on camera all day and never leaves on errands.</summary>
         private static NpcProfile AnchorProfile()
         {
             NpcProfile p = Profile("Anchor");
@@ -533,7 +541,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static List<PrankDefinition> TvStudioPranks(params PrankDefinition[] shared)
         {
-            // Те же id, что на других уровнях (общий прогресс), но подсказки описывают телестудию.
+            // The same ids as in other levels (shared progress), but the hints describe the TV studio.
             var pranks = new List<PrankDefinition>
             {
                 Prank(PrankIds.Teleprompter, "Fake News",

@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Какая компания выбрана сейчас. Меню ставит её, квартира и уровень читают.</summary>
+    /// <summary>The company that is selected now. The menu sets it, the apartment and the levels read it.</summary>
     public static class GameSession
     {
         public static CompanyDefinition Selected { get; set; }
@@ -15,7 +15,10 @@ namespace CorporateMeltdown.Core
             Selected = null;
         }
 
-        /// <summary>Компания текущей сцены: выбранная, если сцена совпадает, иначе найденная по имени сцены (запуск из редактора).</summary>
+        /// <summary>
+        /// The company of the current scene: the selected one if its scene matches, otherwise found by scene
+        /// name (when started from the editor).
+        /// </summary>
         public static CompanyDefinition Current
         {
             get
@@ -27,7 +30,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>После победы: следующая открытая компания становится выбранной (её покажет квартира).</summary>
+        /// <summary>After a win, selects the next open company, which the apartment will show.</summary>
         public static void AdvanceAfterWin()
         {
             CompanyDatabase db = CompanyDatabase.Instance;
@@ -35,7 +38,7 @@ namespace CorporateMeltdown.Core
             if (next != null) Selected = next;
         }
 
-        /// <summary>Вызывается GameManager'ом при победе: отмечает компанию пройденной.</summary>
+        /// <summary>Called by GameManager on a win: marks the company as completed.</summary>
         public static void ReportLevelWon()
         {
             CompanyDefinition c = Current;

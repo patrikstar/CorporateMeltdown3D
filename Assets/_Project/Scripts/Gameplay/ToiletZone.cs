@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Туалет. Если игрок заходит, когда внутри есть кто-то из NPC, тот начинает ругаться и запускает таймер.
-    /// Не успел выйти: NPC кричит, и охрана бежит на крик.
+    /// Toilet. If the player enters while an NPC is inside, the NPC starts scolding and a timer starts. If the
+    /// player does not leave in time, the NPC screams and guards run there.
     /// </summary>
     public class ToiletZone : MonoBehaviour
     {

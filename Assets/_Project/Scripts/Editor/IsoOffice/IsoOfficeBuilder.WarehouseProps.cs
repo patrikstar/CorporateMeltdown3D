@@ -6,16 +6,16 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: предметы склада (стеллажи, ворота, конвейер, шаткие штабели, погрузчик).
+    // Warehouse items: racks, gates, conveyor, loose stacks, forklift.
     public static partial class IsoOfficeBuilder
     {
-        /// <summary>Высота полки верхнего яруса: сюда ставится паллета для вил.</summary>
+        /// <summary>Shelf height of the top level, where a pallet for the forks is placed.</summary>
         private const float RackShelfTop = 0.95f;
 
         /// <summary>
-        /// Складской стеллаж в два яруса с паллетами, длинная сторона вдоль X. Высота 1,65 м: выше глаз охраны (1,4 м),
-        /// поэтому закрывает обзор, но достаточно низко, чтобы камера видела людей в проходе за ним.
-        /// freeTop: середина верхнего яруса пустая, там будет паллета для вил.
+        /// A two-level warehouse rack with pallets, the long side is along X. It is 1.65 m high: above the
+        /// guards' eyes (1.4 m), so it blocks their view, but low enough for the camera to see people in the
+        /// aisle behind it. freeTop: the middle of the top level is empty, a pallet for the forks goes there.
         /// </summary>
         private static Collider PalletRack(Vector3 floorPos, float length, System.Random rng, bool freeTop = false)
         {
@@ -44,7 +44,7 @@ namespace CorporateMeltdown.EditorTools
                     float cx = -length * 0.5f + (i + 0.5f) * bay;
                     foreach (float side in new[] { -bay * 0.24f, bay * 0.24f })
                     {
-                        if (rng.NextDouble() < 0.1) continue; // пустое место
+                        if (rng.NextDouble() < 0.1) continue; // free spot
 
                         Part(g, PrimitiveType.Cube, new Vector3(cx + side, y + 0.09f, 0f), new Vector3(0.95f, 0.08f, 0.9f), wood);
                         float h = 0.35f + (float)rng.NextDouble() * 0.2f;
@@ -67,7 +67,9 @@ namespace CorporateMeltdown.EditorTools
             return col;
         }
 
-        /// <summary>Погрузочные ворота на правой стене. open: полотно поднято, видно кузов грузовика.</summary>
+        /// <summary>
+        /// Loading gate on the right wall. open: the shutter is up and the truck body is visible.
+        /// </summary>
         private static void DockGate(float z, bool open)
         {
             float x = WhHalfX - WallT * 0.5f;
@@ -95,15 +97,15 @@ namespace CorporateMeltdown.EditorTools
                     Deco("GateSeam", new Vector3(x - 0.07f, h * i / 6f, z), new Vector3(0.02f, 0.04f, w), 0x8a9099);
             }
 
-            // Сигнальная лампа: зелёная у открытых ворот, красная у закрытых.
+            // Signal lamp: green at open gates, red at closed ones.
             Deco("GateLamp", new Vector3(x - 0.12f, h + 0.02f, z + w * 0.5f + 0.35f), new Vector3(0.14f, 0.2f, 0.14f), open ? 0x2ecc71 : 0xd9261f);
             FloorLine("GateLine", WhHalfX - 2.4f, z - w * 0.5f - 0.1f, 4f, 0.1f);
             FloorLine("GateLine", WhHalfX - 2.4f, z + w * 0.5f + 0.1f, 4f, 0.1f);
         }
 
         /// <summary>
-        /// Шаткий штабель: паллета с двумя устойчивыми слоями и двумя верхними, которые упадут в точку landing.
-        /// Верхние коробки чуть сдвинуты, чтобы штабель выделялся среди обычных.
+        /// A loose stack: a pallet with two stable layers and two top ones that fall at landing. The top boxes
+        /// are slightly shifted so that the stack stands out among the usual ones.
         /// </summary>
         private static void LooseStack(Vector3 floorPos, Vector3 landing, System.Random rng)
         {
@@ -130,7 +132,7 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Красная лента на верхнем слое подсказывает, что штабель можно толкнуть.
+            // A red tape on the top layer hints that the stack can be pushed.
             Transform top = boxes[boxes.Count - 1];
             Part(top, PrimitiveType.Cube, new Vector3(0f, 0.01f, 0f), new Vector3(1.02f, 1.02f, 0.2f), ColorMat(Col(0xd23a3a)));
 
@@ -141,7 +143,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<LooseStackTarget>().Configure(boxes.ToArray(), landing);
         }
 
-        /// <summary>Конвейер вдоль X между двумя коробами и пульт справа от него.</summary>
+        /// <summary>A conveyor along X between two housings, with the console to its right.</summary>
         private static void BuildConveyor(Vector3 from, Vector3 to)
         {
             const float beltTop = 0.8f;
@@ -153,7 +155,7 @@ namespace CorporateMeltdown.EditorTools
             foreach (float z in new[] { -0.43f, 0.43f })
                 Deco("ConveyorRail", mid + new Vector3(0f, beltTop + 0.03f, z), new Vector3(length, 0.1f, 0.06f), 0xf1c40f);
 
-            // Короба на концах прячут появление и исчезновение посылок.
+            // The housings at the ends hide how parcels appear and disappear.
             foreach (Vector3 end in new[] { from, to })
             {
                 Box("ConveyorHousing", end + Vector3.up * 0.75f, new Vector3(1.3f, 1.5f, 1.2f), ColorMat(Col(0x4a6a8a)));
@@ -174,7 +176,7 @@ namespace CorporateMeltdown.EditorTools
                 parcels.Add(parcel.transform);
             }
 
-            // Пульт: стойка, наклонная панель, индикатор.
+            // Console: post, slanted panel, indicator.
             Box("ConveyorPanelPost", WhConveyorPanel + Vector3.up * 0.5f, new Vector3(0.3f, 1f, 0.3f), ColorMat(Col(0x555a62)));
             Deco("ConveyorPanelTop", WhConveyorPanel + Vector3.up * 1.1f, new Vector3(0.7f, 0.25f, 0.45f), 0xe6a626);
             Deco("ConveyorPanelButton", WhConveyorPanel + new Vector3(0.18f, 1.25f, 0f), new Vector3(0.16f, 0.08f, 0.16f), 0xd9261f);
@@ -190,11 +192,11 @@ namespace CorporateMeltdown.EditorTools
                 WhConveyorPanel + new Vector3(0f, 0f, -1.6f), lamp.GetComponent<Renderer>());
         }
 
-        // ---------- погрузчик ----------
+        // ---------- forklift ----------
 
         /// <summary>
-        /// Вилочный погрузчик, вилы смотрят по +Z. Без коллайдеров. loaded: на вилах паллета с коробками.
-        /// carriage: отдельный узел для вил, если они должны подниматься.
+        /// A forklift, the forks point along +Z. No colliders. loaded: there is a pallet with boxes on the
+        /// forks. carriage: a separate node for the forks if they have to rise.
         /// </summary>
         private static void ForkliftModel(Transform parent, bool loaded, Transform carriage = null)
         {
@@ -203,14 +205,14 @@ namespace CorporateMeltdown.EditorTools
             Material dark = ColorMat(Col(0x23262b));
             Material steel = ColorMat(Col(0x8a9099));
 
-            // Рама, противовес, пол кабины, сиденье, передний щиток.
+            // Frame, counterweight, cab floor, seat, front panel.
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.3f, -0.2f), new Vector3(0.95f, 0.24f, 1.5f), dark);
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.6f, -0.75f), new Vector3(0.98f, 0.62f, 0.5f), body);
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.6f, -0.32f), new Vector3(0.6f, 0.36f, 0.4f), dark);
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.62f, 0.46f), new Vector3(0.92f, 0.5f, 0.14f), body);
             Part(g, PrimitiveType.Cylinder, new Vector3(0f, 0.98f, 0.36f), new Vector3(0.3f, 0.02f, 0.3f), dark);
 
-            // Колёса.
+            // Wheels.
             foreach (float x in new[] { -0.46f, 0.46f })
             {
                 foreach (float z in new[] { -0.7f, 0.4f })
@@ -220,7 +222,7 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Крыша на стойках, чтобы водителя было видно сверху, она из двух балок.
+            // Roof on posts, made of two beams so that the driver is visible from above.
             foreach (float x in new[] { -0.42f, 0.42f })
             {
                 foreach (float z in new[] { -0.85f, 0.46f })
@@ -231,7 +233,7 @@ namespace CorporateMeltdown.EditorTools
             Part(g, PrimitiveType.Cube, new Vector3(0f, 2.05f, 0.46f), new Vector3(0.9f, 0.06f, 0.08f), dark);
             Part(g, PrimitiveType.Sphere, new Vector3(0f, 2.14f, -0.85f), new Vector3(0.16f, 0.16f, 0.16f), ColorMat(Col(0xf29933)));
 
-            // Мачта и вилы.
+            // Mast and forks.
             foreach (float x in new[] { -0.28f, 0.28f })
             {
                 Part(g, PrimitiveType.Cube, new Vector3(x, 1.05f, 0.62f), new Vector3(0.08f, 2f, 0.1f), steel);
@@ -256,7 +258,10 @@ namespace CorporateMeltdown.EditorTools
             MergeChildMeshes(g);
         }
 
-        /// <summary>Свободный погрузчик: игрок садится за руль тапом. Ездит как тягач, но медленнее, и возит паллеты.</summary>
+        /// <summary>
+        /// A free forklift: the player takes the wheel with a tap. Drives like the tug but slower, and carries
+        /// pallets.
+        /// </summary>
         private static void BuildPlayerForklift(Vector3 floorPos, float yaw)
         {
             var go = new GameObject("PlayerForklift");
@@ -276,12 +281,12 @@ namespace CorporateMeltdown.EditorTools
             var vehicle = go.AddComponent<DriveableVehicle>();
             vehicle.Configure(new Vector2(0.5f, 1f), new Vector3(0f, 0f, -0.3f), 0.3f, null, obstacle, PrankIds.Forklift, "FORKLIFTED!");
             vehicle.SetSpeed(4.6f, 2.4f);
-            go.AddComponent<ForkliftForks>().Configure(carriage); // после машины: иначе RequireComponent добавит вторую
+            go.AddComponent<ForkliftForks>().Configure(carriage); // after the vehicle: otherwise RequireComponent adds a second one
         }
 
         /// <summary>
-        /// Паллета, которую можно поднять на вилы. От обычных отличается зелёными стяжками.
-        /// rack: стеллаж, на котором она стоит, или null.
+        /// A pallet that the forks can lift. Green straps set it apart from the usual ones. rack: the rack it
+        /// stands on, or null.
         /// </summary>
         private static void BuildCargoPallet(Vector3 floorPos, float yaw, System.Random rng, Collider rack = null)
         {
@@ -317,8 +322,8 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// Погрузчик с водителем: обычный NPC с маршрутом. Аниматор человечка снимается, водитель застывает
-        /// в сидячей позе, поэтому NpcController двигает и опрокидывает машину целиком.
+        /// A forklift with a driver: a regular NPC with a route. The person's animator is removed and the
+        /// driver is frozen in a sitting pose, so NpcController moves and tips over the whole vehicle.
         /// </summary>
         private static void BuildForkliftNpc(Vector3 spawn, Vector3[] points, float[] waits, float yaw, NpcProfile profile, Transform player)
         {
@@ -348,7 +353,7 @@ namespace CorporateMeltdown.EditorTools
             var agent = t.GetComponent<NavMeshAgent>();
             agent.radius = 0.6f;
             agent.acceleration = 6f;
-            agent.avoidancePriority = 20; // остальные уступают дорогу
+            agent.avoidancePriority = 20; // others give way
         }
     }
 }

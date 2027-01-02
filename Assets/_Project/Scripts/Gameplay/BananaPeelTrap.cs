@@ -4,14 +4,14 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Кожура на полу. Охранник, наступивший на неё, падает, акции компании дешевеют, кожура исчезает.
+    /// A peel on the floor. An NPC who steps on it falls, the company's stock drops, the peel disappears.
     /// </summary>
     public class BananaPeelTrap : MonoBehaviour
     {
         [SerializeField] private float triggerRadius = 0.7f;
         [SerializeField] private float stunSeconds = 4f;
 
-        /// <summary>Кожура положена на пол (нужно туториалу).</summary>
+        /// <summary>A peel was put on the floor (the tutorial needs this).</summary>
         public static event System.Action Placed;
 
         public static BananaPeelTrap Spawn(Vector3 position, Material material)

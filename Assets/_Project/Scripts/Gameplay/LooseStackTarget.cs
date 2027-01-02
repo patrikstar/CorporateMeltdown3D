@@ -5,9 +5,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Шаткий штабель коробок на складе. Тап без предмета: игрок толкает штабель, коробки секунду качаются
-    /// и падают в проход. Все NPC в месте падения сбиты с ног, а на грохот прибегает охрана.
-    /// Через restackSeconds коробки возвращаются на место, и штабель можно толкнуть снова.
+    /// A loose stack of boxes in the warehouse. A tap without an item: the player pushes the stack, the boxes
+    /// sway for a second and fall into the aisle. All NPCs where they land are knocked down, and guards run to
+    /// the crash. After restackSeconds the boxes are back and the stack can be pushed again.
     /// </summary>
     public class LooseStackTarget : PrankTarget
     {
@@ -31,10 +31,12 @@ namespace CorporateMeltdown.Gameplay
         private bool landed;
         private float pushedAt;
 
-        /// <summary>Коробки стоят в штабеле, их можно уронить.</summary>
+        /// <summary>The boxes are in the stack and can be dropped.</summary>
         public bool IsStanding => !active;
 
-        /// <summary>boxes: коробки, которые падают. landing: центр места падения на полу (мировые координаты).</summary>
+        /// <summary>
+        /// boxes: the boxes that fall. landing: centre of the landing area on the floor (world coordinates).
+        /// </summary>
         public void Configure(Transform[] looseBoxes, Vector3 landing)
         {
             boxes = looseBoxes;
@@ -54,7 +56,7 @@ namespace CorporateMeltdown.Gameplay
                 restPosition[i] = boxes[i].position;
                 restRotation[i] = boxes[i].rotation;
 
-                // Коробки ложатся по спирали вокруг центра падения, чтобы не попадать друг в друга.
+                // Boxes land in a spiral around the landing centre so that they do not overlap.
                 float a = i * 2.4f;
                 float r = landingRadius * 0.75f * Mathf.Sqrt((i + 0.5f) / n);
                 landPosition[i] = new Vector3(landingCenter.x + Mathf.Sin(a) * r, boxes[i].lossyScale.y * 0.5f, landingCenter.z + Mathf.Cos(a) * r);
@@ -100,7 +102,9 @@ namespace CorporateMeltdown.Gameplay
                 boxes[i].position = restPosition[i] + shift * restPosition[i].y;
         }
 
-        /// <summary>k = 0: коробки в штабеле, k = 1: лежат в проходе. Между ними летят по дуге высотой arc.</summary>
+        /// <summary>
+        /// k = 0: boxes in the stack, k = 1: boxes in the aisle. In between they fly in an arc of height arc.
+        /// </summary>
         private void Pose(float k, float arc)
         {
             k = Mathf.Clamp01(k);

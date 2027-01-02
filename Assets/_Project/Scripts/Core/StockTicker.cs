@@ -3,8 +3,7 @@ using UnityEngine;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Цена акций компании: заменяет рейтинг из Neighbours from Hell.
-    /// Пранки роняют цену. Выход открывается, когда цена упала до цели.
+    /// The company's stock price. Pranks lower it, and the exit opens when it reaches the target.
     /// </summary>
     public class StockTicker : MonoBehaviour
     {
@@ -29,7 +28,9 @@ namespace CorporateMeltdown.Core
         public float SecurityMsgUntil => securityMsgUntil;
         public bool GoalReached => price <= targetPrice;
 
-        /// <summary>Охрана ловит игрока только после первого пранка: до него он обычный сотрудник.</summary>
+        /// <summary>
+        /// Guards catch the player only after the first prank: until then the player is an ordinary employee.
+        /// </summary>
         public static bool SecurityAlerted => Instance == null || Instance.securityAnnounced;
 
         private void Awake()

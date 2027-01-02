@@ -2,14 +2,14 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Глобальные настройки производительности, применяются один раз при запуске.</summary>
+    /// <summary>Global performance settings, applied once at startup.</summary>
     public static class PerfSettings
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Apply()
         {
 #if !UNITY_WEBGL
-            // В браузере частоту кадров задаёт requestAnimationFrame, targetFrameRate там только мешает.
+            // In a browser requestAnimationFrame sets the frame rate, targetFrameRate only gets in the way.
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = 60;
 #endif

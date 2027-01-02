@@ -3,8 +3,8 @@ using UnityEngine;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Поза падения NPC: быстро назад с подскоком, лежит и слегка дрожит, потом встаёт с перелётом вперёд.
-    /// Чистая функция от времени: ничего не хранит.
+    /// The NPC's falling pose: quickly backwards with a bounce, lies and trembles slightly, then gets up with a
+    /// small overshoot forward. A pure function of time, it stores nothing.
     /// </summary>
     public static class StunPose
     {

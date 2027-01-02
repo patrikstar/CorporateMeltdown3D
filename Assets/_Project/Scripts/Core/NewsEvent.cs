@@ -6,25 +6,25 @@ namespace CorporateMeltdown.Core
 {
     public enum AttendeeRule { BossAndSome, BossAndAll, Workers, Everyone }
 
-    /// <summary>Шаблон события компании: из них каждый день случайно собирается расписание.</summary>
+    /// <summary>Template of a company event: the daily schedule is picked from these at random.</summary>
     public class NewsTemplate
     {
         public string id, title, description;
         public VenueKind venue;
         public AttendeeRule attendees;
         public int maxAttendees = 4;
-        public float leadMinutes;        // «окно подготовки»: до начала бонус получают только отмеченные пранки
+        public float leadMinutes;        // "preparation window": before the start only the marked pranks get the bonus
         public float durationMinutes;
         public float multMin, multMax;
         public string[] boosted = new string[0];
-        public string boostedHint;       // короткая подсказка для ленты
-        public string[] leadLines = new string[0];   // босс ведёт событие
-        public string[] staffLines = new string[0];  // остальные участники
-        public string[] prankLines = new string[0];  // свидетели пранка на этом событии
-        public bool applause;                        // боссу иногда хлопают
+        public string boostedHint;       // short hint for the feed
+        public string[] leadLines = new string[0];   // the boss leads the event
+        public string[] staffLines = new string[0];  // other participants
+        public string[] prankLines = new string[0];  // witnesses of a prank at this event
+        public bool applause;                        // the boss gets applause sometimes
     }
 
-    /// <summary>Событие дня с конкретным временем и множителем.</summary>
+    /// <summary>An event of the day with its time and multiplier.</summary>
     public class NewsEvent
     {
         public NewsTemplate template;
@@ -32,7 +32,7 @@ namespace CorporateMeltdown.Core
         public float multiplier;
         public bool announced, prepAnnounced, reminded, started, ended, gathered;
 
-        /// <summary>Название на текущем языке.</summary>
+        /// <summary>Name in the current language.</summary>
         public string Title => Loc.T(template.title);
         public bool Important => multiplier >= 3f;
     }
@@ -119,7 +119,7 @@ namespace CorporateMeltdown.Core
             }
         };
 
-        /// <summary>Пока ждут начала события.</summary>
+        /// <summary>While people wait for the event to start.</summary>
         public static readonly string[] WaitingLines =
         {
             "Is everyone here?", "When do we start?", "Did you read the invite?", "I left my soup in the microwave."

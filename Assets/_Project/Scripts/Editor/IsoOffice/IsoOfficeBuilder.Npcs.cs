@@ -10,7 +10,6 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Npcs.
     public static partial class IsoOfficeBuilder
     {
         private static void BuildToiletZones(Transform player)
@@ -24,7 +23,7 @@ namespace CorporateMeltdown.EditorTools
             }
         }
 
-        /// <summary>Подпись над головой: имя и должность.</summary>
+        /// <summary>Label above the head: name and job title.</summary>
         private static string LabelFor(string npcName)
         {
             string[] workers =
@@ -50,7 +49,7 @@ namespace CorporateMeltdown.EditorTools
             return npcName;
         }
 
-        /// <summary>Случайные фразы, которые NPC говорит, когда игрок проходит рядом.</summary>
+        /// <summary>Random lines the NPC says when the player passes by.</summary>
         private static string[] ChatterFor(string npcName)
         {
             if (npcName == "Guard")

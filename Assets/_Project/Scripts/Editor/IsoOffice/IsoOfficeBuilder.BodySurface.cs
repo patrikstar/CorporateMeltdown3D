@@ -4,12 +4,12 @@ using UnityEngine;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: BodySurface. Плавные поверхности по функции расстояния и скелет со скиннингом.
+    // Smooth surfaces from a distance function, and the skeleton with skinning.
     public static partial class IsoOfficeBuilder
     {
-        // ---------- функции расстояния: минус внутри тела, плюс снаружи ----------
+        // ---------- distance functions: negative inside the body, positive outside ----------
 
-        /// <summary>Расстояние до тела, заданного сечениями снизу вверх.</summary>
+        /// <summary>Distance to a body given by sections from bottom to top.</summary>
         private static float RingDistance(BodyRing[] rings, Vector3 p)
         {
             int last = rings.Length - 1;
@@ -29,11 +29,11 @@ namespace CorporateMeltdown.EditorTools
                 : Curve(before.back, a.back, b.back, after.back, t);
             float side = EllipseDistance(x, z, Mathf.Max(rx, 0.001f), Mathf.Max(rz, 0.001f));
             float cap = Mathf.Max(rings[0].y - p.y, p.y - rings[last].y);
-            // Край скруглён: на острой кромке сетка получается рваной.
+            // The edge is rounded: on a sharp edge the mesh comes out ragged.
             return SmoothMax(side, cap, 0.022f);
         }
 
-        /// <summary>Плавная кривая через сечения (Catmull-Rom), без изломов на каждом кольце.</summary>
+        /// <summary>A smooth curve through the sections (Catmull-Rom), without a kink at every ring.</summary>
         private static float Curve(float p0, float p1, float p2, float p3, float t)
         {
             return 0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t * t + (3f * p1 - p0 - 3f * p2 + p3) * t * t * t);
@@ -55,7 +55,7 @@ namespace CorporateMeltdown.EditorTools
             return k1 < 0.0001f ? -Mathf.Min(r.x, Mathf.Min(r.y, r.z)) : a.magnitude * (a.magnitude - 1f) / k1;
         }
 
-        /// <summary>Объединение двух тел с плавным стыком шириной k.</summary>
+        /// <summary>Union of two bodies with a smooth joint of width k.</summary>
         private static float Blend(float a, float b, float k)
         {
             float h = Mathf.Max(k - Mathf.Abs(a - b), 0f) / k;
@@ -67,15 +67,15 @@ namespace CorporateMeltdown.EditorTools
             return -Blend(-a, -b, k);
         }
 
-        /// <summary>Вырезает тело cut из тела d с плавным краем.</summary>
+        /// <summary>Cuts the body cut out of the body d with a smooth edge.</summary>
         private static float Carve(float d, float cut, float k)
         {
             return SmoothMax(d, -cut, k);
         }
 
         /// <summary>
-        /// Строит сетку поверхности, где distance = 0 (метод surface nets). step: размер клетки, от него зависит число вершин.
-        /// Сетка симметрична по X: границы от -max.x до max.x.
+        /// Builds a mesh of the surface where distance = 0 (surface nets). step is the cell size, the number of
+        /// vertices depends on it. The mesh is symmetric along X: the bounds go from -max.x to max.x.
         /// </summary>
         private static Mesh Surface(Func<Vector3, float> distance, Vector3 min, Vector3 max, float step)
         {
@@ -96,7 +96,7 @@ namespace CorporateMeltdown.EditorTools
             var normals = new List<Vector3>();
             var cell = new int[nx, ny, nz];
 
-            // Одна вершина на клетку, через которую проходит поверхность.
+            // One vertex per cell that the surface passes through.
             for (int x = 0; x < nx - 1; x++)
             {
                 for (int y = 0; y < ny - 1; y++)
@@ -123,7 +123,7 @@ namespace CorporateMeltdown.EditorTools
                         }
                         if (crossings == 0) continue;
 
-                        // Прижимаем вершину к поверхности, нормаль берём из самой функции.
+                        // Snap the vertex to the surface, take the normal from the function itself.
                         Vector3 p = origin + (new Vector3(x, y, z) + sum / crossings) * step;
                         for (int k = 0; k < 2; k++)
                             p -= Gradient(distance, p, step * 0.2f) * Mathf.Clamp(distance(p), -step * 0.5f, step * 0.5f);
@@ -134,7 +134,7 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Каждое ребро сетки со сменой знака даёт четырёхугольник из четырёх соседних клеток.
+            // Every grid edge with a sign change gives a quad from its four neighbouring cells.
             var triangles = new List<int>();
             for (int x = 1; x < nx - 1; x++)
             {
@@ -177,15 +177,15 @@ namespace CorporateMeltdown.EditorTools
             AddTriangle(triangles, a, c, d, outward);
         }
 
-        // ---------- скелет ----------
+        // ---------- skeleton ----------
 
         private enum BodyBone { Hips, Spine, Head, Eyes, ArmL, ElbowL, ArmR, ElbowR, HipL, KneeL, FootL, HipR, KneeR, FootR }
 
         /// <summary>
-        /// Скелет персонажа и меши, привязанные к костям. Все части собираются в один SkinnedMeshRenderer
-        /// с общим материалом-палитрой. Отдельно идут только цвета, которые перекрашивает костюм игрока.
-        /// Меши строятся в позе привязки: руки отведены в стороны, ноги чуть расставлены, чтобы части тела не слипались.
-        /// Координаты вершин: пространство модели (пол 0, +Z вперёд).
+        /// The character's skeleton and the meshes bound to its bones. All parts go into one
+        /// SkinnedMeshRenderer with a shared palette material. Only the colours that the player's costume
+        /// repaints are separate. Meshes are built in the bind pose: arms to the sides, legs slightly apart, so
+        /// that body parts do not stick together. Vertex coordinates are in model space (floor 0, +Z forward).
         /// </summary>
         private class BodyRig
         {
@@ -209,7 +209,9 @@ namespace CorporateMeltdown.EditorTools
 
             private readonly Color[] tinted;
 
-            /// <summary>tinted: цвета, которым нужен свой материал, чтобы перекрашивать их в игре.</summary>
+            /// <summary>
+            /// tinted: colours that need their own material so that they can be repainted in the game.
+            /// </summary>
             public BodyRig(Transform model, float shoulderX, float hipX, Color[] tinted)
             {
                 this.model = model;
@@ -258,13 +260,18 @@ namespace CorporateMeltdown.EditorTools
             public Matrix4x4 ToModel(BodyBone bone) => toModel[(int)bone];
             public Vector3 ToBone(BodyBone bone, Vector3 p) => toBone[(int)bone].MultiplyPoint3x4(p);
 
-            /// <summary>Оттенок ткани. У перекрашиваемых частей остаётся тот же цвет, иначе деталь не сменится вместе с костюмом.</summary>
+            /// <summary>
+            /// A shade of the fabric. Repaintable parts keep the same colour, otherwise the detail would not
+            /// change with the costume.
+            /// </summary>
             public Color Shade(Color color, float k)
             {
                 return Array.IndexOf(tinted, color) >= 0 ? color : new Color(color.r * k, color.g * k, color.b * k);
             }
 
-            /// <summary>Добавляет меш. place переводит его вершины в пространство модели, weights раздаёт их костям.</summary>
+            /// <summary>
+            /// Adds a mesh. place moves its vertices into model space, weights assigns them to bones.
+            /// </summary>
             public void Add(Mesh mesh, Matrix4x4 place, Color color, Func<Vector3, BoneWeight> weights)
             {
                 Material mat = Array.IndexOf(tinted, color) >= 0 ? ColorMat(color) : PaletteMaterial();
@@ -283,7 +290,9 @@ namespace CorporateMeltdown.EditorTools
                 UnityEngine.Object.DestroyImmediate(mesh);
             }
 
-            /// <summary>Создаёт рендереры из добавленных мешей и очищает список: можно собирать следующую модель.</summary>
+            /// <summary>
+            /// Creates renderers from the added meshes and clears the list, so the next model can be built.
+            /// </summary>
             public Renderer[] Flush(string name, SkinQuality quality)
             {
                 var renderers = new List<Renderer>();
@@ -311,7 +320,8 @@ namespace CorporateMeltdown.EditorTools
                     renderer.skinnedMotionVectors = false;
                     renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                     renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
-                    // С запасом на поднятые руки и широкий шаг, чтобы персонаж не пропадал у края экрана.
+                    // With a margin for raised arms and a wide step, so that the character does not vanish at
+                    // the edge of the screen.
                     renderer.localBounds = new Bounds(new Vector3(0f, 1f, 0f), new Vector3(1.8f, 2.4f, 1.8f));
                     renderers.Add(renderer);
                 }
@@ -319,14 +329,14 @@ namespace CorporateMeltdown.EditorTools
                 return renderers.ToArray();
             }
 
-            /// <summary>Возвращает кости из позы привязки в обычную.</summary>
+            /// <summary>Returns the bones from the bind pose to the usual one.</summary>
             public void Relax()
             {
                 foreach (BodyBone b in new[] { BodyBone.ArmL, BodyBone.ArmR, BodyBone.HipL, BodyBone.HipR })
                     Bone(b).localRotation = Quaternion.identity;
             }
 
-            // ---------- веса ----------
+            // ---------- weights ----------
 
             public static Func<Vector3, BoneWeight> Rigid(BodyBone bone)
             {
@@ -335,7 +345,7 @@ namespace CorporateMeltdown.EditorTools
 
             private static BoneWeight Mix(BodyBone a, BodyBone b, float t)
             {
-                // Первой идёт кость с большим весом: так ожидает Unity.
+                // The bone with the larger weight goes first: Unity expects that.
                 return t <= 0.5f
                     ? new BoneWeight { boneIndex0 = (int)a, weight0 = 1f - t, boneIndex1 = (int)b, weight1 = t }
                     : new BoneWeight { boneIndex0 = (int)b, weight0 = t, boneIndex1 = (int)a, weight1 = 1f - t };
@@ -377,7 +387,7 @@ namespace CorporateMeltdown.EditorTools
                 return Mix(BodyBone.Hips, hip, Smooth(-0.06f, 0.11f, along) * Smooth(0f, 0.045f, Mathf.Abs(p.x)));
             }
 
-            /// <summary>Подол тянется за обеими ногами: середина делит вес поровну.</summary>
+            /// <summary>The hem follows both legs: the middle shares the weight equally.</summary>
             public BoneWeight SkirtWeights(Vector3 p)
             {
                 float legs = Smooth(HipY + 0.05f, HipY - 0.13f, p.y);

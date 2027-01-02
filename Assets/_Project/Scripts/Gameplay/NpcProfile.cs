@@ -2,12 +2,14 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Gameplay
 {
-    /// <summary>Роль NPC для событий и смены дня: кто идёт на встречу, кто уходит домой, кто патрулирует ночью.</summary>
+    /// <summary>
+    /// NPC role for events and the change of day: who goes to a meeting, who goes home, who patrols at night.
+    /// </summary>
     public enum NpcRole { Worker, Runner, Boss, Secretary, Guard, Driver }
 
     /// <summary>
-    /// Данные роли NPC: скорость, зрение, реакция на пранки и реплики. Один профиль на архетип
-    /// (охранник, босс, секретарь, сотрудник...). Ассеты лежат в Assets/_Project/Data/Npcs.
+    /// Data of an NPC role: speed, sight, reaction to pranks and lines. One profile per archetype (guard, boss,
+    /// secretary, employee...). Assets are in Assets/_Project/Data/Npcs.
     /// </summary>
     [CreateAssetMenu(menuName = "CorporateMeltdown/NPC Profile", fileName = "NpcProfile")]
     public class NpcProfile : ScriptableObject
@@ -22,12 +24,12 @@ namespace CorporateMeltdown.Gameplay
         public bool canSeePlayer;
         public float viewDistance = 6f;
         public float viewAngle = 70f;
-        [Tooltip("0 = не водит взглядом, стоит прямо")]
+        [Tooltip("0 = does not look around, faces straight ahead")]
         public float scanAngle;
         public float scanSpeed = 1.5f;
 
         [Header("Role")]
-        [Tooltip("Не видит и не ловит игрока, пока не сработает первый пранк")]
+        [Tooltip("Does not see or catch the player until the first prank")]
         public bool dormantUntilPrank;
         public bool respondsToAlarms;
         public float alarmSpeedMultiplier = 1.8f;
@@ -43,7 +45,7 @@ namespace CorporateMeltdown.Gameplay
         public float routineMaxInterval = 60f;
 
         [Header("Dialogue")]
-        [Tooltip("true: вместо поимки игрока останавливается и ругается")]
+        [Tooltip("true: stops and scolds the player instead of catching them")]
         public bool scoldsInsteadOfCatching;
         public string[] scoldPhrases;
         public float scoldCooldown = 8f;

@@ -11,9 +11,9 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Меню CorporateMeltdown -> Build Tutorial Scene / Build Main Menu Scene.
-    /// Туториал: маленькая комната 16x12 отдельно от офиса. Меню: тёмный экран с кнопками.
-    /// После сборки порядок сцен в Build Settings: MainMenu, Tutorial, Office.
+    /// Menu CorporateMeltdown -> Build Tutorial Scene / Build Main Menu Scene. Tutorial: a small 16x12 room
+    /// separate from the office. Menu: a dark screen with buttons. The build also sets the scene order in Build
+    /// Settings.
     /// </summary>
     public static partial class IsoOfficeBuilder
     {
@@ -28,7 +28,7 @@ namespace CorporateMeltdown.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("Выйди из Play, потом запускай сборку сцены.");
+                Debug.LogWarning("Leave Play mode first, then build the scene.");
                 return;
             }
 
@@ -41,7 +41,7 @@ namespace CorporateMeltdown.EditorTools
             CreateMaterials();
             root = new GameObject("Tutorial").transform;
 
-            // Пол, дорожка босса и стены (задние высокие, передние низкие).
+            // Floor, the boss's path and walls (back ones high, front ones low).
             Box("Floor", new Vector3(0f, -0.05f, 0f), new Vector3(TutHalfX * 2f, 0.1f, TutHalfZ * 2f), floorMat);
             Rug("Rug_BossPath", 0f, 0f, 14f, 1.2f, ColorMat(Col(0x8a6f9e)));
             Rug("Rug_Start", 5.5f, -4f, 4f, 3f, rugLobby);
@@ -52,7 +52,7 @@ namespace CorporateMeltdown.EditorTools
             Wall("Front_Z", -TutHalfX, -TutHalfZ, TutHalfX, -TutHalfZ, Low, lowMat);
             Wall("Front_X", -TutHalfX, -TutHalfZ, -TutHalfX, TutHalfZ, Low, lowMat);
 
-            // Стол с бананом и немного декора.
+            // A table with a banana and some decor.
             Box("BananaDesk", new Vector3(-5.5f, 0.5f, -3.5f), new Vector3(1.6f, 1f, 0.8f), deskMat);
             BuildBanana(new Vector3(-5.5f, 1.15f, -3.5f));
             Box("Desk_A", new Vector3(-2f, 0.375f, -4.6f), new Vector3(1.8f, 0.75f, 0.9f), deskMat);
@@ -63,7 +63,7 @@ namespace CorporateMeltdown.EditorTools
             Plant(new Vector3(7.2f, 0f, -5.2f));
             Plant(new Vector3(7.2f, 0f, 0.8f));
 
-            // Кольцо для первого шага и выход.
+            // The ring for the first step and the exit.
             var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             ring.name = "TutorialRing";
             ring.transform.SetParent(root, false);
@@ -75,7 +75,7 @@ namespace CorporateMeltdown.EditorTools
             Transform exit = BuildExit(new Vector3(6.4f, 0f, 4.4f));
             Transform player = BuildPlayer(new Vector3(5.8f, 0f, -4.2f));
 
-            // Босс ходит по дорожке, охранник стоит на посту и просыпается после первого пранка.
+            // The boss walks along the path, the guard stands at the post and wakes up after the first prank.
             BuildNpc("Boss",
                 new Vector3(-6f, 0f, 0f),
                 new[] { new Vector3(-6f, 0f, 0f), new Vector3(5f, 0f, 0f) },
@@ -90,7 +90,7 @@ namespace CorporateMeltdown.EditorTools
 
             BuildCameraAndLight(player, TutHalfX, TutHalfZ);
 
-            // Системы: ввод, инвентарь, акции, NavMesh и сам туториал.
+            // Systems: input, inventory, stock, NavMesh and the tutorial itself.
             var systems = new GameObject("Systems");
             systems.AddComponent<GameInput>();
             var inventory = systems.AddComponent<Inventory>();
@@ -119,7 +119,7 @@ namespace CorporateMeltdown.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("Выйди из Play, потом запускай сборку сцены.");
+                Debug.LogWarning("Leave Play mode first, then build the scene.");
                 return;
             }
 
@@ -143,7 +143,10 @@ namespace CorporateMeltdown.EditorTools
             Debug.Log("Main menu built: " + MenuPath);
         }
 
-        /// <summary>Порядок сцен: MainMenu, Tutorial, Apartment, Warmup, Office, Warehouse, TvStudio, Airport, затем всё остальное.</summary>
+        /// <summary>
+        /// Scene order: MainMenu, Tutorial, Apartment, Warmup, Office, Warehouse, TvStudio, Airport, then
+        /// everything else.
+        /// </summary>
         private static void SetBuildOrder()
         {
             string[] order = { MenuPath, TutorialPath, ApartmentPath, WarmupPath, ScenePath, WarehousePath, TvStudioPath, AirportPath };

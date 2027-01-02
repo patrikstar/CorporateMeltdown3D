@@ -6,7 +6,6 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: кресло босса, кулер, микрофон, стол с этикетками, бутылочки и рожок.
     public static partial class IsoOfficeBuilder
     {
         private static readonly Vector3 OfficeLaxative = new Vector3(15.45f, 0.95f, 13.4f);
@@ -20,7 +19,10 @@ namespace CorporateMeltdown.EditorTools
         private static readonly Vector3 WhIntercom = new Vector3(-13.6f, 0f, -12.4f);
         private static readonly Vector3 WhLabelDesk = new Vector3(13.2f, 0f, -2.95f);
 
-        /// <summary>Кресло босса: на него можно сесть, его можно намазать клеем. Модель отдельная, чтобы она могла уйти вместе с боссом.</summary>
+        /// <summary>
+        /// The boss's chair: it can be sat on and smeared with glue. A separate model, so that it can leave
+        /// together with the boss.
+        /// </summary>
         private static void BuildBossChair(Vector3 floorPos, float yaw)
         {
             AddSeat(floorPos, yaw, SeatKind.Chair, 0f);
@@ -61,7 +63,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<CoolerTarget>().Configure(drinkSpot, queueStart);
         }
 
-        /// <summary>Микрофон громкой связи на подставке высотой top.</summary>
+        /// <summary>PA microphone on a stand of height top.</summary>
         private static void BuildMicrophone(Vector3 floorPos, float top, string[] texts, string[] notes, Vector3[] places)
         {
             Deco("MicBase", floorPos + Vector3.up * (top + 0.05f), new Vector3(0.34f, 0.1f, 0.26f), 0x2b2f36);
@@ -79,7 +81,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<MicrophoneTarget>().Configure(texts, notes, places);
         }
 
-        /// <summary>Стол с принтером этикеток. wrongAddress: куда погрузчик отвезёт груз.</summary>
+        /// <summary>A table with a label printer. wrongAddress: where the forklift will take the cargo.</summary>
         private static void BuildLabelDesk(Vector3 floorPos, Vector3 wrongAddress)
         {
             Box("LabelDesk", floorPos + Vector3.up * 0.4f, new Vector3(1.1f, 0.8f, 0.7f), deskMat);
@@ -110,7 +112,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<LabelSwapTarget>().Configure(boxes.ToArray(), wrongAddress);
         }
 
-        // ---------- предметы ----------
+        // ---------- items ----------
 
         private static void PrankPickup(string name, Vector3 pos, ItemKind kind, Transform visual)
         {
@@ -144,11 +146,11 @@ namespace CorporateMeltdown.EditorTools
             PrankPickup("AirHorn Pickup", pos, ItemKind.AirHorn, visual);
         }
 
-        // ---------- иконки ----------
+        // ---------- icons ----------
 
         private static readonly Color IconInk = new Color(0.12f, 0.13f, 0.17f);
 
-        /// <summary>Рисует иконку: paint возвращает цвет точки или прозрачный.</summary>
+        /// <summary>Draws an icon: paint returns the colour of a point or transparent.</summary>
         private static void PaintIcon(Texture2D tex, System.Func<float, float, Color> paint)
         {
             for (int y = 0; y < tex.height; y++)
@@ -161,12 +163,12 @@ namespace CorporateMeltdown.EditorTools
             float m = Mathf.Abs(x - 64f);
             if (y > 92f && y < 114f && m < 13f) return m > 9.5f || y > 110f ? IconInk : new Color(0.85f, 0.15f, 0.12f);
 
-            float half = y < 78f ? 30f : 30f - (y - 78f) * 1.3f; // плечики сужаются к крышке
+            float half = y < 78f ? 30f : 30f - (y - 78f) * 1.3f; // shoulders narrow towards the lid
             if (y < 12f || y > 92f || m > half) return Color.clear;
             if (m > half - 4f || y < 16f) return IconInk;
             if (y < 28f || y > 66f) return body;
 
-            // Капля или молния на этикетке.
+            // A drop or a lightning bolt on the label.
             float dy = y - 44f;
             bool mark = drop
                 ? m * m + dy * dy < 100f || (dy > 0f && dy < 18f && m < (18f - dy) * 0.6f)
@@ -184,7 +186,7 @@ namespace CorporateMeltdown.EditorTools
             PaintIcon(tex, (x, y) => BottlePixel(x, y, new Color(0.95f, 0.95f, 0.9f), new Color(0.95f, 0.6f, 0.15f), true));
         }
 
-        /// <summary>Красный баллон с белым раструбом вправо.</summary>
+        /// <summary>A red can with a white horn to the right.</summary>
         private static void DrawAirHornIcon(Texture2D tex)
         {
             PaintIcon(tex, (x, y) =>

@@ -6,7 +6,7 @@ namespace CorporateMeltdown.Gameplay
 {
     public enum VenueKind { Conference, Kitchen, Lobby, LoadingDock, Studio, Gate }
 
-    /// <summary>Место сбора на событие (переговорная, кухня, холл). Ставится в билдере на пол.</summary>
+    /// <summary>Venue of an event (meeting room, kitchen, hall). The builder puts it on the floor.</summary>
     public class EventVenue : MonoBehaviour
     {
         public static readonly List<EventVenue> All = new List<EventVenue>();
@@ -40,17 +40,18 @@ namespace CorporateMeltdown.Gameplay
         }
 
         /// <summary>
-        /// Места для участников вокруг центра: на NavMesh, в прямой видимости центра (не за перегородкой кубикла),
-        /// не на стульях и не вплотную друг к другу. Если мест не хватило, остаток встаёт по обычному кругу.
+        /// Spots for the participants around the centre: on the NavMesh, in direct sight of the centre (not
+        /// behind a cubicle wall), not on chairs and not too close to each other. If there are not enough
+        /// spots, the rest stand in a plain circle.
         /// </summary>
         public List<Vector3> Spots(int count)
         {
             const int Angles = 16;
-            const float Height = 0.95f;     // выше столов, ниже перегородок
+            const float Height = 0.95f;     // above desks, below partitions
             const float MinGap = 0.95f;
             float[] rings = { 1f, 0.75f, 1.3f, 1.8f };
 
-            var candidates = new List<Vector4>(); // xyz: точка, w: штраф за отклонение от радиуса
+            var candidates = new List<Vector4>(); // xyz: the point, w: penalty for being off the radius
             Vector3 center = transform.position;
             foreach (float ring in rings)
             {
@@ -102,7 +103,7 @@ namespace CorporateMeltdown.Gameplay
             return false;
         }
 
-        /// <summary>Место для i-го участника: по кругу вокруг центра.</summary>
+        /// <summary>The spot of participant i: in a circle around the centre.</summary>
         public Vector3 Spot(int i, int count)
         {
             float a = (i + 0.5f) * Mathf.PI * 2f / Mathf.Max(1, count);

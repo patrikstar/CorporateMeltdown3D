@@ -3,7 +3,9 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Описание пранка для списка: название, подсказка и цвет акцента. Ассеты в Assets/_Project/Data/Pranks.</summary>
+    /// <summary>
+    /// A prank for the list: name, hint and accent colour. Assets are in Assets/_Project/Data/Pranks.
+    /// </summary>
     [CreateAssetMenu(menuName = "CorporateMeltdown/Prank Definition", fileName = "Prank")]
     public class PrankDefinition : ScriptableObject
     {

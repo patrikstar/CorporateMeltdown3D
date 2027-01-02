@@ -5,9 +5,7 @@ namespace CorporateMeltdown.Gameplay
 {
     public static class AgentUtil
     {
-        /// <summary>
-        /// Включает NavMeshAgent и при необходимости ставит его на ближайшую точку NavMesh.
-        /// </summary>
+        /// <summary>Enables a NavMeshAgent and, if needed, puts it on the nearest NavMesh point.</summary>
         public static bool Activate(NavMeshAgent agent)
         {
             agent.enabled = true;

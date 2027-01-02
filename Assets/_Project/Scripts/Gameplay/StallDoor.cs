@@ -3,8 +3,8 @@ using UnityEngine;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Дверь туалетной кабинки: закрывается, когда внутри кто-то есть (NPC или игрок), и приоткрывается, когда кабинка пуста.
-    /// Дверь без коллайдера, поэтому проход не блокирует.
+    /// Toilet stall door: closes when someone is inside (an NPC or the player) and opens slightly when the
+    /// stall is empty. It has no collider, so it does not block the way.
     /// </summary>
     public class StallDoor : MonoBehaviour
     {

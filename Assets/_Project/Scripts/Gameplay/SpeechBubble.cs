@@ -3,9 +3,7 @@ using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
-    /// <summary>
-    /// Облачко с репликой над головой персонажа. Рисуется через OnGUI в экранных координатах.
-    /// </summary>
+    /// <summary>A bubble with a line above a character's head. Drawn with OnGUI in screen coordinates.</summary>
     public class SpeechBubble : MonoBehaviour
     {
         [SerializeField] private float headHeight = 2.6f;
@@ -38,7 +36,7 @@ namespace CorporateMeltdown.Gameplay
             WorldLabelLayer.Bubbles.Remove(this);
         }
 
-        /// <summary>Вызывается WorldLabelLayer в событии Repaint.</summary>
+        /// <summary>Called by WorldLabelLayer in the Repaint event.</summary>
         internal void DrawBubble()
         {
             if (string.IsNullOrEmpty(text) || Time.time > until) return;
@@ -61,7 +59,7 @@ namespace CorporateMeltdown.Gameplay
             Color ink = new Color(0.1f, 0.1f, 0.14f);
             UiKit.PanelOutlined(rect, Color.white, ink, 2f, fontSize * 0.9f);
 
-            // Хвостик облачка.
+            // The tail of the bubble.
             var tailBig = new Rect(sp.x - tail * 0.6f, rect.yMax - 1f, tail * 1.2f, tail * 1.2f);
             UiKit.Arrow(tailBig, false, ink);
             var tailSmall = new Rect(sp.x - tail * 0.45f, rect.yMax - 3f, tail * 0.9f, tail * 0.9f);

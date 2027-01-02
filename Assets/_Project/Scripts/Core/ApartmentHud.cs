@@ -4,8 +4,8 @@ using UnityEngine;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Интерфейс квартиры: плашка «завтрашняя работа» с названием компании, подписи над точками
-    /// взаимодействия (дверь, план, шкаф со снаряжением) и всплывающие сообщения.
+    /// Apartment interface: the "tomorrow's job" card with the company name, labels above the interaction
+    /// points (door, plan, gear closet) and pop-up messages.
     /// </summary>
     public class ApartmentHud : MonoBehaviour
     {
@@ -41,7 +41,8 @@ namespace CorporateMeltdown.Core
             if (Event.current.type != EventType.Repaint) return;
 
             float H = Screen.height;
-            // Пока открыто окно (план, шкафы), подписи точек и баннер не рисуем, чтобы они не лезли поверх.
+            // While a window (plan, closets) is open, skip the labels and the banner so they do not show
+            // through it.
             bool fullscreenOpen = PlanViewer.IsOpen || StashViewer.IsOpen;
             if (!fullscreenOpen) DrawJobBanner(H);
             if (fullscreenOpen || WardrobeViewer.IsOpen || HackTerminal.IsOpen) return;
@@ -59,7 +60,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // Слева: по центру над комнатой висят подписи шкафов.
+        // On the left: closet labels hang over the middle of the room.
         private static Rect BannerRect(float H)
         {
             return new Rect(16f, 14f, H * 0.62f, H * 0.165f);
@@ -117,14 +118,17 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Камера ходит за игроком, и подписи наезжают на плашку и друг на друга: сдвигаем их вниз до свободного места.</summary>
+        /// <summary>
+        /// The camera follows the player, so labels can overlap the card and each other. Move them down to the
+        /// first free spot.
+        /// </summary>
         private Rect PushBelowOccupied(Rect r, float gap)
         {
             for (int i = 0; i < occupied.Count; i++)
             {
                 if (!occupied[i].Overlaps(r)) continue;
                 r.y = occupied[i].yMax + gap;
-                i = -1; // на новом месте проверяем всё заново; r.y только растёт, цикл конечен
+                i = -1; // check everything again in the new spot; r.y only grows, so the loop ends
             }
             return r;
         }

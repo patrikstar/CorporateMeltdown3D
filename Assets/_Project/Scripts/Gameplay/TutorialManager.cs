@@ -5,9 +5,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Интерактивный туториал в маленькой комнате: ходьба, камера, подбор и выбор банана,
-    /// ловушка для босса, потом побег от охранника к выходу. Skip всегда доступен.
-    /// Подсказки и кнопки рисуются через OnGUI, тапы по ним ловятся вручную.
+    /// Interactive tutorial in a small room: walking, camera, picking up and selecting a banana, a trap for the
+    /// boss, then an escape from the guard to the exit. Skip is always available. Hints and buttons are drawn
+    /// with OnGUI, taps on them are handled by hand.
     /// </summary>
     public class TutorialManager : MonoBehaviour
     {
@@ -52,7 +52,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (ring != null) ring.SetActive(step == Step.Walk);
 
-            // После поимки возвращаемся к этапу с охранником: будим его заранее.
+            // After being caught, return to the guard step: wake the guard in advance.
             if (step == Step.Sneak) Invoke(nameof(WakeGuard), 0.4f);
         }
 
@@ -148,7 +148,8 @@ namespace CorporateMeltdown.Gameplay
                     else if (inv != null && !inv.HasSelection) SetStep(inv.Count > 0 ? Step.Select : Step.PickUp);
                     break;
                 case Step.Wait:
-                    // Если кожура положена, а босс не наступил, игрок может подобрать новую и повторить.
+                    // If the peel is down but the boss did not step on it, the player can pick up a new one and
+                    // try again.
                     break;
                 case Step.Sneak:
                     if (player != null && exitPoint != null && FlatDistance(player, exitPoint) < 1.3f) SetStep(Step.Done);
@@ -156,7 +157,7 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        // ---------- ввод по кнопкам ----------
+        // ---------- button input ----------
 
         private Rect SkipRect => new Rect(Screen.width - Screen.height * 0.26f, Screen.height * 0.02f, Screen.height * 0.24f, Screen.height * 0.08f);
         private Rect PlayRect => new Rect(Screen.width * 0.5f - Screen.height * 0.3f, Screen.height * 0.55f, Screen.height * 0.28f, Screen.height * 0.1f);
@@ -184,7 +185,7 @@ namespace CorporateMeltdown.Gameplay
             SceneManager.LoadScene(SceneNames.Office);
         }
 
-        // ---------- интерфейс ----------
+        // ---------- interface ----------
 
         private string StepText()
         {
@@ -224,7 +225,6 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            // Карточка с подсказкой.
             var hint = new Rect(W * 0.08f, H * 0.02f, W * 0.64f, H * 0.17f);
             UiKit.PanelOutlined(hint, panel, rim, 2f, H * 0.035f);
             UiKit.Text(new Rect(hint.x, hint.y + H * 0.008f, hint.width, H * 0.04f),

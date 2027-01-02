@@ -4,12 +4,12 @@ using UnityEngine;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Дверь как в салуне: две лёгкие створки на пружинах. Любой, кто проходит рядом, толкает их в сторону движения,
-    /// после этого створки покачиваются и возвращаются на место. Створки не мешают проходу: NavMesh о них не знает.
+    /// A saloon door: two light leaves on springs. Anyone passing by pushes them in the direction of movement,
+    /// then the leaves swing and return. They do not block the way: the NavMesh does not know about them.
     /// </summary>
     public class AutoDoor : MonoBehaviour
     {
-        /// <summary>Все, кто толкает двери: игрок и NPC регистрируют себя здесь.</summary>
+        /// <summary>Everyone who pushes doors: the player and NPCs register here.</summary>
         public static readonly List<Transform> Actors = new List<Transform>();
 
         [SerializeField] private Transform hingeA;
@@ -23,7 +23,7 @@ namespace CorporateMeltdown.Gameplay
         private readonly Dictionary<Transform, float> entrySide = new Dictionary<Transform, float>();
         private readonly List<Transform> toForget = new List<Transform>();
 
-        private float angle;     // радианы, > 0: створки качнулись в сторону -Z
+        private float angle;     // radians, > 0: the leaves swung towards -Z
         private float velocity;
 
         public void Configure(Transform leftHinge, Transform rightHinge)
@@ -40,7 +40,7 @@ namespace CorporateMeltdown.Gameplay
             Vector3 center = transform.position;
             float push = 0f;
 
-            // Актёры, которые вышли из радиуса, забываем.
+            // Forget the actors who left the radius.
             toForget.Clear();
             foreach (var pair in entrySide)
             {
@@ -57,7 +57,8 @@ namespace CorporateMeltdown.Gameplay
                 float d = FlatDistance(a.position, center);
                 if (d > pushRadius) continue;
 
-                // Сторону запоминаем при входе в радиус: пока человек идёт сквозь дверь, толкаем её в одну сторону.
+                // The side is remembered on entering the radius: while a person walks through the door, it is
+                // pushed one way.
                 if (!entrySide.TryGetValue(a, out float side))
                 {
                     float z = transform.InverseTransformPoint(a.position).z;

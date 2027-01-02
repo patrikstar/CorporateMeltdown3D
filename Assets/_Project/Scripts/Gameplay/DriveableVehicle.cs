@@ -5,47 +5,51 @@ using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
-    /// <summary>Навесное оборудование транспорта: сцепка с тележками, вилы погрузчика. Висит на том же объекте.</summary>
+    /// <summary>Vehicle equipment: a hitch for carts, forklift forks. It is on the same object.</summary>
     public interface IVehicleTool
     {
-        /// <summary>Надпись на второй кнопке или null, если кнопка сейчас не нужна.</summary>
+        /// <summary>Text of the second button, or null if it is not needed now.</summary>
         string ButtonText { get; }
 
-        /// <summary>Множитель скорости: гружёная машина едет медленнее.</summary>
+        /// <summary>Speed multiplier: a loaded vehicle is slower.</summary>
         float SpeedFactor { get; }
 
-        /// <summary>Что торчит перед носом (вилы, груз): x половина ширины, y длина. Ноль, если ничего.</summary>
+        /// <summary>
+        /// What sticks out in front of the nose (forks, load): x is half the width, y is the length. Zero if
+        /// nothing.
+        /// </summary>
         Vector2 Front { get; }
 
         void Press();
 
-        /// <summary>Водитель сел (true) или слез (false).</summary>
+        /// <summary>The driver got on (true) or off (false).</summary>
         void OnDriven(bool driven);
 
-        /// <summary>Машина сдвинулась за этот кадр. velocity в м/с.</summary>
+        /// <summary>The vehicle moved this frame. velocity in m/s.</summary>
         void AfterMove(Vector3 velocity);
 
-        /// <summary>Машина упёрлась. velocity: скорость перед ударом.</summary>
+        /// <summary>The vehicle hit something. velocity: the speed before the hit.</summary>
         void OnBump(Vector3 velocity);
 
-        /// <summary>Этот коллайдер машине не мешает: он прицеплен или лежит на вилах.</summary>
+        /// <summary>This collider does not stop the vehicle: it is hooked on or lies on the forks.</summary>
         bool Owns(Collider other);
     }
 
     /// <summary>
-    /// Транспорт, который водит игрок. Тап по машине: сесть. Дальше палец работает джойстиком: машина поворачивает
-    /// туда, куда он тянет, и сдаёт назад, если тянуть точно назад. Стены и мебель останавливают, люди падают.
-    /// Мотор слышно: охрана рядом идёт проверить шум. Не зависит от уровня: модель, размеры и скорость задаёт билдер.
+    /// A vehicle the player drives. A tap on it: get on. Then the finger works as a joystick: the vehicle turns
+    /// where it pulls, and reverses if it pulls straight back. Walls and furniture stop it, people fall. The
+    /// engine is heard: guards nearby come to check the noise. It does not depend on the level: the builder
+    /// sets the model, size and speed.
     /// </summary>
     public class DriveableVehicle : PlayerRide
     {
-        private const float BodyBottom = 0.25f;      // ниже этого пороги и разметка не мешают
-        private const float ReverseEnter = 145f;     // угол между носом и джойстиком, с которого включается задний ход
+        private const float BodyBottom = 0.25f;      // thresholds and floor marking below this do not stop it
+        private const float ReverseEnter = 145f;     // angle between the nose and the joystick that turns on reverse
         private const float ReverseExit = 95f;
         private const float DeadZone = 0.15f;
         private const float BumpNoiseSpeed = 3.5f;
-        private const float MinGrip = 0.25f;         // доля поворота, доступная стоящей машине
-        private const float BackOffSeconds = 0.7f;   // упёрлись, а ехать надо вбок: сама сдаёт назад и доворачивает
+        private const float MinGrip = 0.25f;         // fraction of turning available to a standing vehicle
+        private const float BackOffSeconds = 0.7f;   // blocked while the way is sideways: it backs up and turns by itself
         private const float BackOffAngle = 12f;
 
         [Header("Driving")]
@@ -87,7 +91,7 @@ namespace CorporateMeltdown.Gameplay
         public Vector3 Velocity => transform.forward * speed;
         public Vector2 HalfSize => halfSize;
 
-        /// <summary>Размеры корпуса: половина ширины и длины. wheel может быть null.</summary>
+        /// <summary>Body size: half the width and half the length. wheel may be null.</summary>
         public void Configure(Vector2 half, Vector3 seatPosition, float lift, Transform wheel, NavMeshObstacle parkedObstacle, string prank, string label)
         {
             halfSize = half;
@@ -100,14 +104,14 @@ namespace CorporateMeltdown.Gameplay
             reach = half.y + 1.1f;
         }
 
-        /// <summary>Своя скорость (м/с) вместо обычной.</summary>
+        /// <summary>Its own speed (m/s) instead of the usual one.</summary>
         public void SetSpeed(float forward, float backward)
         {
             maxSpeed = forward;
             reverseSpeed = backward;
         }
 
-        /// <summary>Самое длинное из того, что торчит перед носом.</summary>
+        /// <summary>The longest of the things that stick out in front of the nose.</summary>
         private Vector2 Front
         {
             get
@@ -130,7 +134,7 @@ namespace CorporateMeltdown.Gameplay
             if (driver != null) GameInput.StickMode = false;
         }
 
-        // ---------- посадка ----------
+        // ---------- sitting ----------
 
         public override bool TryUse()
         {
@@ -198,7 +202,7 @@ namespace CorporateMeltdown.Gameplay
             driver.transform.SetPositionAndRotation(transform.TransformPoint(seat), transform.rotation);
         }
 
-        // ---------- движение ----------
+        // ---------- movement ----------
 
         private void Update()
         {
@@ -215,7 +219,7 @@ namespace CorporateMeltdown.Gameplay
             MakeNoise();
         }
 
-        /// <summary>Куда тянет джойстик (или WASD и стрелки), на полу. Длина от 0 до 1.</summary>
+        /// <summary>Where the joystick (or WASD and arrows) pulls, on the floor. Length from 0 to 1.</summary>
         private Vector3 WantedDirection()
         {
             Vector2 stick = GameInput.Stick;
@@ -233,7 +237,8 @@ namespace CorporateMeltdown.Gameplay
             if (cam == null) cam = Camera.main;
             if (cam == null) return Vector3.zero;
 
-            // Вертикаль экрана сжата наклоном камеры: растягиваем её, чтобы машина ехала ровно туда, куда показывает палец.
+            // The camera tilt squeezes the vertical axis of the screen: stretch it so that the vehicle goes
+            // exactly where the finger points.
             Transform view = cam.transform;
             Vector3 right = Vector3.ProjectOnPlane(view.right, Vector3.up).normalized;
             Vector3 up = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
@@ -252,7 +257,7 @@ namespace CorporateMeltdown.Gameplay
                 float angle = Vector3.SignedAngle(transform.forward, want, Vector3.up);
                 reversing = Mathf.Abs(angle) > (reversing ? ReverseExit : ReverseEnter);
 
-                float off = reversing ? Mathf.DeltaAngle(180f, angle) : angle; // на сколько довернуть нос или корму
+                float off = reversing ? Mathf.DeltaAngle(180f, angle) : angle; // how far to turn the nose or the rear
                 float factor = 1f;
                 foreach (IVehicleTool t in tools) factor *= t.SpeedFactor;
                 targetSpeed = (reversing ? -reverseSpeed : maxSpeed * factor) * power * Mathf.Lerp(1f, 0.45f, Mathf.Abs(off) / 90f);
@@ -274,7 +279,8 @@ namespace CorporateMeltdown.Gameplay
             float tried = speed;
             if (Move(turn, dt) || power <= 0f) return;
 
-            // Упёрлись. Если нос ещё не смотрит, куда надо, отъезжаем и доворачиваем: иначе в углу пришлось бы разворачиваться вручную.
+            // Blocked. If the nose does not point the right way yet, back up and turn: otherwise the player
+            // would have to turn around by hand in a corner.
             float left = Vector3.SignedAngle(transform.forward, want, Vector3.up);
             if (reversing) left = Mathf.DeltaAngle(180f, left);
             if (Mathf.Abs(left) < BackOffAngle) return;
@@ -282,7 +288,7 @@ namespace CorporateMeltdown.Gameplay
             backOffUntil = Time.time + BackOffSeconds;
         }
 
-        /// <summary>false, если машина упёрлась.</summary>
+        /// <summary>false if the vehicle hit something.</summary>
         private bool Move(float turn, float dt)
         {
             Quaternion rot = transform.rotation;
@@ -292,7 +298,7 @@ namespace CorporateMeltdown.Gameplay
 
             if (TryPlace(p + step, turned) || (turn != 0f && TryPlace(p + rot * Vector3.forward * (speed * dt), rot))) return true;
 
-            // Упёрлись: скользим вдоль стены (стены идут по осям), иначе отскакиваем.
+            // Blocked: slide along the wall (walls follow the axes), otherwise bounce back.
             var alongX = new Vector3(step.x, 0f, 0f);
             var alongZ = new Vector3(0f, 0f, step.z);
             bool xFirst = Mathf.Abs(step.x) > Mathf.Abs(step.z);
@@ -342,7 +348,7 @@ namespace CorporateMeltdown.Gameplay
         private bool Blocks(Collider c)
         {
             if (c.transform.IsChildOf(transform)) return false;
-            if (c.GetComponentInParent<AutoDoor>() != null) return false; // створки распахиваются сами
+            if (c.GetComponentInParent<AutoDoor>() != null) return false; // door leaves swing open by themselves
             foreach (IVehicleTool t in tools)
                 if (t.Owns(c)) return false;
 
@@ -358,13 +364,13 @@ namespace CorporateMeltdown.Gameplay
             return true;
         }
 
-        // ---------- шум ----------
+        // ---------- noise ----------
 
-        /// <summary>Охрана в радиусе слышит мотор и идёт туда, где машина была в этот момент.</summary>
+        /// <summary>Guards within the radius hear the engine and go where the vehicle was at that moment.</summary>
         private void MakeNoise()
         {
             if (Time.time < nextNoise) return;
-            if (Mathf.Abs(speed) < Crash.MinSpeed || !StockTicker.SecurityAlerted) return; // до первого пранка мотор никого не удивляет
+            if (Mathf.Abs(speed) < Crash.MinSpeed || !StockTicker.SecurityAlerted) return; // until the first prank the engine surprises nobody
             nextNoise = Time.time + noiseInterval;
 
             for (int i = 0; i < NpcController.All.Count; i++)
@@ -378,9 +384,9 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        // ---------- интерфейс ----------
+        // ---------- interface ----------
 
-        /// <summary>Кнопки справа внизу: 0 слезть, 1 оборудование. Координаты OnGUI.</summary>
+        /// <summary>Buttons at the bottom right: 0 gets off, 1 is the equipment. OnGUI coordinates.</summary>
         public static Rect ButtonRect(int i)
         {
             float H = Screen.height;

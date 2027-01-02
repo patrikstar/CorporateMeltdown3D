@@ -4,21 +4,21 @@ using UnityEngine.AI;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// То, на чём игрок едет: транспорт или багажная лента. Тап по объекту: игрок подходит и садится.
-    /// Пока он едет, его двигает этот объект, а тапы по экрану приходят в HandleTap.
+    /// What the player rides: a vehicle or the baggage belt. A tap on the object: the player walks up and gets
+    /// on. While riding, this object moves the player, and screen taps come to HandleTap.
     /// </summary>
     public abstract class PlayerRide : PrankTarget
     {
         private static readonly RaycastHit[] Hits = new RaycastHit[16];
 
-        /// <summary>Едущего игрока не видно.</summary>
+        /// <summary>The riding player is not visible.</summary>
         public virtual bool HidesPlayer => false;
 
         public abstract void HandleTap(Vector2 screenPosition);
 
         /// <summary>
-        /// Место, куда можно слезть: на NavMesh рядом с wanted и не за стеной от from.
-        /// Свои коллайдеры стеной не считаются.
+        /// A place to get off: on the NavMesh near wanted and not behind a wall as seen from the from point. Its own colliders do
+        /// not count as a wall.
         /// </summary>
         protected bool FindExit(Vector3 from, Vector3 wanted, out Vector3 point)
         {

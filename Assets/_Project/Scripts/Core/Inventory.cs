@@ -4,8 +4,8 @@ using UnityEngine;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Инвентарь: слоты внизу экрана. Тап по слоту выбирает предмет, повторный тап снимает выбор.
-    /// Слоты рисуются через OnGUI, тапы по ним ловятся вручную в TryHandleTap.
+    /// Inventory: slots at the bottom of the screen. A tap on a slot selects the item, a second tap clears the
+    /// selection. Slots are drawn with OnGUI, and taps on them are handled in TryHandleTap.
     /// </summary>
     public class Inventory : MonoBehaviour
     {
@@ -35,7 +35,7 @@ namespace CorporateMeltdown.Core
 
         private void Start()
         {
-            // На уровне компании инвентарь стартует с предметами, взятыми из квартиры.
+            // In a company level the inventory starts with the items taken from the apartment.
             if (GameSession.Current == null) return;
             foreach (ItemKind kind in Loadout.Items) Add(kind);
         }
@@ -71,7 +71,7 @@ namespace CorporateMeltdown.Core
             selected = -1;
         }
 
-        /// <summary>Убирает из сумки один предмет указанного вида (например, использованную флешку).</summary>
+        /// <summary>Removes one item of this kind from the bag (for example, a used flash drive).</summary>
         public bool Consume(ItemKind kind)
         {
             int index = items.IndexOf(kind);
@@ -100,7 +100,7 @@ namespace CorporateMeltdown.Core
             return new Rect(x, y, size, size);
         }
 
-        /// <summary>true, если тап пришёлся на слот инвентаря (тогда игра не должна двигать игрока).</summary>
+        /// <summary>true if the tap hit an inventory slot, so the game must not move the player.</summary>
         public bool TryHandleTap(Vector2 screenPosition)
         {
             Vector2 gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
@@ -117,7 +117,7 @@ namespace CorporateMeltdown.Core
 
         private void OnGUI()
         {
-            // Терминал взлома занимает низ экрана, слоты легли бы поверх его кнопок.
+            // The hacking terminal takes the bottom of the screen, the slots would cover its buttons.
             if (Event.current.type != EventType.Repaint || HackTerminal.IsOpen) return;
 
             for (int i = 0; i < maxSlots; i++)

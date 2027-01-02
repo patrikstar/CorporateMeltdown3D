@@ -5,17 +5,17 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Сцепка багажного тягача. Тележка цепляется сама, когда к ней подъезжает крюк. Кнопка UNHOOK отпускает весь состав,
-    /// и тележки катятся дальше по прямой, сбивая людей.
+    /// The hitch of the baggage tug. A cart hooks on by itself when the hook comes near. The UNHOOK button
+    /// releases the whole train, and the carts roll on in a straight line, knocking people down.
     /// </summary>
     [RequireComponent(typeof(DriveableVehicle))]
     public class BaggageTrain : MonoBehaviour, IVehicleTool
     {
         private const int MaxCarts = 3;
-        private const float HookDistance = 1.25f; // хватает, чтобы зацепить тележку, просто проехав мимо её дышла
-        private const float CartDrag = 0.07f; // каждая тележка отнимает часть скорости
+        private const float HookDistance = 1.25f; // enough to hook a cart just by driving past its drawbar
+        private const float CartDrag = 0.07f; // every cart takes some of the speed
 
-        [SerializeField] private float hitch = 1.2f; // крюк сзади тягача
+        [SerializeField] private float hitch = 1.2f; // the hook at the back of the tug
 
         private readonly List<BaggageCart> carts = new List<BaggageCart>();
         private DriveableVehicle vehicle;
@@ -73,7 +73,7 @@ namespace CorporateMeltdown.Gameplay
                 BaggageCart c = carts[i];
                 if (!c.Follow(hook, leader, velocity))
                 {
-                    // Зацепилась за угол: отцепляется вместе со всеми, кто ехал за ней.
+                    // Caught on a corner: unhooks together with everyone behind it.
                     for (int k = i; k < carts.Count; k++) carts[k].Release(0f);
                     carts.RemoveRange(i, carts.Count - i);
                     PlayerController.Notify("The carts got stuck on a corner");
@@ -99,7 +99,7 @@ namespace CorporateMeltdown.Gameplay
                 float rear = Flat(c.RearHook, tail);
                 if (Mathf.Min(front, rear) > HookDistance) continue;
 
-                if (rear < front) c.TurnAround(); // тележка симметричная: цепляем за ближний конец
+                if (rear < front) c.TurnAround(); // the cart is symmetric: hook the nearest end
                 c.Hook(tail);
                 carts.Add(c);
                 return;

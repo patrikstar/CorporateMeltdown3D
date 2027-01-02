@@ -4,9 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Объект в офисе, на котором работает пранк (кофемашина, серверная стойка).
-    /// Игрок тапает по нему (если нужен предмет, предмет должен быть выбран), подходит и применяет.
-    /// Тап ловит триггерный коллайдер на этом объекте.
+    /// An office object a prank works on (coffee machine, server rack). The player taps it (with the needed
+    /// item selected, if any), walks up and uses it. The trigger collider on this object catches the tap.
     /// </summary>
     public abstract class PrankTarget : MonoBehaviour
     {
@@ -16,13 +15,13 @@ namespace CorporateMeltdown.Gameplay
         public virtual bool NeedsItem => false;
         public virtual ItemKind RequiredItem => ItemKind.BananaPeel;
 
-        /// <summary>Подходит ли выбранный предмет этому объекту. Для нескольких предметов переопределяется.</summary>
+        /// <summary>Whether the selected item fits this object. Overridden when several items do.</summary>
         public virtual bool Accepts(ItemKind kind)
         {
             return NeedsItem && kind == RequiredItem;
         }
 
-        /// <summary>Применить пранк. true, если сработало (тогда предмет, если он нужен, тратится).</summary>
+        /// <summary>Runs the prank. true if it worked (then the item, if one is needed, is spent).</summary>
         public abstract bool TryUse();
     }
 }

@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Микрофон громкой связи. Тап без предмета: игрок выбирает глупое объявление, и вся охрана бежит
-    /// в названное место и осматривает его waitSeconds секунд.
+    /// PA microphone. A tap without an item: the player picks a silly announcement, and all guards run to the
+    /// named place and search it for waitSeconds seconds.
     /// </summary>
     public class MicrophoneTarget : PrankTarget
     {

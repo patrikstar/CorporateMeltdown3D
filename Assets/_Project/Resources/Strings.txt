@@ -1,5 +1,5 @@
-# en	uk	pl	es. Ключ: точная английская фраза из кода, ассета или сцены. Перенос строки: \n. Подстановки {0}, {1} сохранять.
-# Меню, пауза, HUD
+# en	uk	pl	es. Key: the exact English phrase from code, an asset or a scene. Line break: \n. Keep the placeholders {0}, {1}.
+# Menu, pause, HUD
 PLAY	ГРАТИ	GRAJ	JUGAR
 COMPANIES	КОМПАНІЇ	FIRMY	EMPRESAS
 TUTORIAL	НАВЧАННЯ	SAMOUCZEK	TUTORIAL
@@ -27,7 +27,7 @@ YOU ESCAPED!	ВТЕЧА ВДАЛАСЯ!	UCIECZKA UDANA!	¡HAS ESCAPADO!
 tap to go home	торкнись, щоб піти додому	dotknij, aby wrócić do domu	toca para ir a casa
 tap to play again	торкнись, щоб зіграти ще раз	dotknij, aby zagrać ponownie	toca para jugar otra vez
 
-# Часы и новости
+# Clock and news
 Day {0}	День {0}	Dzień {0}	Día {0}
 NIGHT	НІЧ	NOC	NOCHE
 NEWS	НОВИНИ	WIEŚCI	NOTICIAS
@@ -49,7 +49,7 @@ Prep window for "{0}" is open: {1} for x{2}.	Час готуватися до п
 Working day is over. Staff go home, and security starts its night patrol.	Робочий день закінчено. Працівники йдуть додому, а охорона починає нічний патруль.	Koniec dnia pracy. Pracownicy idą do domu, a ochrona zaczyna nocny patrol.	Fin de la jornada. El personal se va a casa y seguridad empieza la ronda nocturna.
 Good morning! Day {0} begins. {1} event(s) planned today.	Доброго ранку! Починається день {0}. Подій на сьогодні: {1}.	Dzień dobry! Zaczyna się dzień {0}. Wydarzenia na dziś: {1}.	¡Buenos días! Empieza el día {0}. Eventos para hoy: {1}.
 
-# События компаний: название, описание, подсказка, реплики
+# Company events: name, description, hint, lines
 Board meeting	Засідання правління	Posiedzenie zarządu	Junta directiva
 The boss and a few staff gather in the conference room.	Бос і кілька працівників збираються в переговорній.	Szef i kilku pracowników zbiera się w sali konferencyjnej.	El jefe y algunos empleados se reúnen en la sala de juntas.
 Hack or copy a PC before it starts, or swap the slides	Зламай чи скопіюй ПК до початку або підміни слайди	Zhakuj lub skopiuj PC przed startem albo podmień slajdy	Hackea o copia un PC antes de que empiece, o cambia las diapositivas
@@ -153,7 +153,7 @@ The coffee machine has been refilled. Cheers!	Кавоварку заправл�
 Market watch: analysts are 'cautiously optimistic'.	Ринок: аналітики "обережно оптимістичні".	Giełda: analitycy są "ostrożnie optymistyczni".	Mercado: los analistas son "cautamente optimistas".
 Facilities: the elevator is still 'temporarily' out of order.	Техслужба: ліфт досі "тимчасово" не працює.	Administracja: winda nadal "chwilowo" nie działa.	Mantenimiento: el ascensor sigue "temporalmente" averiado.
 
-# Терминал
+# Terminal
 Uploading... {0}%	Завантаження... {0}%	Wgrywanie... {0}%	Subiendo... {0}%
 Get ready...	Приготуйся...	Przygotuj się...	Prepárate...
 Watch the sequence	Запам'ятай послідовність	Zapamiętaj kolejność	Mira la secuencia
@@ -173,7 +173,7 @@ LABELS SWAPPED	ЕТИКЕТКИ ПІДМІНЕНО	ETYKIETY PODMIENIONE	ETIQUETA
 SWAPPING SLIDES	МІНЯЄМО СЛАЙДИ	PODMIANA SLAJDÓW	CAMBIANDO DIAPOSITIVAS
 MEMES ARE READY	МЕМИ ГОТОВІ	MEMY GOTOWE	MEMES LISTOS
 
-# Квартира, план, снаряжение, гардероб
+# Apartment, plan, gear, wardrobe
 No plan available for this office yet	Плану цього офісу поки немає	Nie ma jeszcze planu tego biura	Aún no hay plano de esta oficina
 OFFICE PLAN: {0}	ПЛАН ОФІСУ: {0}	PLAN BIURA: {0}	PLANO: {0}
 OFFICE PLAN	ПЛАН ОФІСУ	PLAN BIURA	PLANO DE LA OFICINA
@@ -230,7 +230,7 @@ Bright wig. Maximum chaos.	Яскрава перука. Максимум хао�
 {0}: impossible to miss. Guards spot you from very far.	{0}: не помітити неможливо. Охорона бачить тебе дуже здалеку.	{0}: nie da się przeoczyć. Ochrona widzi cię z bardzo daleka.	{0}: imposible no verlo. Los guardias te ven desde muy lejos.
 {0}: nobody special. Guards see you as usual.	{0}: нічого особливого. Охорона бачить тебе як завжди.	{0}: nikt ważny. Ochrona widzi cię jak zwykle.	{0}: nadie especial. Los guardias te ven como siempre.
 
-# Реплики про костюм
+# Costume lines
 The Wi-Fi is down again!	Знову немає Wi-Fi!	Wi-Fi znowu padło!	¡Otra vez no hay wifi!
 I already turned it off and on.	Вимкнути й увімкнути вже пробували.	Wyłączanie i włączanie już było.	Ya probé a apagarlo y encenderlo.
 You're a wizard!	Ти чарівник!	Jesteś czarodziejem!	¡Eres un mago!
@@ -326,7 +326,7 @@ What is this costume?!	Що це за костюм?!	Co to za przebranie?!	¡¿Q
 Nobody called for you!	Тебе ніхто не кликав!	Nikt cię nie wzywał!	¡Nadie te ha llamado!
 Wrong address, I think.	Мабуть, не та адреса.	To chyba zły adres.	Creo que es otra dirección.
 
-# Предметы
+# Items
 Banana\npeel	Шкірка\nбанана	Skórka\nbanana	Piel de\nplátano
 Wet floor\nsign	Знак\n"Мокро"	Znak\n"Mokro"	Cartel\n"Mojado"
 Salt	Сіль	Sól	Sal
@@ -353,7 +353,7 @@ Tap the boss's chair	Торкнись крісла боса	Dotknij fotela szefa
 Tap a free chair or sofa	Торкнись вільного стільця чи дивана	Dotknij wolnego krzesła lub sofy	Toca una silla o un sofá libre
 Tap the floor to place it	Торкнись підлоги, щоб покласти	Dotknij podłogi, aby położyć	Toca el suelo para colocarlo
 
-# Компании
+# Companies
 ACME Corp	ACME Corp	ACME Corp	ACME Corp
 The big league	Вища ліга	Wielka liga	Las grandes ligas
 A full-size corporate office with security, a secretary at the front desk and a boss who never sits still. Plenty of room for creative mischief, and plenty of ways to get caught.	Справжній корпоративний офіс з охороною, секретаркою на рецепції та босом, якому не сидиться на місці. Тут повно місця для витівок і повно способів попастися.	Pełnowymiarowe biuro korporacji z ochroną, sekretarką w recepcji i szefem, który nie usiedzi w miejscu. Mnóstwo miejsca na psikusy i mnóstwo okazji do wpadki.	Una gran oficina corporativa con seguridad, una secretaria en recepción y un jefe que nunca se queda quieto. Mucho espacio para travesuras y muchas formas de que te pillen.
@@ -370,7 +370,7 @@ Big Box Logistics	Big Box Logistics	Big Box Logistics	Big Box Logistics
 Handle with care	Обережно, крихке	Ostrożnie, szkło	Manejar con cuidado
 A busy warehouse with long racks, a conveyor and a forklift that never slows down. Another one is charging, and nobody is watching it. One guard is on patrol from the first minute, so use the aisles to stay out of sight.	Склад із довгими стелажами, конвеєром і навантажувачем, що ніколи не гальмує. Ще один заряджається, і за ним ніхто не стежить. Один охоронець патрулює з першої хвилини, тож ховайся між стелажами.	Ruchliwy magazyn z długimi regałami, taśmociągiem i wózkiem widłowym, który nigdy nie zwalnia. Drugi się ładuje i nikt go nie pilnuje. Jeden ochroniarz patroluje od pierwszej minuty, więc kryj się w alejkach.	Un almacén con largas estanterías, una cinta y una carretilla que nunca frena. Hay otra cargándose y nadie la vigila. Un guardia patrulla desde el primer minuto, así que usa los pasillos para que no te vean.
 
-# Список пранков
+# Prank list
 PRANKS	ВИТІВКИ	PSIKUSY	BROMAS
 Tap a prank (or hover it) to see how to pull it off.	Торкнись витівки (або наведи курсор), щоб дізнатися, як її влаштувати.	Dotknij psikusa (lub najedź kursorem), aby zobaczyć, jak go zrobić.	Toca una broma (o pasa el ratón) para ver cómo hacerla.
 Fire Alarm	Пожежна тривога	Alarm pożarowy	Alarma de incendios
@@ -447,7 +447,7 @@ Take the Wet Floor sign from the charging bay (bottom), select it and place it o
 Wind Machine	Вітродуй	Wentylator	Máquina de viento
 With no item selected, tap the big fan next to the weather set. Everyone in front of it is blown off their feet. Wait until the boss comes to watch the forecast. The noise brings security.	Не вибираючи предмета, торкнись великого вентилятора біля декорацій прогнозу погоди. Він здує всіх перед собою. Дочекайся, коли бос прийде дивитися прогноз. На шум прийде охорона.	Bez wybranego przedmiotu dotknij wielkiego wentylatora przy planie pogody. Zdmuchnie wszystkich, którzy przed nim stoją. Poczekaj, aż szef przyjdzie obejrzeć prognozę. Hałas ściągnie ochronę.	Sin ningún objeto elegido, toca el ventilador grande junto al plató del tiempo. Tumba a todos los que estén delante. Espera a que el jefe venga a ver el pronóstico. El ruido atrae a seguridad.
 
-# Крики и реплики после пранков
+# Screams and lines after pranks
 WHAT WAS THAT?!	ЩО ЦЕ БУЛО?!	CO TO BYŁO?!	¡¿QUÉ FUE ESO?!
 My heart!	Моє серце!	Moje serce!	¡Mi corazón!
 My coffee!!	Моя кава!!	Moja kawa!!	¡¡Mi café!!
@@ -581,7 +581,7 @@ Do you mind?!	Ви не проти?!	Można trochę spokoju?!	¡¿Te importa?!
 Privacy, please!	Тут зайнято!	Zajęte!	¡Un poco de intimidad!
 HELP! INTRUDER!	РЯТУЙТЕ! ЧУЖИЙ!	POMOCY! INTRUZ!	¡SOCORRO! ¡UN INTRUSO!
 
-# Надписи за пранки
+# Prank captions
 OOPS!	ОЙ!	UPS!	¡UPS!
 GUARD DOWN!	ОХОРОНЕЦЬ УПАВ!	OCHRONIARZ LEŻY!	¡GUARDIA AL SUELO!
 PASSENGER DOWN!	ПАСАЖИР УПАВ!	PASAŻER LEŻY!	¡PASAJERO AL SUELO!
@@ -628,7 +628,7 @@ READ IT LIVE!	ПРОЧИТАНО В ЕФІРІ!	PRZECZYTANE NA ŻYWO!	¡LEÍDO E
 BLOWN AWAY!	ЗДУЛО!	ZDMUCHNIĘTO!	¡SE LO LLEVÓ EL VIENTO!
 STORM IN THE STUDIO!	БУРЯ У СТУДІЇ!	BURZA W STUDIU!	¡TORMENTA EN EL ESTUDIO!
 
-# Сообщения игроку
+# Messages to the player
 There is already a horn under this seat	Під цим сидінням уже є гудок	Pod tym siedzeniem już jest trąbka	Ya hay una bocina bajo este asiento
 Can't jump off here	Тут не можна зістрибнути	Tu nie można zeskoczyć	No puedes saltar aquí
 Hidden among the bags. Tap to jump off.	Тебе сховано серед валіз. Торкнись, щоб зістрибнути.	Ukrycie wśród walizek. Dotknij, aby zeskoczyć.	Nadie te ve entre las maletas. Toca para saltar.
@@ -696,7 +696,7 @@ GET OUT!  {0}	ВИХОДЬ!  {0}	WYJDŹ!  {0}	¡SAL DE AQUÍ!  {0}
 ALARM! Security is coming!	ТРИВОГА! Охорона вже йде!	ALARM! Ochrona nadchodzi!	¡ALARMA! ¡Viene seguridad!
 The wind machine is overheated	Вітродуй перегрівся	Wentylator się przegrzał	La máquina de viento se ha sobrecalentado
 
-# Обучение
+# Tutorial
 Welcome, intern! Tap the floor to walk to the glowing ring.	Вітаємо, стажере! Торкнись підлоги, щоб дійти до сяйливого кільця.	Witaj, stażysto! Dotknij podłogi, aby dojść do świecącego kręgu.	¡Hola, becario! Toca el suelo para ir al anillo brillante.
 Drag to look around, pinch (mouse wheel) to zoom.	Тягни, щоб роззирнутися, зведи пальці (коліщатко миші), щоб змінити масштаб.	Przeciągnij, aby się rozejrzeć, ściśnij palcami (kółko myszy), aby przybliżyć.	Arrastra para mirar alrededor, pellizca (rueda del ratón) para acercar.
 Tap the banana peel on the desk to pick it up.	Торкнись бананової шкірки на столі, щоб узяти її.	Dotknij skórki od banana na biurku, aby ją podnieść.	Toca la piel de plátano de la mesa para cogerla.
@@ -710,7 +710,7 @@ REPLAY	ЩЕ РАЗ	POWTÓRZ	REPETIR
 SKIP >>	ДАЛІ >>	POMIŃ >>	SALTAR >>
 Stay out of the guard's sight. Retrying...	Не потрапляй охоронцеві на очі. Ще раз...	Nie daj się zobaczyć ochronie. Jeszcze raz...	Que no te vea el guardia. Otra vez...
 
-# Объявления и выходы (данные сцен)
+# Announcements and exits (scene data)
 Raccoon in packing!	Єнот у пакуванні!	Szop w pakowalni!	¡Mapache en embalaje!
 The truck is rolling away!	Вантажівка котиться геть!	Ciężarówka odjeżdża sama!	¡El camión se va solo!
 Stapler thief at the boss's!	Крадій степлера в кабінеті боса!	Złodziej zszywacza u szefa!	¡Ladrón de grapadoras donde el jefe!
@@ -737,7 +737,7 @@ The crowd gathers near the cafe.	Натовп збереться біля каф
 The crowd gathers in the middle of the hall.	Натовп збереться посеред зали.	Tłum zbierze się na środku hali.	La multitud se junta en medio del vestíbulo.
 The crowd gathers at the far right.	Натовп збереться з правого краю.	Tłum zbierze się po prawej stronie.	La multitud se junta en el extremo derecho.
 
-# Болтовня персонажей
+# Character chatter
 Need coffee...	Треба кави...	Muszę mieć kawę...	Necesito café...
 Night shift fuel.	Паливо для нічної зміни.	Paliwo na nocną zmianę.	Combustible para el turno de noche.
 Lifting makes me thirsty.	Від вантажів хочеться пити.	Od dźwigania chce się pić.	Cargar cajas da sed.
@@ -825,7 +825,7 @@ Faster, people!	Швидше, люди!	Szybciej, ludzie!	¡Más rápido, gente!
 Who parked that pallet here?	Хто покинув тут палету?	Kto zostawił tu paletę?	¿Quién aparcó aquí ese palé?
 Safety first. After the deadline.	Безпека понад усе. Після дедлайну.	Bezpieczeństwo przede wszystkim. Po terminie.	La seguridad es lo primero. Después de la entrega.
 
-# Подписи над персонажами
+# Labels above characters
 Mr. Hale - BOSS	Пан Гейл - БОС	Pan Hale - SZEF	Sr. Hale - JEFE
 Mr. Crane - BOSS	Пан Крейн - БОС	Pan Crane - SZEF	Sr. Crane - JEFE
 Mr. Sterling - BOSS	Пан Стерлінг - БОС	Pan Sterling - SZEF	Sr. Sterling - JEFE
@@ -888,7 +888,7 @@ Omar - Sales	Омар - Продажі	Omar - Sprzedaż	Omar - Ventas
 Ben - Accountant	Бен - Бухгалтер	Ben - Księgowy	Ben - Contable
 Hugo - Legal	Г'юго - Юрист	Hugo - Prawnik	Hugo - Asesoría legal
 
-# Планы: комнаты
+# Plans: rooms
 ANNEX / IT	ПРИБУДОВА	ANEKS / IT	ANEXO / IT
 BAGGAGE CLAIM	БАГАЖ	BAGAŻ	EQUIPAJES
 BOSS	БОС	SZEF	JEFE
@@ -919,7 +919,7 @@ TERMINAL HALL	ЗАЛА ТЕРМІНАЛА	HALA TERMINALU	VESTÍBULO
 WC M	WC Ч	WC M	WC H
 WC W	WC Ж	WC K	WC M
 
-# Планы: список объектов и маршруты
+# Plans: object list and routes
 Baggage belt	Багажна стрічка	Taśma bagażowa	Cinta de equipajes
 Baggage carts	Багажні візки	Wózki bagażowe	Carros de equipaje
 Baggage tug	Багажний тягач	Ciągnik bagażowy	Tractor de equipajes
@@ -959,7 +959,7 @@ Forklift	Навантажувач	Wózek widłowy	Carretilla
 Guard patrol (after a prank)	Патруль (після витівки)	Patrol (po psikusie)	Patrulla (tras una broma)
 Guard patrol (from the start)	Патруль (від початку)	Patrol (od początku)	Patrulla (desde el inicio)
 
-# Планы: заметки
+# Plans: notes
 In the annex. Tap it with no item selected: workers panic and the boss goes to check.	У прибудові. Торкнись без вибраного предмета: працівники запанікують, а бос піде перевіряти.	W aneksie. Dotknij bez wybranego przedmiotu: pracownicy spanikują, a szef pójdzie sprawdzić.	En el anexo. Tócalo sin ningún objeto elegido: el personal entra en pánico y el jefe va a mirar.
 One is here and three are in the loading dock. Lift one with the forklift: it hides you from people ahead. Throw it at speed or block an aisle with it.	Одна тут, три на рампі. Підніми навантажувачем: вона сховає тебе від людей попереду. Кинь її на швидкості або перекрий нею прохід.	Jedna jest tutaj, trzy na rampie. Podnieś ją wózkiem: zasłoni cię przed ludźmi z przodu. Rzuć nią z rozpędu albo zablokuj alejkę.	Hay uno aquí y tres en el muelle. Levántalo con la carretilla: te oculta de la gente de delante. Lánzalo a toda velocidad o bloquea un pasillo.
 One is here, three are in the loading dock and four are on the top shelves of the racks. Lift one with the forklift: it hides you from people ahead. Throw it at speed or block an aisle with it.	Одна тут, три на рампі й чотири на верхніх полицях стелажів. Підніми навантажувачем: вона сховає тебе від людей попереду. Кинь її на швидкості або перекрий нею прохід.	Jedna jest tutaj, trzy na rampie, a cztery na górnych półkach regałów. Podnieś ją wózkiem: zasłoni cię przed ludźmi z przodu. Rzuć nią z rozpędu albo zablokuj alejkę.	Hay uno aquí, tres en el muelle y cuatro en los estantes de arriba. Levántalo con la carretilla: te oculta de la gente de delante. Lánzalo a toda velocidad o bloquea un pasillo.

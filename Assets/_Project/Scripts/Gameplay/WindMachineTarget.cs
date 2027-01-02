@@ -5,8 +5,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Ветродуй у прогноза погоды. Тап без предмета: лопасти разгоняются, по площадке летят листы,
-    /// и порыв сбивает с ног всех, кто стоит перед вентилятором. На шум бежит охрана.
+    /// The wind machine at the weather forecast. A tap without an item: the blades speed up, sheets fly across
+    /// the set, and a gust knocks down everyone in front of the fan. Guards run to the noise.
     /// </summary>
     public class WindMachineTarget : PrankTarget
     {
@@ -27,7 +27,10 @@ namespace CorporateMeltdown.Gameplay
         private float usedAt = -1000f;
         private bool gusted = true;
 
-        /// <summary>fan крутится вокруг своей оси Z. template: выключенный лист. center и half: куда дует (от пульта влево, в сторону -X).</summary>
+        /// <summary>
+        /// fan spins around its Z axis. template: a disabled sheet. center and half: where it blows (to the
+        /// left of the console, towards -X).
+        /// </summary>
         public void Configure(Transform fan, Transform template, Vector3 center, Vector2 half)
         {
             blades = fan;
@@ -73,7 +76,7 @@ namespace CorporateMeltdown.Gameplay
             float delta = BlowDown();
             if (!gusted)
             {
-                // Первый порыв считается даже без жертв.
+                // The first gust counts even without victims.
                 gusted = true;
                 GameEvents.RaisePrankPerformed(PrankIds.WindMachine);
                 GameEvents.RaiseAlarm(areaCenter);
@@ -86,7 +89,7 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        /// <summary>Сбивает с ног всех новых людей перед вентилятором. Возвращает сумму их падений.</summary>
+        /// <summary>Knocks down all new people in front of the fan. Returns the sum of their falls.</summary>
         private float BlowDown()
         {
             float delta = 0f;

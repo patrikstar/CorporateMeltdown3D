@@ -4,9 +4,9 @@ using UnityEngine.AI;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Процедурная анимация человека: ходьба (ноги и руки качаются по скорости агента),
-    /// стояние и сидение за столом (ноги вперёд, руки на клавиатуре), жесты.
-    /// Локти, корпус, стопы и голова необязательны: без них (сцена собрана старым билдером) персонаж просто двигается проще.
+    /// Procedural human animation: walking (legs and arms swing with the agent's speed), standing and sitting
+    /// at a desk (legs forward, hands on the keyboard), gestures. Elbows, torso, feet and head are optional:
+    /// without them (a scene built by an old builder) the character just moves in a simpler way.
     /// </summary>
     public class HumanoidAnimator : MonoBehaviour
     {
@@ -32,20 +32,22 @@ namespace CorporateMeltdown.Gameplay
         [SerializeField] private Renderer[] skins;
         [SerializeField] private bool seated;
 
-        // Множитель к stepRate: общий «темп» шагов без пересборки сцен (в сценах stepRate уже сериализован).
+        // Multiplier for stepRate: the overall step tempo without rebuilding scenes (stepRate is already
+        // serialized there).
         private const float StepRateScale = 0.6f;
 
-        // Множитель к legSwing по той же причине: с опорой на пол полный размах даёт слишком широкий шаг.
+        // Multiplier for legSwing for the same reason: with feet on the floor the full swing makes the step too
+        // wide.
         private const float LegSwingScale = 0.8f;
 
-        // Насколько таз опускается на широком шаге: 1 = стопы всегда на полу, меньше = походка мягче.
+        // How much the pelvis drops on a wide step: 1 keeps the feet on the floor, less makes the walk softer.
         private const float StepDrop = 0.7f;
         private const float ThighLength = 0.47f;
         private const float ShinLength = 0.48f;
 
-        // От локтя до середины ладони.
+        // From the elbow to the middle of the palm.
         private const float ForearmLength = 0.31f;
-        // Свободные руки чуть отведены от корпуса.
+        // Free arms are slightly away from the torso.
         private const float ArmSpread = 5f;
 
         [SerializeField] private float stepRate = 4.5f;
@@ -95,7 +97,7 @@ namespace CorporateMeltdown.Gameplay
             seated = isSeated;
         }
 
-        /// <summary>Сдвиг модели, при котором таз сидящего оказывается на высоте сиденья при любом росте.</summary>
+        /// <summary>Model offset that puts a sitting person's pelvis at seat height for any body height.</summary>
         public static Vector3 SeatedOffset(float height)
         {
             return new Vector3(0f, 0.53f - 0.95f * height, 0f);
@@ -118,7 +120,9 @@ namespace CorporateMeltdown.Gameplay
 
         public bool IsSeated => seated;
 
-        /// <summary>Вернуть позу «дома» после телепорта на место: сидит, если у человека есть своё рабочее место.</summary>
+        /// <summary>
+        /// Restores the "home" pose after a teleport: sits if the person has their own workplace.
+        /// </summary>
         public void ResetSeat()
         {
             seatPos = baseSeatPos;
@@ -129,7 +133,7 @@ namespace CorporateMeltdown.Gameplay
             transform.localPosition = seated ? SeatedPosition : Vector3.zero;
         }
 
-        /// <summary>Временное место (стул, диван): NPC сядет, когда дойдёт и остановится рядом.</summary>
+        /// <summary>A temporary seat (chair, sofa): the NPC sits down after coming up to it and stopping.</summary>
         public void SitAt(Vector3 position, float yaw)
         {
             seatPos = position;
@@ -138,12 +142,14 @@ namespace CorporateMeltdown.Gameplay
             awayFromSeat = true;
         }
 
-        /// <summary>Встать из-за стола (эвакуация). Вернётся и сядет сам, когда придёт обратно на своё место.</summary>
+        /// <summary>
+        /// Get up from the desk (evacuation). The NPC sits down again after returning to their own place.
+        /// </summary>
         public void StandUp()
         {
             if (!homeSeated) return;
 
-            // Временное место отпускаем: дальше «домом» снова считается своё базовое место (если оно есть).
+            // Release the temporary seat: the base seat, if there is one, is "home" again.
             if (!baseHomeSeated || seatPos != baseSeatPos)
             {
                 homeSeated = baseHomeSeated;
@@ -164,7 +170,7 @@ namespace CorporateMeltdown.Gameplay
             Vector3 d = agent.transform.position - seatPos;
             d.y = 0f;
 
-            // Сразу после вставания не садимся обратно: сначала нужно отойти от места.
+            // Do not sit back right after getting up: first the NPC has to move away from the seat.
             if (!awayFromSeat)
             {
                 if (d.magnitude > 0.8f) awayFromSeat = true;
@@ -178,7 +184,10 @@ namespace CorporateMeltdown.Gameplay
             agent.transform.rotation = Quaternion.Euler(0f, seatYaw, 0f);
         }
 
-        /// <summary>Сесть или встать по команде (игрок на стуле, диване, кровати). typing: руки на клавиатуре, иначе расслаблены.</summary>
+        /// <summary>
+        /// Sit down or get up on command (the player on a chair, sofa or bed). typing: hands on the keyboard,
+        /// otherwise relaxed.
+        /// </summary>
         public void SetSeated(bool value, bool typing = true)
         {
             seated = value;
@@ -186,7 +195,10 @@ namespace CorporateMeltdown.Gameplay
             transform.localPosition = value ? SeatedPosition : Vector3.zero;
         }
 
-        /// <summary>Жест поверх позы на seconds секунд. На ходу жесты гаснут, кроме поднятых рук.</summary>
+        /// <summary>
+        /// A gesture over the pose for the given number of seconds. Gestures fade while walking, except raised
+        /// arms.
+        /// </summary>
         public void PlayGesture(NpcGesture kind, float seconds)
         {
             gesture = kind;
@@ -194,7 +206,10 @@ namespace CorporateMeltdown.Gameplay
             gestureUntil = Time.time + seconds;
         }
 
-        /// <summary>Персонаж краснеет на seconds секунд. Общий материал не меняется, другие NPC остаются прежними.</summary>
+        /// <summary>
+        /// The character turns red for the given number of seconds. The shared material does not change, so
+        /// other NPCs stay the same.
+        /// </summary>
         public void Blush(float seconds)
         {
             if (!blushing) blushStart = Time.time;
@@ -230,17 +245,15 @@ namespace CorporateMeltdown.Gameplay
             gestureUntil = 0f;
         }
 
-        /// <summary>
-        /// Поза одной руки: поворот в плече и сгиб в локте.
-        /// </summary>
+        /// <summary>Pose of one arm: shoulder rotation and elbow bend.</summary>
         private struct ArmPose
         {
             public Quaternion shoulder, elbow;
         }
 
         /// <summary>
-        /// Рука базовой позы. swing: угол плеча вперёд-назад (минус вперёд), bend: сгиб локтя,
-        /// twist: разворот кисти ладонью вниз. side: -1 левая, 1 правая.
+        /// An arm of the base pose. swing: shoulder angle forward and back (minus is forward), bend: elbow
+        /// bend, twist: turns the palm down. side: -1 left, 1 right.
         /// </summary>
         private static ArmPose Relaxed(float side, float swing, float bend, float twist = 0f)
         {
@@ -252,8 +265,9 @@ namespace CorporateMeltdown.Gameplay
         }
 
         /// <summary>
-        /// Рука тянется ладонью к точке (в координатах модели: пол 0, плечи около 1.42, лицо 1.67, +Z вперёд).
-        /// Локоть уходит в сторону hint. Поза считается от плеча, поэтому подходит людям любой ширины.
+        /// The palm reaches for a point (in model coordinates: floor 0, shoulders about 1.42, face 1.67, +Z
+        /// forward). The elbow goes towards hint. The pose is computed from the shoulder, so it fits people of
+        /// any width.
         /// </summary>
         private ArmPose Reach(Transform arm, Transform elbow, Vector3 target, Vector3 hint)
         {
@@ -264,7 +278,7 @@ namespace CorporateMeltdown.Gameplay
             float dist = Mathf.Clamp(d.magnitude, 0.12f, (upper + ForearmLength) * 0.995f);
             Vector3 dir = d.normalized;
 
-            // Треугольник плечо-локоть-ладонь по теореме косинусов.
+            // The shoulder-elbow-palm triangle by the law of cosines.
             float cos = (upper * upper + dist * dist - ForearmLength * ForearmLength) / (2f * upper * dist);
             float angle = Mathf.Acos(Mathf.Clamp(cos, -1f, 1f));
             Vector3 side = Vector3.ProjectOnPlane(hint, dir).normalized;
@@ -273,7 +287,7 @@ namespace CorporateMeltdown.Gameplay
             Vector3 foreDir = (dir * dist - upperDir * upper).normalized;
             float bend = Vector3.Angle(upperDir, foreDir);
 
-            // Рука смотрит вдоль -Y, локоть сгибается в сторону +Z.
+            // The arm points along -Y, the elbow bends towards +Z.
             Vector3 forward = Vector3.ProjectOnPlane(foreDir, upperDir);
             if (forward.sqrMagnitude < 0.0001f) forward = Vector3.ProjectOnPlane(-side, upperDir);
             return new ArmPose
@@ -289,14 +303,16 @@ namespace CorporateMeltdown.Gameplay
             if (elbow != null) elbow.localRotation = Quaternion.Slerp(from.elbow, to.elbow, weight);
         }
 
-        /// <summary>Руки базовой позы с наложенным жестом, наклоном корпуса и головы.</summary>
+        /// <summary>
+        /// Arms of the base pose with the gesture applied, plus the tilt of the torso and the head.
+        /// </summary>
         private void ApplyArms(ArmPose l, ArmPose r, float speed)
         {
-            // Голова живёт сама по себе: медленно поглядывает по сторонам.
+            // The head lives on its own: it slowly looks around.
             float look = Mathf.Sin(Time.time * 0.7f + seed) * Mathf.Sin(Time.time * 0.31f + seed * 2f) * 14f;
             float nod = Mathf.Sin(Time.time * 1.3f + seed) * 1.5f;
 
-            // Моргание: глаза на миг сплющиваются.
+            // Blinking: the eyes flatten for a moment.
             if (eyes != null) eyes.localScale = new Vector3(1f, (Time.time + seed) % 3.7f < 0.13f ? 0.1f : 1f, 1f);
 
             bool active = gesture != NpcGesture.None && Time.time < gestureUntil && (speed < 0.3f || gesture == NpcGesture.HandsUp);
@@ -320,7 +336,7 @@ namespace CorporateMeltdown.Gameplay
             var outL = new Vector3(-0.6f, -1f, -0.3f);
             var outR = new Vector3(0.6f, -1f, -0.3f);
 
-            // Точки для ладоней: X вправо, Y вверх, Z вперёд, в метрах.
+            // Points for the palms: X right, Y up, Z forward, in metres.
             switch (gesture)
             {
                 case NpcGesture.Talk:
@@ -368,13 +384,16 @@ namespace CorporateMeltdown.Gameplay
             if (spine != null) spine.localRotation = Quaternion.Euler(bodyPitch + lean * 1.5f * gestureWeight, bodyYaw, bodyRoll);
         }
 
-        /// <summary>На сколько ниже прямой ноги оказывается стопа при таких углах бедра и колена.</summary>
+        /// <summary>How much higher than a straight leg the foot is at these hip and knee angles.</summary>
         private static float LegReach(float hip, float knee)
         {
             return ThighLength * Mathf.Cos(hip * Mathf.Deg2Rad) + ShinLength * Mathf.Cos((hip + knee) * Mathf.Deg2Rad);
         }
 
-        /// <summary>Стопа выравнивается к полу: впереди носок приподнят слегка, сзади пятка отрывается сильнее. leg: наклон голени.</summary>
+        /// <summary>
+        /// The foot is levelled to the floor: in front the toe is slightly raised, behind the heel lifts more.
+        /// leg: tilt of the shin.
+        /// </summary>
         private static float FootAngle(float leg)
         {
             return leg < 0f ? -leg * 0.6f : -leg * 0.25f;
@@ -395,8 +414,9 @@ namespace CorporateMeltdown.Gameplay
 
         private void Update()
         {
-            // Страховка: если агент поехал (любая команда идти), а поза сидячая, встаём, чтобы NPC не ехал сидя.
-            // Игрок управляется отдельно: у него агент выключен.
+            // Safety net: if the agent has started to move (any walk command) in a sitting pose, get up, so
+            // that the NPC does not slide while sitting. The player is controlled separately: their agent is
+            // disabled.
             if (seated && agent != null && agent.enabled && agent.isOnNavMesh
                 && (agent.velocity.magnitude > 0.35f || (agent.hasPath && !agent.isStopped && agent.desiredVelocity.magnitude > 0.35f)))
             {
@@ -408,12 +428,13 @@ namespace CorporateMeltdown.Gameplay
             SitBackIfHome();
             UpdateBlush();
 
-            // За кадром позу не считаем: её никто не увидит. Тень в кадре тоже считается видимой.
+            // The pose is not computed off screen, nobody sees it. A shadow in the frame counts as visible too.
             if (!IsVisible()) return;
 
             if (seated)
             {
-                // Сидит: бёдра вперёд, голени вниз, локти согнуты, кисти над клавиатурой чуть «печатают» или лежат на коленях.
+                // Sitting: thighs forward, shins down, elbows bent, hands "type" slightly above the keyboard or
+                // lie on the knees.
                 float typing = typingPose ? Mathf.Sin(Time.time * 11f + seed) * 3f : 0f;
                 float swing = typingPose ? -46f : -18f;
                 float bend = typingPose ? 46f : 50f;
@@ -449,17 +470,17 @@ namespace CorporateMeltdown.Gameplay
             Rot(footL, FootAngle(knee - hip));
             Rot(footR, FootAngle(kneeOther + hip));
 
-            // Плечи идут навстречу тазу. Стоя: дыхание и перенос веса с ноги на ногу.
+            // Shoulders move against the pelvis. Standing: breathing and shifting weight from foot to foot.
             float idle = 1f - blend;
             bodyPitch = 3f * blend + Mathf.Sin(Time.time * 1.6f + seed) * 0.8f * idle;
             bodyYaw = -s * 7f * blend;
             bodyRoll = Mathf.Sin(Time.time * 0.6f + seed) * 1.5f * idle;
 
-            // На широком шаге таз опускается, иначе прямые ноги отрываются от пола.
+            // On a wide step the pelvis drops, otherwise straight legs leave the floor.
             float reach = Mathf.Max(LegReach(-hip, knee), LegReach(hip, kneeOther));
             transform.localPosition = new Vector3(0f, (reach - ThighLength - ShinLength) * StepDrop * transform.localScale.y, 0f);
 
-            // Рука идёт навстречу ноге. Локоть сгибается сильнее, когда рука впереди.
+            // The arm moves against the leg. The elbow bends more when the arm is in front.
             float arm = s * armSwing * blend;
             float bendBase = Mathf.Lerp(10f, 24f, blend);
             ArmPose left = Relaxed(-1f, arm, bendBase - arm * 0.5f);
@@ -469,8 +490,8 @@ namespace CorporateMeltdown.Gameplay
         }
 
         /// <summary>
-        /// Поза стоящего: вес на одной ноге, вторая чуть согнута. Время от времени рука ложится на пояс
-        /// или кисти сходятся спереди. Каждый человек меняет позы в своём ритме.
+        /// Standing pose: the weight is on one leg, the other is slightly bent. From time to time a hand goes
+        /// to the waist or the hands meet in front. Everyone changes poses at their own pace.
         /// </summary>
         private void StandAtEase(ref ArmPose left, ref ArmPose right, float weight)
         {

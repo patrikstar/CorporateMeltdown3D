@@ -4,21 +4,20 @@ using UnityEngine.UIElements;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// HUD на UI Toolkit: сердечки жизней, панель акций со стрелкой и прогрессом,
-    /// всплывающие подписи и экран конца раунда. Не интерактивен (не перехватывает ввод).
-    /// Добавляется GameManager'ом.
+    /// HUD on UI Toolkit: life hearts, the stock panel with an arrow and progress, pop-up captions and the end
+    /// screen. It is not interactive and does not take input. Added by GameManager.
     /// </summary>
     public class HudView : MonoBehaviour
     {
         private const float PW = 475f, PH = 162f;
         private const float StockRight = 16f, StockTop = 12f;
 
-        /// <summary>Панель акций в координатах OnGUI: по ней выравниваются часы и новости.</summary>
+        /// <summary>The stock panel in OnGUI coordinates: the clock and the news are aligned to it.</summary>
         public static Rect StockRect
         {
             get
             {
-                float s = Screen.height / 1080f; // HUD масштабируется по высоте экрана, см. Ui
+                float s = Screen.height / 1080f; // the HUD scales with the screen height, see Ui
                 return new Rect(Screen.width - (StockRight + PW) * s, StockTop * s, PW * s, PH * s);
             }
         }
@@ -43,10 +42,10 @@ namespace CorporateMeltdown.Core
 
         private void OnDestroy()
         {
-            // Корень принадлежит UIDocument сцены и уничтожается вместе с ней.
+            // The root belongs to the scene's UIDocument and is destroyed with it.
         }
 
-        // ---------- построение ----------
+        // ---------- building ----------
 
         private void BuildLives(VisualElement root)
         {
@@ -167,7 +166,7 @@ namespace CorporateMeltdown.Core
             endSubtitle.style.marginTop = 14f;
         }
 
-        // ---------- обновление ----------
+        // ---------- update ----------
 
         private void Update()
         {
@@ -220,7 +219,6 @@ namespace CorporateMeltdown.Core
             barFill.style.backgroundColor = Color.Lerp(new Color(1f, 0.75f, 0.2f), new Color(0.35f, 0.9f, 0.45f), f);
             goal.text = "$" + s.TargetPrice.ToString("0");
 
-            // Подпись пранка.
             float age = Time.unscaledTime - s.LastLabelTime;
             if (age < 2.5f && !string.IsNullOrEmpty(s.LastLabel))
             {

@@ -10,7 +10,7 @@ namespace CorporateMeltdown.Core
     public class PlanRoom
     {
         public string name;
-        [Tooltip("Центр комнаты в мировых координатах (x, z).")] public Vector2 center;
+        [Tooltip("Room centre in world coordinates (x, z).")] public Vector2 center;
         public Vector2 size;
         public Color color = new Color(0.5f, 0.55f, 0.65f, 0.6f);
     }
@@ -21,7 +21,7 @@ namespace CorporateMeltdown.Core
         public PlanMarkerKind kind;
         public string label;
         [TextArea] public string note;
-        [Tooltip("Позиция в мировых координатах (x, z).")] public Vector2 position;
+        [Tooltip("Position in world coordinates (x, z).")] public Vector2 position;
     }
 
     [Serializable]
@@ -33,7 +33,10 @@ namespace CorporateMeltdown.Core
         public List<Vector2> points = new List<Vector2>();
     }
 
-    /// <summary>План офиса компании для доски в квартире: комнаты, выход, предметы, цели пранков и маршруты охраны.</summary>
+    /// <summary>
+    /// Office plan of a company for the board in the apartment: rooms, exit, items, prank targets and guard
+    /// routes.
+    /// </summary>
     [CreateAssetMenu(menuName = "CorporateMeltdown/Office Plan", fileName = "Plan")]
     public class OfficePlan : ScriptableObject
     {

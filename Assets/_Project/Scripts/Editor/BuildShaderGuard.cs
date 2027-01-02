@@ -7,8 +7,8 @@ using UnityEngine;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Перед сборкой добавляет в Always Included Shaders шейдеры, на которые может не быть ссылок из сцен
-    /// (иначе в билде они вырезаются).
+    /// Before a build, adds to Always Included Shaders the shaders that scenes may not reference (otherwise
+    /// they are stripped from the build).
     /// </summary>
     public class BuildShaderGuard : IPreprocessBuildWithReport
     {

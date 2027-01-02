@@ -6,8 +6,8 @@ using UnityEngine.SceneManagement;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Главное меню: Play (следующая непройденная компания), Companies (карточки компаний) и Tutorial.
-    /// Если туториал ещё не проходили, Play сначала ведёт в него. Рисуется через OnGUI, тапы ловит GameInput.
+    /// Main menu: Play (the next company that is not completed), Companies (company cards) and Tutorial. If the
+    /// tutorial was not completed yet, Play starts it first. Drawn with OnGUI, GameInput handles the taps.
     /// </summary>
     public class MainMenu : MonoBehaviour
     {
@@ -15,9 +15,9 @@ namespace CorporateMeltdown.Core
 
         private Screen_ screen = Screen_.Main;
 
-        private const float MinCardWidth = 0.39f; // доля высоты экрана: уже описание не читается
+        private const float MinCardWidth = 0.39f; // fraction of the screen height: the description is unreadable on a narrower card
 
-        private float scroll;          // сдвиг ряда карточек в пикселях, если он шире экрана
+        private float scroll;          // offset of the card row in pixels when it is wider than the screen
         private bool scrollPlaced;
 
         private Rect playRect, companiesRect, tutorialRect, backRect;
@@ -40,7 +40,7 @@ namespace CorporateMeltdown.Core
             if (kb != null && kb.escapeKey.wasPressedThisFrame && screen == Screen_.Companies) screen = Screen_.Main;
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private void Layout()
         {
@@ -54,7 +54,7 @@ namespace CorporateMeltdown.Core
             backRect = new Rect(16f, 16f, H * 0.2f, H * 0.07f);
         }
 
-        /// <summary>Кнопки языков столбиком в правом верхнем углу, сбоку от названия игры.</summary>
+        /// <summary>Language buttons in a column in the top right corner, next to the game title.</summary>
         private static Rect LanguageRect(int i)
         {
             float H = Screen.height;
@@ -73,14 +73,14 @@ namespace CorporateMeltdown.Core
             return new Rect(x0 + i * (w + gap), H * 0.2f, w, H * 0.72f);
         }
 
-        /// <summary>На сколько ряд карточек шире экрана.</summary>
+        /// <summary>How much the card row is wider than the screen.</summary>
         private static float MaxScroll(int count)
         {
             float H = Screen.height;
             return Mathf.Max(0f, H * MinCardWidth * count + H * 0.03f * (count - 1) - Screen.width * 0.94f);
         }
 
-        /// <summary>При открытии списка показываем следующую компанию, а не всегда первую.</summary>
+        /// <summary>Open the list at the next company instead of always at the first one.</summary>
         private void PlaceScroll(int count)
         {
             float max = MaxScroll(count);
@@ -111,7 +111,7 @@ namespace CorporateMeltdown.Core
             return db != null ? db.companies : (IReadOnlyList<CompanyDefinition>)System.Array.Empty<CompanyDefinition>();
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
@@ -166,7 +166,7 @@ namespace CorporateMeltdown.Core
             ApartmentFlow.OpenFor(company);
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private void OnGUI()
         {
@@ -251,13 +251,11 @@ namespace CorporateMeltdown.Core
             UiKit.Panel(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.05f, card.width * 0.84f, card.height * 0.012f),
                 new Color(accent.r, accent.g, accent.b, dim), card.height * 0.006f);
 
-            // Статус.
             string status = Loc.T(!unlocked ? "LOCKED" : done ? "DONE" : "NEW");
             Color statusColor = !unlocked ? new Color(0.6f, 0.63f, 0.7f) : done ? new Color(0.45f, 1f, 0.55f) : new Color(1f, 0.85f, 0.3f);
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.075f, card.width * 0.84f, card.height * 0.06f),
                 status, Mathf.RoundToInt(H * 0.026f), statusColor, TextAnchor.MiddleRight);
 
-            // Название и слоган.
             string displayName = Loc.T(c.displayName);
             string tagline = Loc.T(c.tagline);
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.1f, card.width * 0.84f, card.height * 0.11f),
@@ -265,7 +263,7 @@ namespace CorporateMeltdown.Core
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.205f, card.width * 0.84f, card.height * 0.06f),
                 tagline, FitSize(tagline, H * 0.028f, card.width * 0.84f, false), new Color(accent.r, accent.g, accent.b, dim), TextAnchor.MiddleLeft, false);
 
-            // Сложность: пять делений.
+            // Difficulty: five segments.
             float py = card.y + card.height * 0.29f;
             UiKit.Text(new Rect(card.x + card.width * 0.08f, py, card.width * 0.4f, card.height * 0.05f), Loc.T("DIFFICULTY"),
                 Mathf.RoundToInt(H * 0.021f), new Color(0.7f, 0.74f, 0.82f, dim), TextAnchor.MiddleLeft);
@@ -276,11 +274,9 @@ namespace CorporateMeltdown.Core
                 UiKit.Panel(new Rect(card.x + card.width * 0.08f + i * (pip * 1.3f), py + card.height * 0.055f, pip, pip), pc, pip * 0.3f);
             }
 
-            // Описание.
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.42f, card.width * 0.84f, card.height * 0.36f),
                 Loc.T(c.description), Mathf.RoundToInt(H * 0.0265f * Mathf.Min(1f, card.width / (H * 0.5f))), new Color(0.82f, 0.85f, 0.92f, dim), TextAnchor.UpperLeft, false, true, false);
 
-            // Кнопка.
             Rect b = CardButton(card);
             if (unlocked)
             {
@@ -299,7 +295,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Размер шрифта, при котором строка помещается в ширину: на узких карточках длинным названиям тесно.</summary>
+        /// <summary>The font size at which the line fits the width: long names are tight on narrow cards.</summary>
         private static int FitSize(string text, float size, float width, bool bold)
         {
             int full = Mathf.RoundToInt(size);
