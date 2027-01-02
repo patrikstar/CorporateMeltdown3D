@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defb0ccaa339748f2b46027c61cf276c, type: 3}
+  m_Name: Prank_gates
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Core.PrankDefinition
+  id: gates
+  title: Gate Change
+  hint: With no item selected, tap the departures board and pick a gate. All passengers run there and stand in neat rows, like pins. The boss comes to check the board.
+  accent: {r: 1, g: 0.85, b: 0.35, a: 1}

@@ -40,6 +40,14 @@ MonoBehaviour:
     label: Wet Floor sign
     note: Next to the water cooler in the kitchen. Place it on a walkway to catch two people.
     position: {x: 10.2, y: 3.2}
+  - kind: 1
+    label: Super glue
+    note: On the cabinet by the front wall. Use it on the chair in the boss's office.
+    position: {x: 8.8, y: -7.4}
+  - kind: 1
+    label: Air horn
+    note: On the cabinet by the front wall. Hide it under any free seat.
+    position: {x: 10.2, y: -7.4}
   - kind: 2
     label: Printer
     note: 'Tap it with no item selected: it covers the hallway with paper right on the boss''s route.'

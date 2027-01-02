@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aea48c502490493ba45e84387d17b00, type: 3}
+  m_Name: Plan_airport
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Core.OfficePlan
+  boundsMin: {x: -26, y: -16}
+  boundsMax: {x: 26, y: 16}
+  rooms:
+  - name: BOSS
+    center: {x: -20.5, y: 11.5}
+    size: {x: 11, y: 9}
+    color: {r: 0.55, g: 0.38, b: 0.65, a: 0.55}
+  - name: CAFE
+    center: {x: -10, y: 11.5}
+    size: {x: 10, y: 9}
+    color: {r: 0.7, g: 0.58, b: 0.38, a: 0.55}
+  - name: GATE A
+    center: {x: 0.3, y: 11.5}
+    size: {x: 10.2, y: 9}
+    color: {r: 0.25, g: 0.55, b: 0.45, a: 0.55}
+  - name: GATE B
+    center: {x: 10.5, y: 11.5}
+    size: {x: 10.2, y: 9}
+    color: {r: 0.7, g: 0.48, b: 0.25, a: 0.55}
+  - name: GATE C
+    center: {x: 20.7, y: 11.5}
+    size: {x: 10.2, y: 9}
+    color: {r: 0.5, g: 0.38, b: 0.7, a: 0.55}
+  - name: TERMINAL HALL
+    center: {x: 0, y: 1}
+    size: {x: 52, y: 12}
+    color: {r: 0.45, g: 0.5, b: 0.62, a: 0.45}
+  - name: LOBBY
+    center: {x: -19, y: -10.5}
+    size: {x: 14, y: 11}
+    color: {r: 0.65, g: 0.52, b: 0.42, a: 0.55}
+  - name: BAGGAGE CLAIM
+    center: {x: -2, y: -10.5}
+    size: {x: 20, y: 11}
+    color: {r: 0.4, g: 0.5, b: 0.65, a: 0.55}
+  - name: SORTING
+    center: {x: 17, y: -10.5}
+    size: {x: 18, y: 11}
+    color: {r: 0.5, g: 0.52, b: 0.5, a: 0.55}
+  markers:
+  - kind: 0
+    label: Main entrance
+    note: The exit. You can walk out or drive out on the tug. A guard dozes at the checkpoint until the first prank.
+    position: {x: -24.8, y: -10.5}
+  - kind: 2
+    label: Baggage tug
+    note: Next to your starting point. Tap it to drive. Guards nearby hear the engine and come to check.
+    position: {x: 16.5, y: -7.9}
+  - kind: 2
+    label: Baggage carts
+    note: One is right behind the tug, one is here and one is in the baggage claim. Back the tug up to a cart or pass close to its tow bar to hook it on. Unhook at speed and the carts roll on by themselves.
+    position: {x: 10.8, y: -8}
+  - kind: 2
+    label: Baggage belt
+    note: Tap it to ride among the suitcases to the baggage claim. Nobody can see you there.
+    position: {x: 22.2, y: -14.6}
+  - kind: 2
+    label: Departures board
+    note: Tap it with no item selected and choose a gate. All passengers run there, and the boss comes to the board.
+    position: {x: 5.4, y: 10.2}
+  - kind: 2
+    label: Luggage mountain
+    note: There are three in the hall. Good cover on foot, and a good target on the tug.
+    position: {x: 0.5, y: -0.5}
+  - kind: 1
+    label: Banana
+    note: On the cafe counter. The boss crosses the whole hall on his round.
+    position: {x: -8.6, y: 15.3}
+  - kind: 1
+    label: Salt shaker
+    note: On the cafe table, close to the coffee machine.
+    position: {x: -7.4, y: 10.4}
+  - kind: 1
+    label: Wet Floor sign
+    note: In the corner of the baggage claim. Catches two people.
+    position: {x: 6.8, y: -6.2}
+  - kind: 1
+    label: Label glue
+    note: On the free check-in desk. Use it on the chair in the boss's office.
+    position: {x: -13.6, y: -13}
+  - kind: 1
+    label: Air horn
+    note: On the shelf in sorting, where you start. Hide it under any free seat.
+    position: {x: 25.5, y: -7.4}
+  - kind: 2
+    label: Coffee machine
+    note: Select the salt shaker and tap the machine. The boss drinks here too.
+    position: {x: -12, y: 15.3}
+  - kind: 2
+    label: Microphone
+    note: On the Gate A desk. Tap it with no item selected and choose where to send all the guards.
+    position: {x: -0.39999998, y: 14}
+  - kind: 2
+    label: Fire alarm
+    note: Everyone runs to the exit, but the guards come to the button.
+    position: {x: 25.5, y: 1.5}
+  routes:
+  - label: Guard patrol (from the start)
+    color: {r: 1, g: 0.4, b: 0.4, a: 1}
+    closed: 1
+    points:
+    - {x: -22.5, y: 5.3}
+    - {x: 22.5, y: 5.3}
+    - {x: 22.5, y: -3.5}
+    - {x: -22.5, y: -3.5}
+  - label: Boss route
+    color: {r: 0.8, g: 0.55, b: 1, a: 1}
+    closed: 1
+    points:
+    - {x: -20, y: 9.4}
+    - {x: -20, y: 4}
+    - {x: 9.5, y: 4}
+    - {x: 10.5, y: 12.8}
+    - {x: 9.5, y: 4}
+    - {x: -3, y: -2.8}
+    - {x: -10, y: 4}
+    - {x: -12, y: 14.2}
+    - {x: -10, y: 4}
+    - {x: -20, y: 4}

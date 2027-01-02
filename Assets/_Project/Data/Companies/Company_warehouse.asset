@@ -15,7 +15,7 @@ MonoBehaviour:
   id: warehouse
   displayName: Big Box Logistics
   tagline: Handle with care
-  description: A busy warehouse with long racks, a conveyor and a forklift that never slows down. One guard is on patrol from the first minute, so use the aisles to stay out of sight.
+  description: A busy warehouse with long racks, a conveyor and a forklift that never slows down. Another one is charging, and nobody is watching it. One guard is on patrol from the first minute, so use the aisles to stay out of sight.
   difficulty: 4
   accent: {r: 0.95, g: 0.78, b: 0.25, a: 1}
   sceneName: Warehouse

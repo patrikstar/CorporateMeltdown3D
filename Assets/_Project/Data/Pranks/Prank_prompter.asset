@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defb0ccaa339748f2b46027c61cf276c, type: 3}
+  m_Name: Prank_prompter
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Core.PrankDefinition
+  id: prompter
+  title: Fake News
+  hint: While the ON AIR sign is lit, tap the camera in front of the news desk with no item selected and choose what the anchor reads. One text brings the boss to the studio, another empties the offices.
+  accent: {r: 1, g: 0.45, b: 0.5, a: 1}

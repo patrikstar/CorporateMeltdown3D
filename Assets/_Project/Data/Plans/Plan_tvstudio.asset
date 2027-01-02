@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aea48c502490493ba45e84387d17b00, type: 3}
+  m_Name: Plan_tvstudio
+  m_EditorClassIdentifier: CorporateMeltdown.Runtime::CorporateMeltdown.Core.OfficePlan
+  boundsMin: {x: -22, y: -14}
+  boundsMax: {x: 22, y: 14}
+  rooms:
+  - name: BOSS
+    center: {x: -15.5, y: 9.5}
+    size: {x: 13, y: 9}
+    color: {r: 0.55, g: 0.38, b: 0.65, a: 0.55}
+  - name: CONTROL
+    center: {x: -4.5, y: 9.5}
+    size: {x: 9, y: 9}
+    color: {r: 0.35, g: 0.5, b: 0.68, a: 0.55}
+  - name: STUDIO
+    center: {x: 11, y: 6.5}
+    size: {x: 22, y: 15}
+    color: {r: 0.7, g: 0.32, b: 0.38, a: 0.5}
+  - name: NEWSROOM
+    center: {x: -11, y: -1}
+    size: {x: 22, y: 12}
+    color: {r: 0.45, g: 0.5, b: 0.62, a: 0.45}
+  - name: CORRIDOR
+    center: {x: 11, y: -4}
+    size: {x: 22, y: 6}
+    color: {r: 0.4, g: 0.44, b: 0.54, a: 0.45}
+  - name: LOBBY
+    center: {x: -17, y: -10.5}
+    size: {x: 10, y: 7}
+    color: {r: 0.65, g: 0.52, b: 0.42, a: 0.55}
+  - name: DRESSING
+    center: {x: -7.5, y: -10.5}
+    size: {x: 9, y: 7}
+    color: {r: 0.7, g: 0.45, b: 0.58, a: 0.55}
+  - name: BREAK ROOM
+    center: {x: 2, y: -10.5}
+    size: {x: 10, y: 7}
+    color: {r: 0.7, g: 0.58, b: 0.38, a: 0.55}
+  - name: PROP STORE
+    center: {x: 14.5, y: -10.5}
+    size: {x: 15, y: 7}
+    color: {r: 0.5, g: 0.52, b: 0.5, a: 0.55}
+  markers:
+  - kind: 0
+    label: Main entrance
+    note: The exit. You start in the prop store on the other side, and a guard wakes up here after your first prank.
+    position: {x: -20.8, y: -10.5}
+  - kind: 1
+    label: Banana
+    note: On the break room counter. The boss passes the break room, the control room and the studio.
+    position: {x: 6, y: -7.6}
+  - kind: 1
+    label: Salt shaker
+    note: On the break room table, right next to the coffee machine.
+    position: {x: 4.5, y: -11.6}
+  - kind: 1
+    label: Wet Floor sign
+    note: In the prop store, where you start. Catches two people.
+    position: {x: 8.3, y: -12.8}
+  - kind: 1
+    label: Lash glue
+    note: On a make-up table in the dressing room. Use it on the chair in the boss's office.
+    position: {x: -3.5, y: -10.6}
+  - kind: 1
+    label: Air horn
+    note: On the shelf in the prop store. Hide it under any free seat.
+    position: {x: 10.2, y: -7.5}
+  - kind: 2
+    label: Teleprompter
+    note: Works only while the studio is ON AIR. Tap it with no item selected and choose the news.
+    position: {x: 6.5, y: 7.6}
+  - kind: 2
+    label: Wind machine
+    note: Knocks down everyone on the weather set. The boss stops there to watch the forecast.
+    position: {x: 20.5, y: 12}
+  - kind: 2
+    label: Light console
+    note: Blinds everyone in the studio for a few seconds, guards included.
+    position: {x: 21, y: 4.2}
+  - kind: 2
+    label: Coffee machine
+    note: Select the salt shaker and tap the machine. The boss drinks here too.
+    position: {x: 4.2, y: -7.6}
+  - kind: 2
+    label: Printer
+    note: 'Tap it with no item selected: paper covers the way from the newsroom to the studio.'
+    position: {x: -1.5, y: 4.5}
+  - kind: 2
+    label: Intercom
+    note: In the control room. Tap it with no item selected and choose where to send all the guards.
+    position: {x: -0.8, y: 7}
+  - kind: 2
+    label: Fire alarm
+    note: Everyone runs to the exit, but the guards come to the button.
+    position: {x: 21.5, y: -4.5}
+  - kind: 3
+    label: Studio guard
+    note: Dozes here until your first prank, then walks around the cameras.
+    position: {x: 19.6, y: 1}
+  routes:
+  - label: Guard patrol (from the start)
+    color: {r: 1, g: 0.4, b: 0.4, a: 1}
+    closed: 1
+    points:
+    - {x: -20.3, y: 3.4}
+    - {x: -6.5, y: 3.4}
+    - {x: -1.6, y: -3.5}
+    - {x: 19.5, y: -4}
+    - {x: -1.6, y: -4.6}
+    - {x: -20.3, y: -5.2}
+  - label: Boss route
+    color: {r: 0.8, g: 0.55, b: 1, a: 1}
+    closed: 1
+    points:
+    - {x: -16, y: 7.4}
+    - {x: -13, y: 3.4}
+    - {x: -4.5, y: 3.4}
+    - {x: -4.5, y: 8.6}
+    - {x: -4.5, y: 3.4}
+    - {x: 2.2, y: 2.4}
+    - {x: 13, y: 11.3}
+    - {x: 4, y: 0.6}
+    - {x: 2, y: -5}
+    - {x: 4.2, y: -8.7}
+    - {x: 2, y: -5}
+    - {x: -13, y: 3.4}

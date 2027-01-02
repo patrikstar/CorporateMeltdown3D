@@ -96,6 +96,30 @@ MonoBehaviour:
     label: Wet Floor sign
     note: In the corner of the charging bay. Catches two people.
     position: {x: 11.8, y: -12.6}
+  - kind: 1
+    label: Super glue
+    note: On the shelf in packing. Use it on the chair in the boss's office.
+    position: {x: -2.2, y: 13.6}
+  - kind: 1
+    label: Air horn
+    note: On the shelf in packing. Hide it under any free seat.
+    position: {x: -1, y: 13.6}
+  - kind: 2
+    label: Free forklift
+    note: Tap it to drive. Ram people and loose stacks, or drive out of the main entrance. Guards nearby hear the engine and come to check.
+    position: {x: 6.2, y: -11.6}
+  - kind: 2
+    label: Pallets with green straps
+    note: 'One is here and three are in the loading dock. Lift one with the forklift: it hides you from people ahead. Throw it at speed or block an aisle with it.'
+    position: {x: 9.4, y: -10.2}
+  - kind: 2
+    label: Label desk
+    note: 'Tap it with no item selected: the forklift drops its load in the top corridor.'
+    position: {x: 13.2, y: -2.05}
+  - kind: 2
+    label: Intercom
+    note: Tap it with no item selected and choose where to send both guards.
+    position: {x: -13.6, y: -10}
   - kind: 2
     label: Coffee machine
     note: 'The boss drinks here. There is no salt in the warehouse: bring it from home.'

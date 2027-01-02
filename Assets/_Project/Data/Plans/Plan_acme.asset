@@ -84,6 +84,22 @@ MonoBehaviour:
     label: Meme drive
     note: On the cabinet in the annex. Use it on the laptop in the conference room.
     position: {x: 11.05, y: -13.5}
+  - kind: 1
+    label: Laxative
+    note: On the printer table in the storage room. Use it on the water cooler in the kitchen.
+    position: {x: 15.45, y: 13.4}
+  - kind: 1
+    label: Super glue
+    note: On the sideboard in the conference room. Use it on the chair in the boss's office.
+    position: {x: 3.45, y: 9.15}
+  - kind: 1
+    label: Air horn
+    note: On the filing cabinets in the annex. Hide it under any free seat.
+    position: {x: 1.35, y: -13.5}
+  - kind: 2
+    label: PA microphone
+    note: On the reception desk. Tap it with no item selected and choose where to send security.
+    position: {x: -10.1, y: -12}
   - kind: 2
     label: Meeting laptop
     note: Plug in the meme drive before a board meeting or an investor presentation.
