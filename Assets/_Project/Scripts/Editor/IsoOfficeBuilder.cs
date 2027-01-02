@@ -11,11 +11,10 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Меню CorporateMeltdown -> Build Iso Office Scene.
-    /// Собирает серый одноэтажный офис 40x28 из кубов: ресепшен, open space, кабинет босса, переговорная,
-    /// кухня, копир-комната, туалеты, annex; игрок, три NPC, камера и NavMesh.
-    ///
-    /// Камера смотрит в сторону +X +Z: задние стены (z=14, x=20) высокие, передние (z=-14, x=-20) низкие.
+    /// Menu CorporateMeltdown -> Build Iso Office Scene. Builds a one-storey 40x28 office from cubes:
+    /// reception, open space, boss's office, meeting room, kitchen, copy room, toilets, annex; the player,
+    /// NPCs, the camera and the NavMesh. The camera looks towards +X +Z: the back walls (z=14, x=20) are high,
+    /// the front ones (z=-14, x=-20) are low.
     /// </summary>
     public static partial class IsoOfficeBuilder
     {
@@ -43,7 +42,7 @@ namespace CorporateMeltdown.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("Выйди из Play, потом запускай сборку сцены.");
+                Debug.LogWarning("Leave Play mode first, then build the scene.");
                 return;
             }
 
@@ -76,7 +75,7 @@ namespace CorporateMeltdown.EditorTools
             Debug.Log("Iso office built: " + ScenePath);
         }
 
-        // ---------- материалы ----------
+        // ---------- materials ----------
 
         private static void CreateMaterials()
         {
@@ -145,7 +144,7 @@ namespace CorporateMeltdown.EditorTools
             return m;
         }
 
-        // ---------- утилиты ----------
+        // ---------- utilities ----------
 
         private static void EnsureFolder(string parent, string name)
         {

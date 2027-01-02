@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Список компаний в порядке открытия. Лежит в Resources, чтобы любая сцена могла его загрузить.</summary>
+    /// <summary>Companies in the order they unlock. Lives in Resources so that any scene can load it.</summary>
     [CreateAssetMenu(menuName = "CorporateMeltdown/Company Database", fileName = "CompanyDatabase")]
     public class CompanyDatabase : ScriptableObject
     {
@@ -41,7 +41,9 @@ namespace CorporateMeltdown.Core
             return null;
         }
 
-        /// <summary>Первая компания открыта всегда, каждая следующая после прохождения предыдущей.</summary>
+        /// <summary>
+        /// The first company is always open, each next one opens after the previous one is completed.
+        /// </summary>
         public bool IsUnlocked(CompanyDefinition company)
         {
             int i = IndexOf(company);
@@ -50,7 +52,7 @@ namespace CorporateMeltdown.Core
             return Progress.IsCompanyDone(companies[i - 1].id);
         }
 
-        /// <summary>Первая ещё не пройденная открытая компания или null, если пройдено всё.</summary>
+        /// <summary>The first open company that is not completed yet, or null if all are completed.</summary>
         public CompanyDefinition NextToPlay()
         {
             foreach (CompanyDefinition c in companies)

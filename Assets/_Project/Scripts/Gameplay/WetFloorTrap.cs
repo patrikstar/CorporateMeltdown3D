@@ -5,8 +5,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Лужа с табличкой «Wet floor». Любой NPC, наступивший на неё, скользит и падает.
-    /// Лужа выдерживает две жертвы, один и тот же NPC дважды не падает.
+    /// A puddle with a wet floor sign. Any NPC who steps on it slips and falls. It lasts for two victims, the
+    /// same NPC does not fall twice.
     /// </summary>
     public class WetFloorTrap : MonoBehaviour
     {

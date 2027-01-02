@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Микрофон громкой связи. Тап без предмета: игрок выбирает глупое объявление, и вся охрана бежит
-    /// в названное место и осматривает его waitSeconds секунд.
+    /// PA microphone. A tap without an item: the player picks a silly announcement, and all guards run to the
+    /// named place and search it for waitSeconds seconds.
     /// </summary>
     public class MicrophoneTarget : PrankTarget
     {
@@ -36,7 +36,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (Time.time < nextUse)
             {
-                PlayerController.Notify("The microphone is off for " + Mathf.CeilToInt(nextUse - Time.time) + " s");
+                PlayerController.Notify(Loc.F("The microphone is off for {0} s", Mathf.CeilToInt(nextUse - Time.time)));
                 return false;
             }
             HackTerminal.OpenChoice("PA SYSTEM", "Attention, everyone...", announcements, notes, OnChosen);
@@ -47,7 +47,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (choice < 0 || choice >= places.Length) return;
             nextUse = Time.time + cooldown;
-            banner = "\"" + announcements[choice] + "\"";
+            banner = "\"" + Loc.T(announcements[choice]) + "\"";
             bannerUntil = Time.time + 4f;
 
             int speakers = 0;

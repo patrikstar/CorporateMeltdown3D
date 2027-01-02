@@ -6,8 +6,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Кулер со слабительным. Ближайшие сотрудники подходят попить и через пару секунд бегут в туалет:
-    /// первые занимают кабинки, остальные стоят в очереди у дверей. Рабочие места пустеют.
+    /// A cooler with laxative. The nearest employees come to drink and run to the toilet a couple of seconds
+    /// later: the first ones take the stalls, the rest queue at the doors. Their desks are left empty.
     /// </summary>
     public class CoolerTarget : PrankTarget
     {
@@ -30,7 +30,10 @@ namespace CorporateMeltdown.Gameplay
         public override bool NeedsItem => true;
         public override ItemKind RequiredItem => ItemKind.Laxative;
 
-        /// <summary>firstDrinkSpot: где стоит первый у кулера, остальные левее. firstQueueSpot: начало очереди у туалетов, дальше вправо.</summary>
+        /// <summary>
+        /// firstDrinkSpot: where the first one stands at the cooler, the others are to the left.
+        /// firstQueueSpot: start of the toilet queue, it goes to the right.
+        /// </summary>
         public void Configure(Vector3 firstDrinkSpot, Vector3 firstQueueSpot)
         {
             drinkSpot = firstDrinkSpot;
@@ -77,7 +80,7 @@ namespace CorporateMeltdown.Gameplay
             float giveUp = Time.time + GiveUpSeconds;
             while (npc != null && !npc.IsInCrowd)
             {
-                if (!npc.IsBusy || Time.time > giveUp) yield break; // упал или отвлекли
+                if (!npc.IsBusy || Time.time > giveUp) yield break; // fell or was distracted
                 yield return null;
             }
             if (npc == null) yield break;

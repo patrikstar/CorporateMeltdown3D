@@ -10,27 +10,26 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Characters.
     public static partial class IsoOfficeBuilder
     {
-        // ---------- персонажи ----------
+        // ---------- characters ----------
 
-        // ---------- человечки ----------
+        // ---------- people ----------
 
         private struct HumanoidLook
         {
             public Color shirt, pants, skin, hair, accent;
-            public Color eyes;       // радужка, по умолчанию карие
+            public Color eyes;       // iris, brown by default
             public bool female, tie, cap, glasses, badge, wig, customizable;
             public bool longSleeves, skirt, collar;
-            public bool suit;        // пиджак с белой рубашкой в вырезе
-            public float build;      // ширина корпуса, 0 = стандарт (1.0)
-            public float belly;      // живот, 0..1
-            public float height;     // рост, 0 = стандарт (1.0)
-            public HeadType head;    // тип лица: круглое, вытянутое, квадратное и т. д.
-            public int face;         // номер лица: мелкие отличия внутри типа
+            public bool suit;        // jacket with a white shirt in the opening
+            public float build;      // torso width, 0 = standard (1.0)
+            public float belly;      // belly, 0..1
+            public float height;     // height, 0 = standard (1.0)
+            public HeadType head;    // face type: round, long, square and so on
+            public int face;         // face number: small differences within the type
             public bool beard, moustache;
-            public int hairStyle;    // 0 короткие, 1 лысина, 2 кудри, 3 пучок (для женщин), 4 ёжик или каре
+            public int hairStyle;    // 0 short, 1 bald, 2 curly, 3 bun (for women), 4 crew cut or bob
         }
 
         private static readonly Dictionary<string, Material> colorMats = new Dictionary<string, Material>();
@@ -52,7 +51,7 @@ namespace CorporateMeltdown.EditorTools
             new Color(0.30f, 0.18f, 0.10f), new Color(0.27f, 0.45f, 0.65f), new Color(0.33f, 0.45f, 0.25f), new Color(0.45f, 0.30f, 0.14f)
         };
 
-        /// <summary>Материал по цвету. Одинаковые цвета используют один материал.</summary>
+        /// <summary>Material by colour. Equal colours share one material.</summary>
         private static Material ColorMat(Color c)
         {
             string name = "Auto_" + ColorUtility.ToHtmlStringRGB(c);
@@ -159,9 +158,10 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// Склеивает меши прямых детей узла по материалам: вместо десятков рендереров остаётся по одному на материал.
-        /// Дочерние узлы-суставы (руки, ноги, группы аксессуаров) не трогает: они склеиваются отдельно.
-        /// Модель персонажа без коллайдеров, поэтому это безопасно и сильно снижает число draw-вызовов.
+        /// Merges the meshes of the node's direct children by material: one renderer per material instead of
+        /// dozens. Child joint nodes (arms, legs, accessory groups) are not touched, they are merged
+        /// separately. The character model has no colliders, so this is safe and greatly reduces the number of
+        /// draw calls.
         /// </summary>
         private static void MergeChildMeshes(Transform node)
         {
@@ -203,8 +203,9 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// Строит человека высотой около 1.8 м (см. IsoOfficeBuilder.Body.cs). Нос смотрит по +Z. Без коллайдеров.
-        /// Кости: Spine (Head с Eyes, ArmL/ArmR с Elbow) и HipL/HipR (Knee, Foot). Их крутит HumanoidAnimator.
+        /// Builds a person about 1.8 m tall (see IsoOfficeBuilder.Body.cs). The nose points along +Z. No
+        /// colliders. Bones: Spine (Head with Eyes, ArmL/ArmR with Elbow) and HipL/HipR (Knee, Foot).
+        /// HumanoidAnimator rotates them.
         /// </summary>
         private static void BuildHumanoid(Transform parent, HumanoidLook look, bool seated)
         {
@@ -221,7 +222,8 @@ namespace CorporateMeltdown.EditorTools
             Renderer[] near = rig.Flush("Near", SkinQuality.Bone4);
             Renderer[] skins = near;
 
-            // NPC в кадре много, и на обычном зуме каждый занимает около 100 пикселей: им хватает упрощённой модели.
+            // There are many NPCs in the frame, and at the usual zoom each takes about 100 pixels: a simplified
+            // model is enough.
             if (!look.customizable)
             {
                 bodyDetail = FarDetail;
@@ -244,7 +246,7 @@ namespace CorporateMeltdown.EditorTools
                 if (group != null) MergeChildMeshes(group);
             }
 
-            // Игрок: помечаем цветные части, чтобы их можно было перекрасить костюмом в рантайме.
+            // Player: mark the coloured parts so that the costume can repaint them at runtime.
             if (look.customizable)
             {
                 foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
@@ -273,7 +275,7 @@ namespace CorporateMeltdown.EditorTools
             model.gameObject.AddComponent<HumanoidAnimator>().Configure(joints, skins, seated);
         }
 
-        /// <summary>Собирает тело, одежду и голову с текущей подробностью bodyDetail.</summary>
+        /// <summary>Builds the body, clothes and head with the current bodyDetail.</summary>
         private static void DressBody(BodyRig rig, HumanoidLook look)
         {
             float bd = look.build > 0f ? look.build : 1f;
@@ -291,7 +293,8 @@ namespace CorporateMeltdown.EditorTools
             BuildHead(rig, look, look.skin, look.hair, white, dark);
             BuildHair(rig, look, look.hair);
 
-            // Аксессуары игрока лежат в отдельных узлах, их включает PlayerCostume. У NPC они часть общего меша.
+            // The player's accessories are in separate nodes that PlayerCostume turns on. For NPCs they are
+            // part of the shared mesh.
             Transform head = rig.Bone(BodyBone.Head);
             if (look.glasses) BuildGlasses(rig, look.customizable ? Limb(head, "Glasses", Vector3.zero) : null, dark);
             if (look.cap) BuildCap(rig, look.customizable ? Limb(head, "Cap", Vector3.zero) : null, look.accent);
@@ -311,7 +314,7 @@ namespace CorporateMeltdown.EditorTools
             agent.angularSpeed = 720f;
             agent.acceleration = 20f;
             agent.stoppingDistance = 0f;
-            agent.enabled = false; // включится в Start, уже после запекания NavMesh
+            agent.enabled = false; // turned on in Start, after the NavMesh is baked
 
             return go.transform;
         }
@@ -325,7 +328,7 @@ namespace CorporateMeltdown.EditorTools
             return t;
         }
 
-        /// <summary>NPC с маршрутом: точки и паузы на них.</summary>
+        /// <summary>An NPC with a route: points and pauses at them.</summary>
         private static Transform BuildNpc(string name, Vector3 spawn, Vector3[] points, float[] waits, float yaw, HumanoidLook look,
             NpcProfile profile, Transform player, bool seated = false, float speed = -1f, string label = null)
         {
@@ -364,8 +367,8 @@ namespace CorporateMeltdown.EditorTools
             NpcProfile worker = WorkerProfile();
             NpcProfile runner = RunnerProfile();
 
-            // Охранник: до первого пранка стоит на посту у левого края и водит взглядом.
-            // После пранка начинает патрулировать коридоры open space по кругу.
+            // Guard: until the first prank stands at the post by the left edge and looks around. After a prank
+            // patrols the open space corridors in a circle.
             BuildNpc("Guard",
                 new Vector3(-18.2f, 0f, -4.2f),
                 new[]
@@ -376,7 +379,8 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 1.5f, 1.5f, 1.5f, 1.5f },
                 90f, GuardLook(), guard, player);
 
-            // Босс (главная цель): кабинет, коридор, кофемашина на кухне и обратно. Его падение сильно роняет акции.
+            // The boss (main target): office, corridor, coffee machine in the kitchen and back. A fall lowers
+            // the stock a lot.
             BuildNpc("Boss",
                 new Vector3(-14f, 0f, 7f),
                 new[]
@@ -387,14 +391,14 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 3f, 0.3f, 0.3f, 4f, 0.3f, 0.3f },
                 0f, BossLook(), boss, player);
 
-            // Секретарь: стоит у ресепшена и водит взглядом по лобби.
+            // Secretary: stands at the reception and looks around the lobby.
             BuildNpc("Secretary",
                 new Vector3(-12f, 0f, -10.5f),
                 new[] { new Vector3(-12f, 0f, -10.5f) },
                 new[] { 1000000f },
                 45f, SecretaryLook(), secretary, player);
 
-            // Сотрудники, сидящие за компьютерами (не замечают игрока).
+            // Employees at their computers (do not notice the player).
             Vector3[] seats =
             {
                 new Vector3(-14f, 0f, 0.6f), new Vector3(1f, 0f, 0.6f), new Vector3(12f, 0f, 0.6f),
@@ -407,7 +411,7 @@ namespace CorporateMeltdown.EditorTools
                     WorkerLook(i), worker, player, seated: true);
             }
 
-            // Ходящие сотрудники.
+            // Walking employees.
             BuildNpc("Runner_Coffee",
                 new Vector3(-2f, 0f, 6.5f),
                 new[]

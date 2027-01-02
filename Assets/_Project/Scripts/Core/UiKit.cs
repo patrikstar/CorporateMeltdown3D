@@ -4,8 +4,8 @@ using UnityEngine;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Мини-набор для красивого OnGUI: скруглённые панели, текст с тенью, сердечки и стрелки.
-    /// Все методы вызывать из OnGUI (Repaint).
+    /// A small kit for a good-looking OnGUI: rounded panels, text with a shadow, hearts and arrows. Call every
+    /// method from OnGUI (Repaint).
     /// </summary>
     public static class UiKit
     {
@@ -13,8 +13,18 @@ namespace CorporateMeltdown.Core
         private static Texture2D upTex;
         private static Texture2D downTex;
         private static GUIStyle textStyle;
+        private static Font gameFont;
 
-        /// <summary>Линия между двумя точками экрана (координаты OnGUI).</summary>
+        /// <summary>
+        /// The font of the whole interface. It is part of the project so that Cyrillic and Polish letters exist
+        /// on any phone.
+        /// </summary>
+        public static Font GameFont
+        {
+            get { if (gameFont == null) gameFont = Resources.Load<Font>("LiberationSans-Regular"); return gameFont; }
+        }
+
+        /// <summary>A line between two screen points (OnGUI coordinates).</summary>
         public static void Line(Vector2 a, Vector2 b, float thickness, Color color)
         {
             Vector2 d = b - a;
@@ -45,7 +55,7 @@ namespace CorporateMeltdown.Core
             return up ? upTex : downTex;
         }
 
-        /// <summary>Скруглённая панель. radius &lt; 0 даёт радиус по умолчанию (22% меньшей стороны).</summary>
+        /// <summary>Rounded panel. radius &lt; 0 gives the default radius (22% of the shorter side).</summary>
         public static void Panel(Rect r, Color fill, float radius = -1f)
         {
             float maxR = Mathf.Min(r.width, r.height) * 0.5f;
@@ -64,6 +74,7 @@ namespace CorporateMeltdown.Core
         private static GUIStyle Style(int fontSize, TextAnchor anchor, bool bold, bool wrap)
         {
             if (textStyle == null) textStyle = new GUIStyle(GUI.skin.label);
+            textStyle.font = GameFont;
             textStyle.fontSize = fontSize;
             textStyle.alignment = anchor;
             textStyle.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
@@ -73,7 +84,7 @@ namespace CorporateMeltdown.Core
             return textStyle;
         }
 
-        // Кэш измерений: подписи и облачка измеряются каждый кадр, а текст почти не меняется.
+        // Measurement cache: labels and bubbles are measured every frame, but their text rarely changes.
         private static readonly System.Collections.Generic.Dictionary<(string, int, bool), Vector2> measureCache =
             new System.Collections.Generic.Dictionary<(string, int, bool), Vector2>();
         private static readonly System.Collections.Generic.Dictionary<(string, int, bool, int), float> heightCache =
@@ -101,10 +112,41 @@ namespace CorporateMeltdown.Core
             return h;
         }
 
-        /// <summary>Текст с мягкой тенью. color задаёт цвет и прозрачность.</summary>
+        private const float MinFit = 0.6f; // text is never printed smaller than this fraction of its original size
+
+        private static readonly System.Collections.Generic.Dictionary<(string, int, bool, bool, int, int), int> fitCache =
+            new System.Collections.Generic.Dictionary<(string, int, bool, bool, int, int), int>();
+
+        /// <summary>
+        /// The font size at which a translation fits its box. The layout is tuned for English, so English text
+        /// is not touched, and longer translations are printed smaller.
+        /// </summary>
+        private static int FitTranslation(string text, int fontSize, Rect r, bool bold, bool wrap)
+        {
+            if (Loc.Current == Language.English || string.IsNullOrEmpty(text)) return fontSize;
+
+            var key = (text, fontSize, bold, wrap, Mathf.RoundToInt(r.width), Mathf.RoundToInt(r.height));
+            if (fitCache.TryGetValue(key, out int cached)) return cached;
+
+            int min = Mathf.Max(8, Mathf.CeilToInt(fontSize * MinFit));
+            int size = fontSize;
+            while (size > min && !Fits(text, size, r, bold, wrap)) size--;
+
+            if (fitCache.Count > 512) fitCache.Clear();
+            fitCache[key] = size;
+            return size;
+        }
+
+        private static bool Fits(string text, int size, Rect r, bool bold, bool wrap)
+        {
+            return wrap ? MeasureHeight(text, size, r.width, bold) <= r.height + 1f : Measure(text, size, bold).x <= r.width + 1f;
+        }
+
+        /// <summary>Text with a soft shadow. color sets the colour and the opacity.</summary>
         public static void Text(Rect r, string text, int fontSize, Color color, TextAnchor anchor = TextAnchor.MiddleCenter,
             bool bold = true, bool wrap = false, bool shadow = true)
         {
+            fontSize = FitTranslation(text, fontSize, r, bold, wrap);
             GUIStyle st = Style(fontSize, anchor, bold, wrap);
             Color previous = GUI.color;
 
@@ -142,7 +184,7 @@ namespace CorporateMeltdown.Core
             GUI.color = previous;
         }
 
-        // ---------- процедурные текстуры ----------
+        // ---------- procedural textures ----------
 
         private static bool HeartShape(float u, float v)
         {

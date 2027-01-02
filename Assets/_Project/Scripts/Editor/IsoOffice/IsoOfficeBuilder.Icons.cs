@@ -10,14 +10,13 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Icons.
     public static partial class IsoOfficeBuilder
     {
-        // ---------- иконки предметов ----------
+        // ---------- item icons ----------
 
         /// <summary>
-        /// Возвращает иконку из Assets/_Project/Art/Icons. Если файла нет, рисует временную и сохраняет в PNG.
-        /// Существующий файл не перезаписывается: можно положить свою картинку с тем же именем.
+        /// Returns an icon from Assets/_Project/Art/Icons. If there is no file, draws a temporary one and saves
+        /// it as PNG. An existing file is not overwritten, so you can put your own picture under the same name.
         /// </summary>
         private static Texture2D EnsureIcon(string fileName, System.Action<Texture2D> draw)
         {
@@ -47,7 +46,7 @@ namespace CorporateMeltdown.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        /// <summary>Рисует банан: полумесяц жёлтого цвета с тёмной обводкой.</summary>
+        /// <summary>Draws a banana: a yellow crescent with a dark outline.</summary>
         private static void DrawBananaIcon(Texture2D tex)
         {
             int size = tex.width;
@@ -65,7 +64,7 @@ namespace CorporateMeltdown.EditorTools
                 for (int x = 0; x < size; x++)
                 {
                     var p = new Vector2(x + 0.5f, y + 0.5f);
-                    // Расстояние со знаком до фигуры (круг A минус круг B).
+                    // Signed distance to the shape (circle A minus circle B).
                     float d = Mathf.Max(Vector2.Distance(p, a) - ra, -(Vector2.Distance(p, b) - rb));
 
                     float alpha = Mathf.Clamp01(0.5f - d);
@@ -77,9 +76,9 @@ namespace CorporateMeltdown.EditorTools
 
                     Color c = d > -3.5f ? outline : yellow;
 
-                    // Тёмные кончики с обеих сторон.
+                    // Dark tips on both sides.
                     if (x < 24 || x > 104) c = tip;
-                    // Блик на выпуклой стороне.
+                    // Highlight on the convex side.
                     else if (d < -7f && y > 40 && Vector2.Distance(p, a) > ra - 14f && x < 70) c = Color.Lerp(yellow, Color.white, 0.4f);
 
                     c.a = alpha;

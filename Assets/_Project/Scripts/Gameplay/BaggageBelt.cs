@@ -4,19 +4,19 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Багажная лента, на которой можно проехать. Игрок ложится между чемоданами, и его никто не видит.
-    /// Тап по экрану: спрыгнуть. В конце ленты он слезает сам.
+    /// A baggage belt the player can ride. The player lies down between suitcases and nobody sees them. A tap
+    /// on the screen jumps off, and at the end of the belt the player gets off automatically.
     /// </summary>
     public class BaggageBelt : PlayerRide
     {
         [SerializeField] private Transform[] parcels = new Transform[0];
-        [SerializeField] private Transform cover;      // чемоданы, за которыми прячется игрок
+        [SerializeField] private Transform cover;      // suitcases the player hides behind
         [SerializeField] private Vector3 beltStart;
         [SerializeField] private Vector3 beltEnd;
         [SerializeField] private Vector3 exitSide = Vector3.forward;
         [SerializeField] private float speed = 1.7f;
 
-        private const float EndMargin = 1f;            // в начале и в конце стоят короба с занавесками
+        private const float EndMargin = 1f;            // there are housings with curtains at the start and the end
 
         private PlayerController rider;
         private float[] along;
@@ -25,7 +25,7 @@ namespace CorporateMeltdown.Gameplay
 
         public override bool HidesPlayer => rider != null;
 
-        /// <summary>start и end: верх ленты. side: куда слезать.</summary>
+        /// <summary>start and end: the top of the belt. side: where to get off.</summary>
         public void Configure(Transform[] beltParcels, Transform hidingBags, Vector3 start, Vector3 end, Vector3 side)
         {
             parcels = beltParcels;
@@ -91,7 +91,7 @@ namespace CorporateMeltdown.Gameplay
                 along[i] = Mathf.Repeat(along[i] + step, length);
                 parcels[i].position = beltStart + Direction * along[i] + Vector3.up * (parcels[i].lossyScale.y * 0.5f);
 
-                // Чемодан не проезжает сквозь игрока.
+                // A suitcase does not pass through the player.
                 bool visible = rider == null || Mathf.Abs(along[i] - riderAlong) > 1.1f;
                 if (parcels[i].gameObject.activeSelf != visible) parcels[i].gameObject.SetActive(visible);
             }
@@ -105,7 +105,8 @@ namespace CorporateMeltdown.Gameplay
         private void PlaceRider()
         {
             Vector3 p = beltStart + Direction * riderAlong;
-            // Таз сидящего на 0.53 выше корня, поэтому корень утоплен: игрок сидит на самой ленте.
+            // A sitting player's pelvis is 0.53 above the root, so the root is sunk: the player sits on the
+            // belt itself.
             rider.transform.SetPositionAndRotation(p + Vector3.down * 0.35f, Quaternion.LookRotation(Direction, Vector3.up));
             if (cover != null) cover.SetPositionAndRotation(p, Quaternion.LookRotation(Direction, Vector3.up));
         }
@@ -115,7 +116,7 @@ namespace CorporateMeltdown.Gameplay
             if (rider == null || Event.current.type != EventType.Repaint || HackTerminal.IsOpen) return;
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
-            const string text = "Hidden among the bags. Tap to jump off.";
+            string text = Loc.T("Hidden among the bags. Tap to jump off.");
             float H = Screen.height;
             int size = Mathf.RoundToInt(H * 0.03f);
             float w = UiKit.Measure(text, size).x + size * 1.4f;

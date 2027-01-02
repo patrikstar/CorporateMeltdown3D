@@ -6,10 +6,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Управление игроком тапами:
-    /// - тап по слоту инвентаря выбирает предмет;
-    /// - предмет выбран: тап по полу, игрок идёт туда и кладёт предмет;
-    /// - предмета нет: тап по предмету, игрок идёт и подбирает; тап по полу, игрок просто идёт.
+    /// Controls the player with taps. A tap on an inventory slot selects an item. With a selected item, a tap
+    /// on the floor makes the player go there and put it down. Without one, a tap on an item makes the player
+    /// pick it up, and a tap on the floor just moves the player.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public class PlayerController : MonoBehaviour
@@ -38,7 +37,7 @@ namespace CorporateMeltdown.Gameplay
         public bool IsSeated => seat != null;
         public bool IsRiding => ride != null;
 
-        /// <summary>Игрок спрятан (едет среди чемоданов): NPC его не видят.</summary>
+        /// <summary>The player is hidden (rides among suitcases): NPCs do not see them.</summary>
         public bool IsHidden => ride != null && ride.HidesPlayer;
         public Material TrapMaterial => peelMaterial;
 
@@ -59,9 +58,9 @@ namespace CorporateMeltdown.Gameplay
             if (Instance == this) Instance = null;
         }
 
-        // ---------- сидение ----------
+        // ---------- sitting ----------
 
-        /// <summary>Сесть на стул, диван или кровать. Агент отключается, пока игрок сидит.</summary>
+        /// <summary>Sit on a chair, sofa or bed. The agent is disabled while the player sits.</summary>
         public void Sit(Seat target)
         {
             if (target == null || seat == target) return;
@@ -81,7 +80,7 @@ namespace CorporateMeltdown.Gameplay
             if (anim != null) anim.SetSeated(true, seat.Kind == SeatKind.Chair);
         }
 
-        /// <summary>Встать с места и включить навигацию.</summary>
+        /// <summary>Get up and enable navigation.</summary>
         public void Stand()
         {
             if (seat == null) return;
@@ -100,9 +99,12 @@ namespace CorporateMeltdown.Gameplay
             if (anim != null) anim.SetSeated(false);
         }
 
-        // ---------- транспорт ----------
+        // ---------- vehicles ----------
 
-        /// <summary>Сесть на транспорт или ленту. Дальше игрока двигает сам транспорт. lift: высота сиденья над обычным стулом.</summary>
+        /// <summary>
+        /// Get on a vehicle or a belt. From then on the vehicle moves the player. lift: seat height above a
+        /// regular chair.
+        /// </summary>
         public bool Mount(PlayerRide target, float lift, bool handsOnWheel)
         {
             if (target == null || ride != null) return false;
@@ -124,7 +126,7 @@ namespace CorporateMeltdown.Gameplay
             return true;
         }
 
-        /// <summary>Слезть с транспорта в точку на NavMesh.</summary>
+        /// <summary>Get off at a point on the NavMesh.</summary>
         public void Dismount(Vector3 point)
         {
             if (ride == null) return;
@@ -142,10 +144,12 @@ namespace CorporateMeltdown.Gameplay
         private static string notice;
         private static float noticeUntil;
 
-        /// <summary>Короткое сообщение игроку посреди экрана (например, «Кто-то сидит за этим компьютером»).</summary>
+        /// <summary>
+        /// A short message in the middle of the screen (for example, "Someone is using this computer").
+        /// </summary>
         public static void Notify(string text)
         {
-            notice = text;
+            notice = Loc.T(text);
             noticeUntil = Time.unscaledTime + 2.4f;
         }
 
@@ -171,9 +175,9 @@ namespace CorporateMeltdown.Gameplay
 
             float H = Screen.height;
             int fs = Mathf.RoundToInt(H * 0.03f);
-            string text = NpcController.All.Count > 0
+            string text = Loc.T(NpcController.All.Count > 0
                 ? "Sitting: hidden from anyone behind you. Tap the floor to stand up."
-                : "Tap the floor to stand up.";
+                : "Tap the floor to stand up.");
             Vector2 size = UiKit.Measure(text, fs);
             float w = size.x + fs * 1.4f;
             float h = fs * 1.7f;
@@ -258,7 +262,8 @@ namespace CorporateMeltdown.Gameplay
                     d.y = 0f;
                     if (d.magnitude <= pendingTarget.Reach)
                     {
-                        // TryUse может сбросить pendingTarget (например, игрок сел), поэтому берём локальную копию.
+                        // TryUse can reset pendingTarget (for example, the player sat down), so use a local
+                        // copy.
                         PrankTarget used = pendingTarget;
                         bool ok = used.TryUse();
                         if (ok && used.NeedsItem && Inventory.Instance != null)
@@ -292,7 +297,7 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            // Сидящий игрок: тап по своему месту ничего не делает, любой другой тап сначала поднимает его.
+            // Sitting player: a tap on their own seat does nothing, any other tap makes them get up first.
             if (seat != null)
             {
                 if (cam == null) cam = Camera.main;
@@ -308,12 +313,12 @@ namespace CorporateMeltdown.Gameplay
 
             Ray ray = cam.ScreenPointToRay(screenPosition);
 
-            // Предмет в руке.
+            // An item in hand.
             if (inventory != null && inventory.HasSelection)
             {
                 ItemKind selectedKind = inventory.Selected;
 
-                // Предмет для объекта (соль для кофемашины): тап по объекту.
+                // An item for an object (salt for the coffee machine): a tap on the object.
                 PrankTarget itemTarget = FindTarget(ray, t => t.Accepts(selectedKind));
                 if (itemTarget != null)
                 {
@@ -321,7 +326,7 @@ namespace CorporateMeltdown.Gameplay
                     return;
                 }
 
-                // Ловушки кладутся на пол.
+                // Traps are put on the floor.
                 if (selectedKind == ItemKind.BananaPeel || selectedKind == ItemKind.WetFloorSign)
                 {
                     if (TryFloorPoint(ray, out Vector3 floorPoint))
@@ -336,7 +341,7 @@ namespace CorporateMeltdown.Gameplay
                     return;
                 }
 
-                // Предмет, который кладётся не на пол: просто идём, выбор остаётся.
+                // An item that does not go on the floor: just walk, the selection stays.
                 if (TryFloorPoint(ray, out Vector3 walkPoint))
                 {
                     pending = Pending.None;
@@ -346,7 +351,7 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            // Тап по предмету: идём и подбираем.
+            // A tap on an item: go and pick it up.
             Pickup pickup = FindPickup(ray);
             if (pickup != null)
             {
@@ -360,7 +365,7 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            // Тап по объекту без предмета (серверная стойка).
+            // A tap on an object without an item (server rack).
             PrankTarget target = FindTarget(ray, t => !t.NeedsItem);
             if (target != null)
             {
@@ -368,7 +373,6 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            // Просто идём.
             if (TryFloorPoint(ray, out Vector3 point))
             {
                 pending = Pending.None;
@@ -388,10 +392,13 @@ namespace CorporateMeltdown.Gameplay
             agent.SetDestination(hit.position);
         }
 
-        // Насколько дальше ближайшего объекта может стоять подходящий (стул босса: место и цель для клея рядом).
+        // How much further than the nearest object a suitable one can be (boss's chair: the seat and the glue
+        // target are close).
         private const float TargetDepth = 1.5f;
 
-        /// <summary>Ближайший под пальцем объект, который подходит по условию. Объекты далеко за ним не считаются.</summary>
+        /// <summary>
+        /// The nearest object under the finger that meets the condition. Objects far behind it do not count.
+        /// </summary>
         private static PrankTarget FindTarget(Ray ray, System.Predicate<PrankTarget> fits = null)
         {
             RaycastHit[] hits = Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Collide);

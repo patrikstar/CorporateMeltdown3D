@@ -5,8 +5,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Табло вылетов. Тап без предмета: игрок выбирает новый выход, и все пассажиры бегут туда и толпятся.
-    /// Босс идёт к табло разбираться. Толпа у выхода: готовые кегли для тягача.
+    /// Departures board. A tap without an item: the player picks a new gate, and all passengers run there and
+    /// crowd together. The boss goes to the board. A crowd at a gate is a set of pins for the tug.
     /// </summary>
     public class DeparturesBoardTarget : PrankTarget
     {
@@ -46,7 +46,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (Time.time < nextUse)
             {
-                PlayerController.Notify("The board is rebooting: " + Mathf.CeilToInt(nextUse - Time.time) + " s");
+                PlayerController.Notify(Loc.F("The board is rebooting: {0} s", Mathf.CeilToInt(nextUse - Time.time)));
                 return false;
             }
             HackTerminal.OpenChoice("DEPARTURES", "All flights now leave from...", gates, notes, OnChosen);
@@ -57,7 +57,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (choice < 0 || choice >= places.Length) return;
             nextUse = Time.time + cooldown;
-            banner = "All flights now depart from " + gates[choice] + "!";
+            banner = Loc.F("All flights now depart from {0}!", Loc.T(gates[choice]));
             bannerUntil = Time.time + 4f;
 
             int ran = 0;
@@ -66,7 +66,7 @@ namespace CorporateMeltdown.Gameplay
                 NpcController p = passengers[i];
                 if (p == null || !p.isActiveAndEnabled) continue;
 
-                // Толпятся рядами по четыре, лицом к стойке.
+                // They crowd in rows of four, facing the desk.
                 var offset = new Vector3((ran % 4 - 1.5f) * 0.95f, 0f, -(ran / 4) * 0.95f);
                 if (!p.Rush(places[choice] + offset, places[choice] + Vector3.forward * 4f, crowdSeconds, 1.9f)) continue;
                 if (ran < 3) p.Say(PassengerLines[Random.Range(0, PassengerLines.Length)], 2.6f);
@@ -84,7 +84,7 @@ namespace CorporateMeltdown.Gameplay
             GameEvents.RaisePrankScored(stockDelta, "WRONG GATE!");
         }
 
-        /// <summary>Строки табло мигают, пока пассажиры бегут.</summary>
+        /// <summary>The board rows blink while the passengers run.</summary>
         private void Update()
         {
             bool flash = Time.time < bannerUntil;

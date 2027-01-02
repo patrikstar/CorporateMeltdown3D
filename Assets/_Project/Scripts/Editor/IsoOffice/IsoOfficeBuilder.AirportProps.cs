@@ -7,7 +7,6 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: предметы аэропорта (тягач, тележки, горы чемоданов, лента, табло, окна с самолётами).
     public static partial class IsoOfficeBuilder
     {
         private static readonly int[] SuitcaseColors =
@@ -15,11 +14,11 @@ namespace CorporateMeltdown.EditorTools
             0xd9534f, 0x3a78b5, 0xf5c518, 0x2e8b6f, 0x8e5bd0, 0xe67e22, 0x23262b, 0xff8fc7
         };
 
-        // ---------- транспорт ----------
+        // ---------- vehicles ----------
 
         /// <summary>
-        /// Твёрдый корпус движущегося предмета. В NavMesh не запекается: пока предмет стоит, люди обходят его
-        /// благодаря NavMeshObstacle. Ниже 1 м, чтобы не закрывать охране обзор.
+        /// Solid body of a moving object. It is not baked into the NavMesh: while the object stands, people
+        /// walk around it thanks to NavMeshObstacle. Lower than 1 m so that it does not block the guards' view.
         /// </summary>
         private static NavMeshObstacle MovingBody(Transform parent, Vector3 size)
         {
@@ -39,7 +38,7 @@ namespace CorporateMeltdown.EditorTools
             return obstacle;
         }
 
-        /// <summary>Невидимый упор для транспорта: люди сквозь него ходят, машина нет.</summary>
+        /// <summary>An invisible stop for vehicles: people walk through it, a vehicle does not.</summary>
         private static void VehicleStop(Vector3 center, Vector3 size)
         {
             var go = new GameObject("VehicleStop");
@@ -49,7 +48,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
         }
 
-        /// <summary>Багажный тягач, нос по +Z. Игрок садится за руль тапом.</summary>
+        /// <summary>Baggage tug, its nose points along +Z. The player takes the wheel with a tap.</summary>
         private static void BuildTug(Vector3 floorPos, float yaw)
         {
             var go = new GameObject("BaggageTug");
@@ -76,7 +75,7 @@ namespace CorporateMeltdown.EditorTools
                 Part(g, PrimitiveType.Cube, new Vector3(x, 0.54f, -1.035f), new Vector3(0.18f, 0.1f, 0.03f), red);
             }
 
-            // Чёрно-жёлтый бампер: тараном сразу понятно, для чего он.
+            // A black and yellow bumper: it is clear at once what the ram is for.
             for (int i = 0; i < 5; i++)
                 Part(g, PrimitiveType.Cube, new Vector3(-0.42f + i * 0.21f, 0.34f, 1.045f), new Vector3(0.21f, 0.16f, 0.05f), i % 2 == 0 ? dark : body);
 
@@ -89,7 +88,7 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Мигалка на стойке и крюк.
+            // Beacon on a post and the hook.
             Part(g, PrimitiveType.Cylinder, new Vector3(-0.42f, 0.95f, -0.9f), new Vector3(0.04f, 0.35f, 0.04f), dark);
             Part(g, PrimitiveType.Sphere, new Vector3(-0.42f, 1.34f, -0.9f), new Vector3(0.18f, 0.18f, 0.18f), ColorMat(Col(0xff8c1a)));
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.32f, -1.12f), new Vector3(0.1f, 0.08f, 0.22f), dark);
@@ -109,10 +108,10 @@ namespace CorporateMeltdown.EditorTools
 
             go.AddComponent<DriveableVehicle>().Configure(new Vector2(0.55f, 1.05f), new Vector3(0f, 0f, -0.4f), 0.16f, wheelRoot, obstacle,
                 PrankIds.Tug, "ROAD RAGE!");
-            go.AddComponent<BaggageTrain>(); // после машины: иначе RequireComponent добавит вторую
+            go.AddComponent<BaggageTrain>(); // after the vehicle: otherwise RequireComponent adds a second one
         }
 
-        /// <summary>Багажная тележка с чемоданами, дышло с обоих концов.</summary>
+        /// <summary>Baggage cart with suitcases, with a drawbar at both ends.</summary>
         private static void BuildCart(Vector3 floorPos, float yaw, System.Random rng)
         {
             var go = new GameObject("BaggageCart");
@@ -150,7 +149,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<BaggageCart>().Configure(obstacle, cargo);
         }
 
-        // ---------- багаж ----------
+        // ---------- baggage ----------
 
         private static Transform Suitcase(Transform parent, Vector3 localPos, Vector3 size, int rgb)
         {
@@ -160,7 +159,10 @@ namespace CorporateMeltdown.EditorTools
             return bag.transform;
         }
 
-        /// <summary>Гора чемоданов 2,4 x 1,6 м и высотой 1,4 м: выше взгляда охраны, за ней можно прятаться.</summary>
+        /// <summary>
+        /// A pile of suitcases, 2.4 x 1.6 m and 1.4 m high: above the guards' eye level, so the player can hide
+        /// behind it.
+        /// </summary>
         private static void BuildLuggagePile(Vector3 floorPos, int seed)
         {
             var rng = new System.Random(seed);
@@ -195,7 +197,10 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<LuggagePile>().Configure(bags.ToArray(), box);
         }
 
-        /// <summary>Лента вдоль X от сортировки (from, справа) до выдачи (to, слева). Слезать в сторону +Z.</summary>
+        /// <summary>
+        /// The belt along X from sorting (from, right) to baggage claim (to, left). The player gets off towards
+        /// +Z.
+        /// </summary>
         private static void BuildBaggageBelt(Vector3 from, Vector3 to)
         {
             const float top = 0.72f;
@@ -213,7 +218,7 @@ namespace CorporateMeltdown.EditorTools
                 Deco("BeltHousingStripe", end + Vector3.up * 1.62f, new Vector3(1.22f, 0.06f, 1.32f), 0xf5c518);
             }
 
-            // Жёлтые стрелки на полу: здесь можно забраться.
+            // Yellow arrows on the floor: the player can climb on here.
             for (int i = 0; i < 3; i++)
                 FloorLine("BeltBoarding", from.x - 2f - i * 0.6f, from.z + 1f, 0.35f, 0.5f);
 
@@ -231,13 +236,13 @@ namespace CorporateMeltdown.EditorTools
                 parcels.Add(Suitcase(go.transform, pos, size, SuitcaseColors[rng.Next(SuitcaseColors.Length)]));
             }
 
-            // Чемоданы вокруг спрятавшегося игрока: спереди, сзади и сбоку.
+            // Suitcases around the hidden player: in front, behind and at the side.
             Transform cover = Limb(go.transform, "HidingBags", Vector3.zero);
             Part(cover, PrimitiveType.Cube, new Vector3(0f, 0.3f, 0.78f), new Vector3(0.72f, 0.6f, 0.3f), ColorMat(Col(SuitcaseColors[1])));
             Part(cover, PrimitiveType.Cube, new Vector3(0f, 0.34f, -0.62f), new Vector3(0.74f, 0.68f, 0.32f), ColorMat(Col(SuitcaseColors[0])));
             Part(cover, PrimitiveType.Cube, new Vector3(0.34f, 0.24f, 0.1f), new Vector3(0.14f, 0.48f, 0.8f), ColorMat(Col(SuitcaseColors[2])));
             MergeChildMeshes(cover);
-            cover.gameObject.SetActive(false); // появляются вместе с игроком
+            cover.gameObject.SetActive(false); // appear together with the player
 
             var trigger = go.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
@@ -247,9 +252,9 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<BaggageBelt>().Configure(parcels.ToArray(), cover, from + up, to + up, Vector3.forward);
         }
 
-        // ---------- терминал ----------
+        // ---------- terminal ----------
 
-        /// <summary>Табло вылетов на двух стойках, лицом к камере (-Z).</summary>
+        /// <summary>Departures board on two posts, facing the camera (-Z).</summary>
         private static void BuildDeparturesBoard(Vector3 floorPos, string[] gates, string[] notes, Vector3[] spots, List<NpcController> passengers)
         {
             foreach (float x in new[] { -1.6f, 1.6f })
@@ -273,7 +278,7 @@ namespace CorporateMeltdown.EditorTools
                 rows.Add(row.GetComponent<Renderer>());
             }
 
-            // Пульт под табло: по нему видно, куда подходить.
+            // The console under the board shows where to come up.
             Box("BoardConsole", floorPos + new Vector3(0f, 0.5f, -0.1f), new Vector3(0.7f, 1f, 0.4f), ColorMat(Col(0x555a62)));
             Deco("BoardConsoleTop", floorPos + new Vector3(0f, 1.03f, -0.1f), new Vector3(0.74f, 0.06f, 0.44f), 0x3a78b5);
 
@@ -284,10 +289,10 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<DeparturesBoardTarget>().Configure(gates, notes, spots, passengers, rows.ToArray(), floorPos + new Vector3(0f, 0f, -1.6f));
         }
 
-        /// <summary>Выход на посадку: окно с самолётом, стойка, ряд кресел и цветная вывеска.</summary>
+        /// <summary>A gate: a window with a plane, a desk, a row of seats and a coloured sign.</summary>
         private static void BuildGate(float cx, int rgb)
         {
-            // Окно во всю стену: небо, бетон и самолёт.
+            // A window across the whole wall: sky, concrete and a plane.
             var wall = new Vector3(cx, 0f, AirHalfZ - 0.14f);
             Deco("GateWindow", wall + Vector3.up * 1.6f, new Vector3(8.4f, 2f, 0.06f), 0x9fd3f2);
             Deco("GateApron", wall + new Vector3(0f, 0.8f, -0.02f), new Vector3(8.4f, 0.4f, 0.06f), 0x8a9099);
@@ -305,7 +310,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("GateDeskStripe", new Vector3(cx, 0.6f, AirGateDeskZ - 0.36f), new Vector3(2.2f, 0.3f, 0.03f), rgb);
             Deco("GateDeskTop", new Vector3(cx, 1.12f, AirGateDeskZ), new Vector3(2.3f, 0.05f, 0.8f), 0xf4f4f0);
 
-            // Кресла лицом к окну. Люди обходят их как стулья, а тягач упирается.
+            // Seats face the window. People walk around them like chairs, the tug is stopped by them.
             foreach (float side in new[] { -1f, 1f })
             {
                 foreach (float dx in new[] { 1.9f, 2.75f, 3.6f })
@@ -313,11 +318,11 @@ namespace CorporateMeltdown.EditorTools
                 VehicleStop(new Vector3(cx + side * 2.75f, 0.3f, AirGateSeatZ), new Vector3(2.4f, 0.6f, 0.6f));
             }
 
-            // Цветная полоса на полу ведёт от зала к стойке.
+            // A coloured stripe on the floor leads from the hall to the desk.
             Deco("GateStripe", new Vector3(cx, 0.024f, 10.4f), new Vector3(1.1f, 0.012f, 6.4f), rgb);
         }
 
-        /// <summary>Рекламный щит выше роста: закрывает обзор охране.</summary>
+        /// <summary>A billboard taller than a person: blocks the guards' view.</summary>
         private static void AdStand(Vector3 floorPos, float yaw, int rgb)
         {
             Transform g = Group("AdStand", floorPos, yaw);
@@ -334,7 +339,7 @@ namespace CorporateMeltdown.EditorTools
             col.size = new Vector3(2.6f, 1.7f, 0.4f);
         }
 
-        /// <summary>Рамка металлоискателя: проход свободен.</summary>
+        /// <summary>Metal detector frame: the way through is free.</summary>
         private static void MetalDetector(Vector3 floorPos, float width)
         {
             foreach (float side in new[] { -1f, 1f })

@@ -5,8 +5,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Взбесившийся принтер в коридоре. Тап без предмета: принтер трясётся и засыпает проход бумагой, на шум бежит охрана.
-    /// На бумаге поскальзываются те, кто идёт мимо (до maxSlips человек), потом листы убирают, и принтер можно запустить снова.
+    /// The crazy printer in the corridor. A tap without an item: the printer shakes and covers the passage with
+    /// paper, and guards run to the noise. Those who walk by slip on the paper (up to maxSlips people), then
+    /// the sheets are removed and the printer can be started again.
     /// </summary>
     public class PrinterTarget : PrankTarget
     {
@@ -21,7 +22,7 @@ namespace CorporateMeltdown.Gameplay
         private const int SheetCount = 30;
         private const float PrintSeconds = 5f;
         private const float FlightSeconds = 1.1f;
-        private const float SlipFrom = 1.5f;     // первые листы уже на полу
+        private const float SlipFrom = 1.5f;     // the first sheets are on the floor already
         private const float SweepSeconds = 0.6f;
 
         [SerializeField] private Transform body;
@@ -46,7 +47,10 @@ namespace CorporateMeltdown.Gameplay
         private float sweepAt = -1000f;
         private Color shownColor;
 
-        /// <summary>printerBody: трясётся при печати. template: выключенный образец листа. center и half: проход, который засыплет бумагой.</summary>
+        /// <summary>
+        /// printerBody: shakes while printing. template: a disabled sample sheet. center and half: the passage
+        /// it covers with paper.
+        /// </summary>
         public void Configure(Transform printerBody, Transform template, Renderer statusLamp, Vector3 center, Vector2 half)
         {
             body = printerBody;
@@ -83,7 +87,7 @@ namespace CorporateMeltdown.Gameplay
             victims.Clear();
             for (int i = 0; i < SheetCount; i++)
             {
-                // Листы чуть выше друг друга, чтобы не мерцали там, где перекрываются.
+                // Sheets are slightly above each other so that they do not flicker where they overlap.
                 landing[i] = areaCenter + new Vector3(Random.Range(-areaHalf.x, areaHalf.x), 0.03f + i * 0.0015f, Random.Range(-areaHalf.y, areaHalf.y));
                 landingRotation[i] = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             }
@@ -144,7 +148,7 @@ namespace CorporateMeltdown.Gameplay
             for (int i = 0; i < NpcController.All.Count; i++)
             {
                 NpcController npc = NpcController.All[i];
-                // Скользят только на ходу: кто стоит на месте, тот в безопасности.
+                // People slip only while walking: whoever stands still is safe.
                 if (npc.State != NpcState.Patrol && npc.State != NpcState.Investigating) continue;
                 if (victims.Contains(npc)) continue;
 

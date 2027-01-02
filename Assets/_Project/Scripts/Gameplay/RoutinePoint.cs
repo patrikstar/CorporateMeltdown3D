@@ -5,7 +5,10 @@ namespace CorporateMeltdown.Gameplay
 {
     public enum RoutineKind { Water, Coffee, Restroom }
 
-    /// <summary>Место, куда сотрудники ходят по делам: кулер, кофемашина, туалет. Ставится в билдере на пол у объекта.</summary>
+    /// <summary>
+    /// A place the staff go to on errands: cooler, coffee machine, toilet. The builder puts it on the floor
+    /// next to the object.
+    /// </summary>
     public class RoutinePoint : MonoBehaviour
     {
         public static readonly List<RoutinePoint> All = new List<RoutinePoint>();

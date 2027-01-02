@@ -4,9 +4,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Конвейер на складе и его пульт. Обычно посылки спокойно едут по ленте. Тап по пульту без предмета:
-    /// лента разгоняется, посылки разлетаются, рядом паникуют, а босс идёт к пульту разбираться.
-    /// Потом лента стоит до конца cooldown и запускается снова.
+    /// The warehouse conveyor and its console. Usually parcels ride calmly along the belt. A tap on the console
+    /// without an item: the belt speeds up, parcels fly off, people nearby panic, and the boss goes to the
+    /// console. Then the belt stands still until the cooldown ends and starts again.
     /// </summary>
     public class ConveyorTarget : PrankTarget
     {
@@ -37,8 +37,8 @@ namespace CorporateMeltdown.Gameplay
 
         private const float FlightSeconds = 0.8f;
 
-        private float[] along;      // путь посылки по ленте в метрах
-        private float[] launchedAt; // время вылета, отрицательное: посылка на ленте
+        private float[] along;      // parcel path along the belt in metres
+        private float[] launchedAt; // time since take-off, negative: the parcel is on the belt
         private Vector3[] flightFrom, flightTo;
         private float usedAt = -1000f;
         private float nextLaunch;
@@ -131,7 +131,7 @@ namespace CorporateMeltdown.Gameplay
                         continue;
                     }
 
-                    // Лента снова работает: посылка появляется из приёмного короба в начале ленты.
+                    // The belt works again: the parcel comes out of the housing at its start.
                     launchedAt[i] = -1f;
                     along[i] = length * i / parcels.Length;
                     parcels[i].rotation = Quaternion.identity;
@@ -142,11 +142,11 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        /// <summary>Сбрасывает с ленты посылку, которая сейчас ближе всего к середине.</summary>
+        /// <summary>Throws off the parcel that is closest to the middle of the belt now.</summary>
         private void LaunchOne()
         {
             int best = -1;
-            float bestDistance = Length * 0.4f; // у краёв ленты посылка внутри короба
+            float bestDistance = Length * 0.4f; // at the ends of the belt the parcel is inside a housing
             for (int i = 0; i < parcels.Length; i++)
             {
                 if (launchedAt[i] >= 0f) continue;

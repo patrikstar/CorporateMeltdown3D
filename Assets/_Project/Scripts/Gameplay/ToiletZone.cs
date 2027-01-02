@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Туалет. Если игрок заходит, когда внутри есть кто-то из NPC, тот начинает ругаться и запускает таймер.
-    /// Не успел выйти: NPC кричит, и охрана бежит на крик.
+    /// Toilet. If the player enters while an NPC is inside, the NPC starts scolding and a timer starts. If the
+    /// player does not leave in time, the NPC screams and guards run there.
     /// </summary>
     public class ToiletZone : MonoBehaviour
     {
@@ -107,8 +107,8 @@ namespace CorporateMeltdown.Gameplay
             if (!countdown && !alarm) return;
 
             string text = countdown
-                ? "GET OUT!  " + Mathf.Max(0f, warnSeconds - timer).ToString("0.0")
-                : "ALARM! Security is coming!";
+                ? Loc.F("GET OUT!  {0}", Mathf.Max(0f, warnSeconds - timer).ToString("0.0"))
+                : Loc.T("ALARM! Security is coming!");
 
             int size = Mathf.RoundToInt(Screen.height * 0.06f);
             Vector2 m = UiKit.Measure(text, size);

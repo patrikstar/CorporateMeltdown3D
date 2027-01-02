@@ -4,8 +4,8 @@ using UnityEngine;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Единственный OnGUI для всех подписей и облачков в мире. Раньше у каждого NPC был свой OnGUI
-    /// (несколько вызовов за кадр на каждого), теперь один обходит список.
+    /// The single OnGUI for all labels and bubbles in the world. One OnGUI goes through the list, because one
+    /// per NPC means several calls per frame for each of them.
     /// </summary>
     public class WorldLabelLayer : MonoBehaviour
     {
@@ -22,7 +22,9 @@ namespace CorporateMeltdown.Gameplay
             Bubbles.Clear();
         }
 
-        /// <summary>Вызывается подписью или облачком при включении: создаёт слой, если его ещё нет.</summary>
+        /// <summary>
+        /// Called by a label or a bubble when enabled: creates the layer if it does not exist yet.
+        /// </summary>
         internal static void Ensure()
         {
             if (instance != null) return;

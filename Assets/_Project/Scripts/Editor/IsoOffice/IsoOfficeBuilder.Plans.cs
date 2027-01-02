@@ -5,7 +5,7 @@ using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: планы офисов для доски в квартире. Координаты (x, z) совпадают со сценами.
+    // Office plans for the board in the apartment. The (x, z) coordinates match the scenes.
     public static partial class IsoOfficeBuilder
     {
         private static PlanRoom PRoom(string name, float cx, float cz, float sx, float sz, Color color)

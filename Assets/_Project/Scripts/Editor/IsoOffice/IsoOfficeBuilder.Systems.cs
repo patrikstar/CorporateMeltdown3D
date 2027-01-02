@@ -10,10 +10,9 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Systems.
     public static partial class IsoOfficeBuilder
     {
-        // ---------- камера, свет, системы ----------
+        // ---------- camera, lights, systems ----------
 
         private static void BuildCameraAndLight(Transform player, float halfX = HalfX, float halfZ = HalfZ)
         {

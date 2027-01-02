@@ -8,7 +8,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Слой поверх всей игры. Нажатие, которое началось на нём, до игры не доходит.</summary>
+    /// <summary>A layer above the whole game. A press that starts on it does not reach the game.</summary>
     public interface IInputOverlay
     {
         bool Hit(Vector2 screenPosition);
@@ -19,26 +19,28 @@ namespace CorporateMeltdown.Core
     }
 
     /// <summary>
-    /// Единая точка ввода. Превращает мышь (редактор) и тачскрин (телефон) в три события:
-    /// Tapped (короткий тап), Dragged (перетаскивание для панорамы камеры), Zoomed (щипок или колесо мыши).
-    /// Остальной код подписывается на эти события и не знает про устройство ввода.
-    /// За рулём (StickMode) перетаскивание становится джойстиком: палец задаёт Stick, а камера не двигается.
-    /// Второй палец за рулём нажимает кнопки, не отпуская джойстик, поэтому щипка там нет.
+    /// The single entry point for input. Turns the mouse (editor) and the touchscreen (phone) into three
+    /// events: Tapped (short tap), Dragged (camera pan) and Zoomed (pinch or mouse wheel). The rest of the code
+    /// subscribes to them and does not know about the device. While driving (StickMode) a drag becomes a
+    /// joystick: the finger sets Stick and the camera does not move. A second finger presses buttons without
+    /// releasing the joystick, so there is no pinch while driving.
     /// </summary>
     public class GameInput : MonoBehaviour
     {
-        public static event Action<Vector2> Tapped;   // позиция на экране в пикселях
-        public static event Action<Vector2> Dragged;  // сдвиг на экране в пикселях
-        public static event Action<float> Zoomed;     // > 0 приблизить, < 0 отдалить
+        public static event Action<Vector2> Tapped;   // screen position in pixels
+        public static event Action<Vector2> Dragged;  // screen offset in pixels
+        public static event Action<float> Zoomed;     // > 0 zooms in, < 0 zooms out
 
-        /// <summary>Слой, который забирает ввод первым (дебаг-панель), или null.</summary>
+        /// <summary>The layer that gets the input first (debug panel), or null.</summary>
         public static IInputOverlay Overlay { get; set; }
 
-        private const float StickRadiusFraction = 0.11f; // радиус джойстика в долях высоты экрана
+        private const float StickRadiusFraction = 0.11f; // joystick radius as a fraction of the screen height
 
         private static bool stickMode;
 
-        /// <summary>Включает джойстик вместо панорамы камеры. Ставит транспорт, пока игрок за рулём.</summary>
+        /// <summary>
+        /// Turns on the joystick instead of camera panning. Set by the vehicle while the player drives.
+        /// </summary>
         public static bool StickMode
         {
             get => stickMode;
@@ -49,11 +51,11 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Палец на джойстике. Координаты начала в пикселях экрана.</summary>
+        /// <summary>A finger is on the joystick. The origin is in screen pixels.</summary>
         public static bool StickHeld { get; private set; }
         public static Vector2 StickOrigin { get; private set; }
 
-        /// <summary>Отклонение джойстика, длина от 0 до 1. X вправо, Y вверх по экрану.</summary>
+        /// <summary>Joystick offset, length from 0 to 1. X is right, Y is up on the screen.</summary>
         public static Vector2 Stick { get; private set; }
 
         public static float StickRadius => Screen.height * StickRadiusFraction;
@@ -67,11 +69,11 @@ namespace CorporateMeltdown.Core
         private Vector2 pressStart;
         private float pressTime;
         private float prevPinchDistance;
-        private int mainTouch = -1; // палец, который ведёт нажатие или держит джойстик
+        private int mainTouch = -1; // the finger that makes the press or holds the joystick
 
         private readonly List<ETouch> gameTouches = new List<ETouch>();
-        private readonly HashSet<int> overlayTouches = new HashSet<int>(); // все пальцы, начавшие на слое
-        private int overlayTouch = -1;                                     // тот из них, который ведёт нажатие
+        private readonly HashSet<int> overlayTouches = new HashSet<int>(); // all fingers that started on the layer
+        private int overlayTouch = -1;                                     // the one of them that makes the press
         private bool overlayMouse;
 
         private void OnEnable()
@@ -102,9 +104,9 @@ namespace CorporateMeltdown.Core
             if (!TakeOverlayMouse()) HandleMouse();
         }
 
-        // ---------- слой поверх игры ----------
+        // ---------- layer above the game ----------
 
-        /// <summary>Отдаёт слою его пальцы и возвращает остальные.</summary>
+        /// <summary>Gives the layer its fingers and returns the rest.</summary>
         private IReadOnlyList<ETouch> TakeOverlayTouches(IReadOnlyList<ETouch> touches)
         {
             if (Overlay == null) return touches;
@@ -147,7 +149,7 @@ namespace CorporateMeltdown.Core
             return gameTouches;
         }
 
-        /// <summary>true, пока мышью нажимают на слой.</summary>
+        /// <summary>true while the mouse is pressed on the layer.</summary>
         private bool TakeOverlayMouse()
         {
             Mouse mouse = Mouse.current;
@@ -196,7 +198,8 @@ namespace CorporateMeltdown.Core
                 StickOrigin = origin;
             }
 
-            // Палец ушёл дальше края: джойстик тянется за ним, чтобы обратный поворот не требовал возвращаться к началу.
+            // The finger went past the edge: the joystick follows it, so that turning back does not require
+            // returning to the origin.
             Vector2 d = position - StickOrigin;
             if (d.magnitude > radius) StickOrigin = position - d.normalized * radius;
             Stick = Vector2.ClampMagnitude((position - StickOrigin) / radius, 1f);
@@ -208,7 +211,10 @@ namespace CorporateMeltdown.Core
             else Dragged?.Invoke(delta);
         }
 
-        /// <summary>За рулём: первый палец держит джойстик, касание любым другим сразу считается тапом.</summary>
+        /// <summary>
+        /// While driving: the first finger holds the joystick, a touch by any other finger counts as a tap at
+        /// once.
+        /// </summary>
         private void HandleDrivingTouches(IReadOnlyList<ETouch> touches)
         {
             pinching = false;
@@ -229,7 +235,7 @@ namespace CorporateMeltdown.Core
                 if (began && pressing && touch.touchId != mainTouch) Tapped?.Invoke(touch.screenPosition);
                 else if (touch.touchId == mainTouch || (began && !pressing)) HandleFinger(touch);
 
-                if (!StickMode) return; // этим тапом игрок слез
+                if (!StickMode) return; // the player got off with this tap
             }
         }
 

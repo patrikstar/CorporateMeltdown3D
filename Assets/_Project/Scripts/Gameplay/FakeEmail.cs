@@ -6,17 +6,17 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Письмо от имени босса. Игрок садится за свободный компьютер без предмета в руке и выбирает, что разослать:
-    /// «все в лобби», «торт на кухне» или «все домой». Сотрудники уходят, и нужная комната пустеет.
-    /// Охрана и водитель почту не читают. Добавляется в GameManager.Awake.
+    /// An email in the boss's name. The player sits down at a free computer with nothing in hand and picks what
+    /// to send: everyone to the lobby, cake in the kitchen, or everyone goes home. The staff leave and the room
+    /// becomes empty. Guards and the driver do not read mail. Added in GameManager.Awake.
     /// </summary>
     public class FakeEmail : MonoBehaviour
     {
         private enum Letter { Lobby, Cake, Home }
 
         private const float Cooldown = 60f;
-        private const float StaySeconds = 22f;   // сколько ждут на месте
-        private const float AwaySeconds = 45f;   // через сколько возвращаются те, кто ушёл домой
+        private const float StaySeconds = 22f;   // how long they wait in place
+        private const float AwaySeconds = 45f;   // when those who went home come back
         private const float BossReplyDelay = 9f;
 
         private static readonly string[] LobbyLines =
@@ -54,7 +54,7 @@ namespace CorporateMeltdown.Gameplay
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Можно ли сейчас писать письмо. Если нет, игрок видит причину.</summary>
+        /// <summary>Whether an email can be written now. If not, the player sees the reason.</summary>
         public bool CanCompose()
         {
             if (IsNight)
@@ -64,7 +64,7 @@ namespace CorporateMeltdown.Gameplay
             }
             if (Time.time < nextUse)
             {
-                PlayerController.Notify("Too soon for another email: " + Mathf.CeilToInt(nextUse - Time.time) + " s");
+                PlayerController.Notify(Loc.F("Too soon for another email: {0} s", Mathf.CeilToInt(nextUse - Time.time)));
                 return false;
             }
             return true;
@@ -127,7 +127,7 @@ namespace CorporateMeltdown.Gameplay
         private static void Post(string text)
         {
             if (NewsDirector.Instance != null)
-                NewsDirector.Instance.Post("New email from the boss: " + text, new Color(0.65f, 0.95f, 1f), true);
+                NewsDirector.Instance.Post(Loc.F("New email from the boss: {0}", Loc.T(text)), new Color(0.65f, 0.95f, 1f), true);
         }
 
         private static void Score(float delta, string label)
@@ -163,7 +163,7 @@ namespace CorporateMeltdown.Gameplay
             StartCoroutine(Grumble(crowd, waitLines));
         }
 
-        /// <summary>Пришедшие стоят и не понимают, зачем их позвали.</summary>
+        /// <summary>Those who came stand and wonder why they were called.</summary>
         private static IEnumerator Grumble(List<NpcController> crowd, string[] lines)
         {
             for (int i = 0; i < 4; i++)
@@ -201,7 +201,8 @@ namespace CorporateMeltdown.Gameplay
             if (n == null || !n.CanReact) yield break;
             n.GoHome(exit);
 
-            // Поняли, что письмо фальшивое. Если уже ночь, вернутся утром вместе со всеми.
+            // They realised the email was fake. If it is night already, they come back in the morning with
+            // everyone else.
             yield return new WaitForSeconds(AwaySeconds + delay);
             if (n == null || IsNight) yield break;
             n.ComeBack();

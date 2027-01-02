@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Выбор костюма в квартире. Панель внизу экрана, чтобы персонаж был виден: костюм применяется сразу.
-    /// Закрытые костюмы показывают, что нужно сделать для открытия.
+    /// Costume picker in the apartment. The panel is at the bottom so that the character stays visible: the
+    /// costume is applied at once. Locked costumes show what unlocks them.
     /// </summary>
     public class WardrobeViewer : MonoBehaviour
     {
@@ -16,7 +16,7 @@ namespace CorporateMeltdown.Core
         private bool open;
         private readonly bool[] isNew = new bool[Costumes.All.Length];
 
-        /// <summary>В гардеробе есть костюм, которого игрок ещё не видел.</summary>
+        /// <summary>The wardrobe has a costume the player has not seen yet.</summary>
         public static bool HasNew => active != null && System.Array.IndexOf(active.isNew, true) >= 0;
 
         public static bool IsOpen => active != null && active.open;
@@ -123,17 +123,17 @@ namespace CorporateMeltdown.Core
             Rect p = Panel;
             Color accent = new Color(0.9f, 0.6f, 1f);
             UiKit.PanelOutlined(p, new Color(0.08f, 0.09f, 0.13f, 0.96f), new Color(accent.r, accent.g, accent.b, 0.55f), 3f, H * 0.025f);
-            UiKit.Text(new Rect(p.x + H * 0.03f, p.y + H * 0.012f, H * 0.25f, H * 0.055f), "WARDROBE", Mathf.RoundToInt(H * 0.04f), accent, TextAnchor.MiddleLeft);
+            UiKit.Text(new Rect(p.x + H * 0.03f, p.y + H * 0.012f, H * 0.25f, H * 0.055f), Loc.T("WARDROBE"), Mathf.RoundToInt(H * 0.04f), accent, TextAnchor.MiddleLeft);
 
             Rect done = DoneRect;
             UiKit.PanelOutlined(done, new Color(0.2f, 0.65f, 0.35f), new Color(1f, 1f, 1f, 0.25f), 2f, done.height * 0.35f);
-            UiKit.Text(done, "DONE", Mathf.RoundToInt(H * 0.03f), Color.white);
+            UiKit.Text(done, Loc.T("DONE"), Mathf.RoundToInt(H * 0.03f), Color.white);
 
             int selected = Costumes.Selected;
             CompanyDefinition job = ApartmentFlow.Target;
             int fits = Costumes.ForCompany(job);
 
-            // Что выбранный костюм даёт на завтрашней работе.
+            // What the selected costume gives in tomorrow's job.
             float infoX = p.x + H * 0.29f;
             UiKit.Text(new Rect(infoX, p.y + H * 0.012f, done.x - H * 0.02f - infoX, H * 0.055f), Disguise.Describe(Costumes.All[selected], job),
                 Mathf.RoundToInt(H * 0.023f), selected == fits ? FitColor : new Color(0.82f, 0.85f, 0.92f), TextAnchor.MiddleLeft, false, true);
@@ -142,14 +142,14 @@ namespace CorporateMeltdown.Core
             {
                 Rect card = CostumeCard(i);
                 DrawCard(card, i, i == selected);
-                if (i == fits) DrawBadge(card, "FOR THIS JOB", FitColor);
-                else if (isNew[i]) DrawBadge(card, "NEW", new Color(1f, 0.85f, 0.3f));
+                if (i == fits) DrawBadge(card, Loc.T("FOR THIS JOB"), FitColor);
+                else if (isNew[i]) DrawBadge(card, Loc.T("NEW"), new Color(1f, 0.85f, 0.3f));
             }
         }
 
         private static readonly Color FitColor = new Color(0.45f, 1f, 0.55f);
 
-        /// <summary>Плашка на верхней кромке карточки.</summary>
+        /// <summary>A badge on the top edge of a card.</summary>
         private static void DrawBadge(Rect card, string text, Color color)
         {
             float H = Screen.height;
@@ -169,7 +169,7 @@ namespace CorporateMeltdown.Core
             Color outline = selected ? new Color(0.45f, 1f, 0.55f) : new Color(1f, 1f, 1f, 0.15f);
             UiKit.PanelOutlined(r, selected ? new Color(0.13f, 0.2f, 0.17f, 0.98f) : new Color(0.1f, 0.11f, 0.16f, 0.98f), outline, 3f, H * 0.02f);
 
-            // Образец: цвета рубашки, штанов и аксессуара.
+            // Swatch: colours of the shirt, trousers and accessory.
             float sw = r.width * 0.22f;
             float sy = r.y + r.height * 0.08f;
             float a = unlocked ? 1f : 0.25f;
@@ -177,20 +177,20 @@ namespace CorporateMeltdown.Core
             UiKit.Panel(new Rect(r.x + r.width * 0.12f + sw * 1.15f, sy, sw, sw), new Color(d.pants.r, d.pants.g, d.pants.b, a), sw * 0.3f);
             UiKit.Panel(new Rect(r.x + r.width * 0.12f + sw * 2.3f, sy, sw, sw), new Color(d.accent.r, d.accent.g, d.accent.b, a), sw * 0.3f);
 
-            UiKit.Text(new Rect(r.x, r.y + r.height * 0.36f, r.width, r.height * 0.18f), d.title, Mathf.RoundToInt(H * 0.028f),
+            UiKit.Text(new Rect(r.x, r.y + r.height * 0.36f, r.width, r.height * 0.18f), Loc.T(d.title), Mathf.RoundToInt(H * 0.028f),
                 unlocked ? Color.white : new Color(1f, 1f, 1f, 0.45f));
 
             var status = new Rect(r.x + r.width * 0.08f, r.yMax - r.height * 0.34f, r.width * 0.84f, r.height * 0.26f);
             if (unlocked)
             {
                 UiKit.PanelOutlined(status, selected ? new Color(0.2f, 0.6f, 0.35f) : new Color(0.2f, 0.22f, 0.3f), new Color(1f, 1f, 1f, 0.2f), 2f, status.height * 0.4f);
-                UiKit.Text(status, selected ? "WEARING" : "WEAR", Mathf.RoundToInt(H * 0.022f), Color.white);
-                UiKit.Text(new Rect(r.x + r.width * 0.05f, r.y + r.height * 0.5f, r.width * 0.9f, r.height * 0.18f), d.hint,
+                UiKit.Text(status, Loc.T(selected ? "WEARING" : "WEAR"), Mathf.RoundToInt(H * 0.022f), Color.white);
+                UiKit.Text(new Rect(r.x + r.width * 0.05f, r.y + r.height * 0.5f, r.width * 0.9f, r.height * 0.18f), Loc.T(d.hint),
                     Mathf.RoundToInt(H * 0.016f), new Color(0.78f, 0.81f, 0.88f), TextAnchor.UpperCenter, false, true, false);
             }
             else
             {
-                UiKit.Text(new Rect(r.x + r.width * 0.05f, r.y + r.height * 0.5f, r.width * 0.9f, r.height * 0.18f), "LOCKED",
+                UiKit.Text(new Rect(r.x + r.width * 0.05f, r.y + r.height * 0.5f, r.width * 0.9f, r.height * 0.18f), Loc.T("LOCKED"),
                     Mathf.RoundToInt(H * 0.02f), new Color(1f, 0.6f, 0.45f));
                 UiKit.Text(status, Costumes.UnlockText(i), Mathf.RoundToInt(H * 0.0175f), new Color(0.8f, 0.83f, 0.9f), TextAnchor.MiddleCenter, false, true, false);
             }

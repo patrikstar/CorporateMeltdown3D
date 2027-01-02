@@ -5,10 +5,10 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: предметы телестудии (декорации, камеры, свет, ветродуй, реквизит).
+    // TV studio items: sets, cameras, lights, wind machine, props.
     public static partial class IsoOfficeBuilder
     {
-        /// <summary>Экран на задней стене: рамка и яркая картинка.</summary>
+        /// <summary>A screen on the back wall: a frame and a bright picture.</summary>
         private static void WallScreen(Vector3 center, float w, float h, int rgb)
         {
             Deco("ScreenFrame", center, new Vector3(w, h, 0.06f), 0x14141a);
@@ -16,7 +16,10 @@ namespace CorporateMeltdown.EditorTools
             Deco("ScreenCaption", center + new Vector3(0f, -h * 0.28f, -0.05f), new Vector3(w * 0.7f, h * 0.12f, 0.02f), 0xf4f4f0);
         }
 
-        /// <summary>Площадка новостей: подиум, стол ведущих и задник с городом. seats: середина между ведущими.</summary>
+        /// <summary>
+        /// News set: a podium, the anchors' desk and a backdrop with the city. seats: the middle between the
+        /// anchors.
+        /// </summary>
         private static void NewsSet(Vector3 seats)
         {
             DecoCyl("NewsPodium", seats + new Vector3(0f, 0.022f, -0.4f), 2.5f, 0.02f, 0x2e5f8f);
@@ -33,7 +36,7 @@ namespace CorporateMeltdown.EditorTools
                 DecoCyl("AnchorMug", desk + new Vector3(x + 0.35f, 0.86f, 0f), 0.05f, 0.11f, 0xd9261f);
             }
 
-            // Задник: ночной город и красная полоса с заголовком.
+            // Backdrop: the city at night and a red headline bar.
             var back = new Vector3(seats.x, 0f, 13.84f);
             Deco("NewsBackdrop", back + Vector3.up * 1.4f, new Vector3(7.4f, 2.6f, 0.08f), 0x1d2a4a);
             var rng = new System.Random(4);
@@ -47,14 +50,14 @@ namespace CorporateMeltdown.EditorTools
             Deco("NewsBannerText", back + new Vector3(0f, 2.35f, -0.09f), new Vector3(4.4f, 0.12f, 0.02f), 0xf4f4f0);
         }
 
-        /// <summary>Площадка погоды: зелёный экран с картой, солнцем и тучами.</summary>
+        /// <summary>Weather set: a green screen with a map, the sun and clouds.</summary>
         private static void WeatherSet(Vector3 presenter)
         {
             var back = new Vector3(presenter.x + 0.1f, 0f, 13.84f);
             Deco("GreenScreen", back + Vector3.up * 1.4f, new Vector3(7.6f, 2.7f, 0.06f), 0x2ecc71);
             Deco("GreenFloor", new Vector3(back.x, 0.026f, 12f), new Vector3(7.6f, 0.02f, 3.6f), 0x27ae60);
 
-            // Карта страны из нескольких прямоугольников.
+            // The country map is made of several rectangles.
             Deco("MapPiece", back + new Vector3(-1.9f, 1.3f, -0.05f), new Vector3(1.8f, 1.3f, 0.03f), 0xe8dcc0);
             Deco("MapPiece", back + new Vector3(-2.7f, 1.6f, -0.05f), new Vector3(0.9f, 0.9f, 0.03f), 0xe8dcc0);
             Deco("MapPiece", back + new Vector3(-1f, 1.05f, -0.05f), new Vector3(0.8f, 0.6f, 0.03f), 0xe8dcc0);
@@ -68,7 +71,10 @@ namespace CorporateMeltdown.EditorTools
             }
         }
 
-        /// <summary>Студийная камера на пьедестале, объектив смотрит по направлению yaw. prompter: стекло суфлёра перед объективом.</summary>
+        /// <summary>
+        /// A studio camera on a pedestal, the lens points along yaw. prompter: teleprompter glass in front of
+        /// the lens.
+        /// </summary>
         private static void StudioCamera(Vector3 floorPos, float yaw, bool prompter)
         {
             Transform g = Group("StudioCamera", floorPos, yaw);
@@ -107,7 +113,9 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<TeleprompterTarget>();
         }
 
-        /// <summary>Таблички ON AIR над дверями и на задней стене, эфирный таймер и границы студии.</summary>
+        /// <summary>
+        /// ON AIR signs above the doors and on the back wall, the broadcast timer and the studio bounds.
+        /// </summary>
         private static void BuildBroadcast(List<NpcController> anchors)
         {
             var go = new GameObject("BroadcastStudio");
@@ -134,12 +142,12 @@ namespace CorporateMeltdown.EditorTools
             return face.GetComponent<Renderer>();
         }
 
-        /// <summary>Большой вентилятор, дует в сторону -X на участок center ± half.</summary>
+        /// <summary>A large fan that blows towards -X at the area center ± half.</summary>
         private static void BuildWindMachine(Vector3 floorPos, Vector3 center, Vector2 half)
         {
             var go = new GameObject("WindMachine Target");
             go.transform.SetParent(root, false);
-            go.transform.SetPositionAndRotation(floorPos, Quaternion.Euler(0f, 270f, 0f)); // локальная +Z смотрит в сторону -X
+            go.transform.SetPositionAndRotation(floorPos, Quaternion.Euler(0f, 270f, 0f)); // local +Z points towards -X
 
             Material cage = ColorMat(Col(0xf1c40f));
             Material dark = ColorMat(Col(0x23262b));
@@ -179,7 +187,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<WindMachineTarget>().Configure(blades, sheet.transform, center, half);
         }
 
-        /// <summary>Световой пульт у правой стены и прожекторы на фермах над площадками.</summary>
+        /// <summary>Light console by the right wall and spotlights on trusses above the sets.</summary>
         private static void BuildLightConsole(Vector3 floorPos)
         {
             Box("LightConsole", floorPos + Vector3.up * 0.45f, new Vector3(0.9f, 0.9f, 2f), ColorMat(Col(0x3a3f47)));
@@ -192,7 +200,7 @@ namespace CorporateMeltdown.EditorTools
             go.transform.SetParent(root, false);
             go.transform.position = floorPos;
 
-            // Фермы под потолком вдоль задней стены, чтобы не заслонять людей.
+            // Trusses are under the ceiling along the back wall so that they do not cover people.
             var lamps = new List<Renderer>();
             Deco("LightTruss", new Vector3(11f, 3.15f, 12.9f), new Vector3(21.6f, 0.1f, 0.1f), 0x3a3f47);
             Deco("LightTruss", new Vector3(11f, 3.35f, 12.9f), new Vector3(21.6f, 0.06f, 0.06f), 0x3a3f47);
@@ -221,9 +229,11 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<StudioLightsTarget>().Configure(lamps.ToArray(), flash);
         }
 
-        // ---------- реквизит ----------
+        // ---------- props ----------
 
-        /// <summary>Чёрный кофр на колёсах с металлическими углами, выше груди: закрывает обзор охране.</summary>
+        /// <summary>
+        /// A black case on wheels with metal corners, above chest height: blocks the guards' view.
+        /// </summary>
         private static void FlightCase(Vector3 floorPos, float length)
         {
             Box("FlightCase", floorPos + Vector3.up * 0.68f, new Vector3(length, 1.16f, 0.8f), ColorMat(Col(0x2b2f36)));
@@ -232,7 +242,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("FlightCaseLabel", floorPos + new Vector3(0f, 0.55f, -0.41f), new Vector3(0.5f, 0.3f, 0.02f), 0xf1c40f);
         }
 
-        /// <summary>Вешалка с костюмами.</summary>
+        /// <summary>A rack with costumes.</summary>
         private static void CostumeRail(Vector3 floorPos, float l, float yaw)
         {
             Transform g = Group("CostumeRail", floorPos, yaw);
@@ -252,7 +262,7 @@ namespace CorporateMeltdown.EditorTools
             col.size = new Vector3(l, 1.7f, 0.5f);
         }
 
-        /// <summary>Гигантская резиновая утка из детской передачи.</summary>
+        /// <summary>A giant rubber duck from a children's show.</summary>
         private static void RubberDuck(Vector3 floorPos)
         {
             Transform g = Group("RubberDuck", floorPos, 205f);
@@ -273,7 +283,7 @@ namespace CorporateMeltdown.EditorTools
             col.size = new Vector3(1.3f, 1.8f, 1.7f);
         }
 
-        /// <summary>Картонный замок для исторической передачи.</summary>
+        /// <summary>A cardboard castle for a history show.</summary>
         private static void CardboardCastle(Vector3 floorPos)
         {
             Transform g = Group("CardboardCastle", floorPos, 0f);

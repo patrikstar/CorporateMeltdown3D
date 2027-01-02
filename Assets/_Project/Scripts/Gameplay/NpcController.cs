@@ -16,9 +16,8 @@ namespace CorporateMeltdown.Gameplay
     }
 
     /// <summary>
-    /// Поведение NPC: патруль по точкам через NavMesh, зрение, падение от пранков,
-    /// реакция на тревогу. Реплики вынесены в NpcDialogue, поза падения в StunPose,
-    /// все числа роли приходят из NpcProfile.
+    /// NPC behaviour: patrol through NavMesh points, sight, falls from pranks, reaction to alarms. Lines are in
+    /// NpcDialogue, the falling pose is in StunPose, and all role numbers come from NpcProfile.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     [RequireComponent(typeof(NpcDialogue))]
@@ -92,15 +91,15 @@ namespace CorporateMeltdown.Gameplay
         private bool nightBoost;
         private HumanoidAnimator animator;
         private Seat currentSeat;
-        private bool inEvent;            // идёт на событие компании или стоит на нём
-        private bool urgent;             // эвакуация, вызов, уход домой: на событие не зовём
-        private bool crowd;              // пришёл по письму и стоит в толпе (Summon)
+        private bool inEvent;            // goes to a company event or stands at it
+        private bool urgent;             // evacuation, a call, going home: not called to events
+        private bool crowd;              // came because of an email and stands in the crowd (Summon)
         private Vector3 eventLook;
         private float eventStillSince;
         private bool reacting;
         private float reactUntil;
         private Vector3 reactPoint;
-        private bool faceBase;           // довернуться к scanBaseYaw
+        private bool faceBase;           // turn to scanBaseYaw
         private float hopStart = -1f;
         private float slowUntil;
         private float slowFactor = 1f;
@@ -121,9 +120,9 @@ namespace CorporateMeltdown.Gameplay
         public bool CanReact => ready && !dormant && !urgent && !leaving && !reacting && isActiveAndEnabled
             && (State == NpcState.Waiting || State == NpcState.Patrol || State == NpcState.Investigating);
 
-        // ---------- настройка ----------
+        // ---------- setup ----------
 
-        /// <summary>Применяет данные роли из ассета. Реплики передаются в NpcDialogue.</summary>
+        /// <summary>Applies the role data from the asset. Lines go to NpcDialogue.</summary>
         public void ApplyProfile(NpcProfile p)
         {
             role = p.role;
@@ -153,7 +152,7 @@ namespace CorporateMeltdown.Gameplay
             sightBlockers = blockers;
         }
 
-        // ---------- жизненный цикл ----------
+        // ---------- lifecycle ----------
 
         private void Awake()
         {
@@ -163,8 +162,8 @@ namespace CorporateMeltdown.Gameplay
             spawnPos = transform.position;
             spawnYaw = transform.eulerAngles.y;
 
-            // Всю графику переносим в дочерний объект: его можно наклонять и подбрасывать,
-            // не трогая сам объект с NavMeshAgent.
+            // Move all graphics into a child object: it can be tilted and bounced without touching the object
+            // with the NavMeshAgent.
             visual = new GameObject("Visual").transform;
             visual.SetParent(transform, false);
             var kids = new List<Transform>();
@@ -211,9 +210,9 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        // ---------- события ----------
+        // ---------- events ----------
 
-        /// <summary>Первый пранк будит охрану: она начинает патрулировать маршрут с начала.</summary>
+        /// <summary>The first prank wakes the guards: they start patrolling the route from its beginning.</summary>
         private void OnPrankScored(float delta, string label)
         {
             if (!dormant) return;
@@ -226,7 +225,9 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        /// <summary>Тревога: охранник просыпается и бежит к месту крика, потом осматривается и возвращается к патрулю.</summary>
+        /// <summary>
+        /// Alarm: the guard wakes up and runs to the scream, then looks around and returns to the patrol.
+        /// </summary>
         private void OnAlarm(Vector3 position)
         {
             if (!respondsToAlarms) return;
@@ -239,9 +240,9 @@ namespace CorporateMeltdown.Gameplay
             SendTo(position, alarmSpeedMultiplier, -1f);
         }
 
-        // ---------- публичные команды ----------
+        // ---------- public commands ----------
 
-        /// <summary>NPC падает и теряет управление на заданное время.</summary>
+        /// <summary>The NPC falls and loses control for the given time.</summary>
         public void Slip(float seconds)
         {
             if (!ready || State == NpcState.Stunned || State == NpcState.Alerted) return;
@@ -264,23 +265,23 @@ namespace CorporateMeltdown.Gameplay
             GameEvents.RaiseNpcSlipped(this);
         }
 
-        /// <summary>Сказать фразу в облачке над головой.</summary>
+        /// <summary>Says a line in the bubble above the head.</summary>
         public void Say(string line, float seconds)
         {
             dialogue.Say(line, seconds);
         }
 
-        /// <summary>Жест поверх текущей позы.</summary>
+        /// <summary>A gesture over the current pose.</summary>
         public void Gesture(NpcGesture kind, float seconds)
         {
             if (animator != null && State != NpcState.Stunned) animator.PlayGesture(kind, seconds);
         }
 
-        // ---------- события компании ----------
+        // ---------- company events ----------
 
         /// <summary>
-        /// Позвать на событие: бросает личные дела, идёт на место и стоит, пока не вызовут LeaveEvent.
-        /// false, если сейчас занят (упал, эвакуация, ругается): EventGathering позовёт ещё раз.
+        /// Calls to an event: drops personal business, goes to the spot and stands there until LeaveEvent is
+        /// called. false if busy now (fallen, evacuating, scolding): EventGathering will call again.
         /// </summary>
         public bool JoinEvent(Vector3 spot, Vector3 lookAt)
         {
@@ -297,15 +298,18 @@ namespace CorporateMeltdown.Gameplay
         }
 
         /// <summary>
-        /// Позвать письмом: бросает дела, идёт в толпу, стоит stay секунд лицом к lookAt и возвращается к своим делам.
-        /// false, если сейчас занят.
+        /// Calls by email: drops everything, goes to the crowd, stands for stay seconds facing lookAt and
+        /// returns to their own business. false if busy now.
         /// </summary>
         public bool Summon(Vector3 spot, Vector3 lookAt, float stay)
         {
             return CanReact && !pendingHome && Rush(spot, lookAt, stay, 1.25f);
         }
 
-        /// <summary>То же, но срочно: прерывает и другой вызов. false, если лежит, ругается или уходит домой.</summary>
+        /// <summary>
+        /// The same but urgent: also interrupts another call. false if the NPC is lying, scolding or going
+        /// home.
+        /// </summary>
         public bool Rush(Vector3 spot, Vector3 lookAt, float stay, float speedMultiplier)
         {
             if (!isActiveAndEnabled || dormant || leaving) return false;
@@ -321,7 +325,7 @@ namespace CorporateMeltdown.Gameplay
             return true;
         }
 
-        /// <summary>Отправить охранника в точку и задержать там. Спящий просыпается.</summary>
+        /// <summary>Sends a guard to a point and keeps them there. A sleeping guard wakes up.</summary>
         public bool Dispatch(Vector3 position, float wait)
         {
             if (!SendTo(position, alarmSpeedMultiplier, wait)) return false;
@@ -329,19 +333,19 @@ namespace CorporateMeltdown.Gameplay
             return true;
         }
 
-        /// <summary>Подпрыгнуть от испуга.</summary>
+        /// <summary>Jumps from fright.</summary>
         public void Hop()
         {
             if (State != NpcState.Stunned) hopStart = Time.time;
         }
 
-        /// <summary>Не видит игрока seconds секунд: ослеплён прожекторами.</summary>
+        /// <summary>Does not see the player for the given number of seconds: blinded by spotlights.</summary>
         public void Blind(float seconds)
         {
             blindUntil = Time.time + seconds;
         }
 
-        /// <summary>Идти медленнее на seconds секунд. factor меньше 1.</summary>
+        /// <summary>Walks slower for the given number of seconds. factor is less than 1.</summary>
         public void SlowDown(float factor, float seconds)
         {
             EndSlow();
@@ -369,19 +373,19 @@ namespace CorporateMeltdown.Gameplay
             if (k >= 1f) hopStart = -1f;
         }
 
-        /// <summary>Лицо и костюм на время наливаются краской: босс в ярости.</summary>
+        /// <summary>The face and the suit turn red for a while: the boss is furious.</summary>
         public void Blush(float seconds)
         {
             if (animator != null) animator.Blush(seconds);
         }
 
-        /// <summary>Куда смотреть, стоя на событии (на говорящего или в центр).</summary>
+        /// <summary>Where to look while standing at an event (at the speaker or at the centre).</summary>
         public void LookInEvent(Vector3 point)
         {
             eventLook = point;
         }
 
-        /// <summary>Событие закончилось: возвращается к маршруту или за стол.</summary>
+        /// <summary>The event is over: returns to the route or to the desk.</summary>
         public void LeaveEvent()
         {
             if (!inEvent) return;
@@ -392,7 +396,9 @@ namespace CorporateMeltdown.Gameplay
             GoToCurrent();
         }
 
-        /// <summary>Свидетель пранка: останавливается, поворачивается к точке и жестикулирует. Сидящие не поворачиваются.</summary>
+        /// <summary>
+        /// Witness of a prank: stops, turns to the point and gestures. Those who sit do not turn.
+        /// </summary>
         public bool ReactTo(Vector3 point, NpcGesture kind, float seconds)
         {
             if (!CanReact) return false;
@@ -413,13 +419,18 @@ namespace CorporateMeltdown.Gameplay
             else if (State == NpcState.Patrol || State == NpcState.Investigating) agent.isStopped = false;
         }
 
-        /// <summary>Отправляет NPC проверить точку (например, пранк с сервером). Работает независимо от respondsToAlarms.</summary>
+        /// <summary>
+        /// Sends the NPC to check a point (for example, the server prank). Works regardless of
+        /// respondsToAlarms.
+        /// </summary>
         public void CallTo(Vector3 position, float speedMultiplier = 1.4f, float waitAfter = -1f)
         {
             if (SendTo(position, speedMultiplier, waitAfter)) urgent = true;
         }
 
-        /// <summary>Сходить по делам (кулер, кофемашина, туалет): встаёт, идёт, ждёт и возвращается к маршруту.</summary>
+        /// <summary>
+        /// Goes on an errand (cooler, coffee machine, toilet): gets up, walks, waits and returns to the route.
+        /// </summary>
         public void GoOnErrand(Vector3 position, float waitSeconds, float speedMultiplier = 1f)
         {
             if (!ready || dormant) return;
@@ -430,7 +441,10 @@ namespace CorporateMeltdown.Gameplay
             SendTo(position, speedMultiplier, waitSeconds);
         }
 
-        /// <summary>Присесть на свободное место на время: идёт к месту, садится и через seconds идёт дальше по маршруту.</summary>
+        /// <summary>
+        /// Sits on a free seat for a while: walks to it, sits down and goes on along the route after the given
+        /// number of seconds.
+        /// </summary>
         public bool SitOn(Seat seat, float seconds)
         {
             if (!ready || dormant || seat == null || animator == null || seat.IsOccupied) return false;
@@ -451,9 +465,11 @@ namespace CorporateMeltdown.Gameplay
             currentSeat = null;
         }
 
-        // ---------- смена дня и события ----------
+        // ---------- change of day and events ----------
 
-        /// <summary>Конец рабочего дня: идёт к выходу и исчезает. Если занят, уйдёт, как освободится.</summary>
+        /// <summary>
+        /// End of the working day: goes to the exit and disappears. If busy, leaves as soon as free.
+        /// </summary>
         public void GoHome(Vector3 exitPosition)
         {
             if (!ready || leaving) return;
@@ -474,7 +490,9 @@ namespace CorporateMeltdown.Gameplay
             if (SendTo(exitPosition, 1.15f, 0.01f)) urgent = true;
         }
 
-        /// <summary>Ушедший домой раньше времени возвращается: заходит через выход и идёт на своё место.</summary>
+        /// <summary>
+        /// An NPC who went home early returns: comes in through the exit and goes to their place.
+        /// </summary>
         public void ComeBack()
         {
             pendingHome = false;
@@ -483,7 +501,7 @@ namespace CorporateMeltdown.Gameplay
             leaving = false;
             urgent = false;
             if (!gameObject.activeSelf) gameObject.SetActive(true);
-            if (!ready || State == NpcState.Stunned) return; // упавший сам пойдёт к себе, когда встанет
+            if (!ready || State == NpcState.Stunned) return; // a fallen one will go to their place after getting up
 
             index = 0;
             GoToCurrent();
@@ -495,12 +513,12 @@ namespace CorporateMeltdown.Gameplay
             gameObject.SetActive(false);
         }
 
-        /// <summary>Утро: возвращается на своё место и к своему маршруту.</summary>
+        /// <summary>Morning: returns to their place and their route.</summary>
         public void ReturnToWork()
         {
             pendingHome = false;
 
-            if (!leaving && gameObject.activeInHierarchy) return; // и не уходил
+            if (!leaving && gameObject.activeInHierarchy) return; // never left
 
             leaving = false;
             urgent = false;
@@ -515,7 +533,9 @@ namespace CorporateMeltdown.Gameplay
             GoToCurrent();
         }
 
-        /// <summary>Ночью охранник просыпается и патрулирует быстрее; утром всё возвращается.</summary>
+        /// <summary>
+        /// At night the guard wakes up and patrols faster; in the morning everything returns to normal.
+        /// </summary>
         public void SetNight(bool night)
         {
             if (role != NpcRole.Guard || !ready) return;
@@ -544,7 +564,9 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        /// <summary>Эвакуация: встаёт из-за стола, бежит в точку сбора, ждёт и возвращается к своему маршруту.</summary>
+        /// <summary>
+        /// Evacuation: gets up from the desk, runs to the assembly point, waits and returns to the route.
+        /// </summary>
         public void Evacuate(Vector3 assemblyPoint, float waitSeconds)
         {
             if (!ready) return;
@@ -556,7 +578,7 @@ namespace CorporateMeltdown.Gameplay
             Gesture(NpcGesture.HandsUp, 4f);
         }
 
-        /// <summary>false, если NPC сейчас не может идти или рядом с точкой нет NavMesh.</summary>
+        /// <summary>false if the NPC cannot walk now or there is no NavMesh near the point.</summary>
         private bool SendTo(Vector3 position, float speedMultiplier, float waitAfter)
         {
             if (!ready) return false;
@@ -576,7 +598,10 @@ namespace CorporateMeltdown.Gameplay
             return true;
         }
 
-        /// <summary>На событии тесно: если место занято соседом, NPC останавливается рядом, а не толкается вечно.</summary>
+        /// <summary>
+        /// Events are crowded: if the spot is taken by a neighbour, the NPC stops next to it instead of pushing
+        /// forever.
+        /// </summary>
         private bool StuckNearEventSpot()
         {
             if ((!inEvent && !crowd) || reacting || agent.velocity.sqrMagnitude > 0.04f)
@@ -587,7 +612,7 @@ namespace CorporateMeltdown.Gameplay
             return agent.remainingDistance < 2.5f && Time.time - eventStillSince > 1.5f;
         }
 
-        // ---------- поведение ----------
+        // ---------- behaviour ----------
 
         private void GoToCurrent()
         {
@@ -599,7 +624,8 @@ namespace CorporateMeltdown.Gameplay
             reacting = false;
             faceBase = false;
 
-            // Если идти далеко, встаём и отпускаем временное место. Рабочий за своим столом (цель рядом) остаётся сидеть.
+            // For a long way, get up and release the temporary seat. A worker at their own desk (the target is
+            // near) stays seated.
             Vector3 toPoint = route[index].point.position - transform.position;
             toPoint.y = 0f;
             if (toPoint.magnitude > 0.8f)
@@ -658,7 +684,7 @@ namespace CorporateMeltdown.Gameplay
                         BeginWait(route[index].waitSeconds);
                         if (route.Count == 1)
                         {
-                            // Вернулся на постоянный пост: смотрит туда же, куда в начале уровня.
+                            // Back at the permanent post: looks the same way as at the start of the level.
                             scanBaseYaw = spawnYaw;
                             faceBase = true;
                         }
@@ -678,7 +704,7 @@ namespace CorporateMeltdown.Gameplay
                             return;
                         }
 
-                        // Добежал до места: осматривается, потом идёт дальше по патрулю.
+                        // Reached the place: looks around, then goes on with the patrol.
                         agent.speed = baseSpeed;
                         BeginWait(arriveWait > 0f ? arriveWait : investigateWait);
                         arriveWait = -1f;
@@ -700,7 +726,8 @@ namespace CorporateMeltdown.Gameplay
 
             bool free = State != NpcState.Stunned && State != NpcState.Alerted && State != NpcState.Scolding;
 
-            // Конец рабочего дня: если в момент команды NPC был занят (падал), уходим домой, как только освободится.
+            // End of the working day: if the NPC was busy (falling) when the command came, go home as soon as
+            // free.
             if (pendingHome && free && State != NpcState.Investigating)
             {
                 pendingHome = false;
@@ -743,7 +770,7 @@ namespace CorporateMeltdown.Gameplay
             }
             else if (leaving)
             {
-                // Упал по дороге домой: встаёт и идёт к выходу дальше.
+                // Fell on the way home: gets up and goes on to the exit.
                 State = NpcState.Waiting;
                 leaving = false;
                 GoHome(homePoint);
@@ -756,7 +783,7 @@ namespace CorporateMeltdown.Gameplay
 
         private void UpdateScolding()
         {
-            // Поворачивается к игроку, ругается, потом продолжает путь.
+            // Turns to the player, scolds, then goes on.
             if (target != null)
             {
                 Vector3 dir = target.position - transform.position;
@@ -782,7 +809,7 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            // Поворачиваем NPC по направлению движения.
+            // Turn the NPC in the direction of movement.
             Vector3 v = agent.velocity;
             v.y = 0f;
             if (v.sqrMagnitude > 0.05f)
@@ -796,7 +823,7 @@ namespace CorporateMeltdown.Gameplay
             }
             else if (State == NpcState.Waiting && scanAngle > 0f && !dormant)
             {
-                // Стоит на месте и водит взглядом из стороны в сторону.
+                // Stands still and looks from side to side.
                 float yaw = scanBaseYaw + Mathf.Sin((Time.time - waitStart) * scanSpeed) * scanAngle;
                 TurnToYaw(yaw);
             }
@@ -813,7 +840,7 @@ namespace CorporateMeltdown.Gameplay
             if (d.sqrMagnitude > 0.01f) TurnToYaw(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
         }
 
-        /// <summary>Плавный поворот. true, когда довернулся.</summary>
+        /// <summary>A smooth turn. true when it is finished.</summary>
         private bool TurnToYaw(float yaw)
         {
             Quaternion want = Quaternion.Euler(0f, yaw, 0f);
@@ -829,8 +856,8 @@ namespace CorporateMeltdown.Gameplay
         {
             if (target == null) return false;
 
-            // Луч идёт горизонтально на высоте груди игрока. С высоты глаз (1.4) он проходил поверх перегородок (1.2),
-            // если NPC стоял к стене ближе, чем игрок.
+            // The ray goes horizontally at the height of the player's chest. From eye height (1.4) it passed
+            // above the partitions (1.2) when the NPC stood closer to the wall than the player.
             Vector3 eye = transform.position + Vector3.up * targetHeight;
             Vector3 aim = target.position + Vector3.up * targetHeight;
             Vector3 flat = target.position - transform.position;
@@ -839,7 +866,7 @@ namespace CorporateMeltdown.Gameplay
             if (flat.magnitude > viewDistance * Disguise.SightFactor) return false;
             if (Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
 
-            // Сидящего игрока не замечают те, кто смотрит ему в спину.
+            // A sitting player is not noticed by those who look at their back.
             PlayerController pc = PlayerController.Instance;
             if (pc != null && pc.IsHidden && target == pc.transform) return false;
             if (pc != null && pc.IsSeated && target == pc.transform)

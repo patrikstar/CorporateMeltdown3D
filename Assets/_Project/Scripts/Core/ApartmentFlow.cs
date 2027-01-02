@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Переходы вокруг квартиры: меню -> квартира -> уровень -> квартира.
-    /// Точки на шагах 5 и 6 (план офиса, инвентарь) подписываются на события PlanRequested и StashRequested.
+    /// Transitions around the apartment: menu, apartment, level, apartment. The office plan and the gear closet
+    /// subscribe to the PlanRequested and StashRequested events.
     /// </summary>
     public static class ApartmentFlow
     {
@@ -24,7 +24,10 @@ namespace CorporateMeltdown.Core
 
         public static bool CanLoadApartment => Application.CanStreamedLevelBeLoaded(SceneNames.Apartment);
 
-        /// <summary>Компания, на которую игрок идёт сейчас: выбранная или первая непройденная открытая.</summary>
+        /// <summary>
+        /// The company the player goes to next: the selected one, or the first open company that is not
+        /// completed yet.
+        /// </summary>
         public static CompanyDefinition Target
         {
             get
@@ -38,7 +41,10 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Выбор компании в меню: идём в квартиру (если сцена есть в билде) или сразу на уровень.</summary>
+        /// <summary>
+        /// A company was picked in the menu: go to the apartment if its scene is in the build, otherwise
+        /// straight to the level.
+        /// </summary>
         public static void OpenFor(CompanyDefinition company)
         {
             GameSession.Selected = company;

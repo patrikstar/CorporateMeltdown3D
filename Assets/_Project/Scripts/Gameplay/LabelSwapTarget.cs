@@ -5,8 +5,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Стол с этикетками на складе. Игрок меняет их местами, и погрузчик везёт груз в верхний коридор и вываливает его там.
-    /// Кто стоит рядом, падает сразу, ещё двое могут споткнуться о завал. Потом коробки убирают.
+    /// The label table in the warehouse. The player swaps the labels, and the forklift takes its cargo to the
+    /// top corridor and dumps it there. Whoever is near falls at once, two more can trip over the pile. Then
+    /// the boxes are cleaned up.
     /// </summary>
     public class LabelSwapTarget : PrankTarget
     {
@@ -14,7 +15,7 @@ namespace CorporateMeltdown.Gameplay
 
         private const float SwapSeconds = 3f;
         private const float ThrowSeconds = 0.6f;
-        private const float StopShort = 2.2f; // погрузчик встаёт справа от места, куда вывалит груз
+        private const float StopShort = 2.2f; // the forklift stops to the right of the place where it dumps the cargo
         private const float StunSeconds = 3.5f;
         private const int MaxTrips = 2;
 
@@ -80,7 +81,7 @@ namespace CorporateMeltdown.Gameplay
                     return;
                 }
 
-                // Если водителя уронили по дороге, он получает тот же адрес снова.
+                // If the driver was knocked down on the way, they get the same address again.
                 if (!n.IsBusy && Time.time >= nextOrder)
                 {
                     nextOrder = Time.time + 1f;
@@ -97,7 +98,7 @@ namespace CorporateMeltdown.Gameplay
             landed = false;
             trips = 0;
             victims.Clear();
-            victims.Add(driver); // сам водитель о свой груз не спотыкается
+            victims.Add(driver); // the driver does not trip over their own cargo
             throwFrom = driver.transform.position + Vector3.left * 1.1f + Vector3.up * 0.6f;
             foreach (Transform b in boxes) b.gameObject.SetActive(true);
             driver.Say("Wait, this isn't aisle seven!", 3f);

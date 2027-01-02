@@ -3,7 +3,9 @@ using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
-    /// <summary>Применяет выбранный костюм к модели игрока: перекрашивает части и включает аксессуары.</summary>
+    /// <summary>
+    /// Applies the selected costume to the player's model: repaints the parts and turns on the accessories.
+    /// </summary>
     public class PlayerCostume : MonoBehaviour
     {
         private readonly Material[] mats = new Material[4];
@@ -25,7 +27,7 @@ namespace CorporateMeltdown.Gameplay
                 }
             }
 
-            // Свои материалы, чтобы не перекрашивать общие материалы NPC.
+            // Own materials, so that the shared NPC materials are not repainted.
             foreach (CostumePart p in parts)
             {
                 int r = (int)p.Role;
@@ -44,7 +46,7 @@ namespace CorporateMeltdown.Gameplay
 
         private void Start()
         {
-            // На уровне компании один раз говорим, за кого игрока здесь принимают.
+            // In a company level, say once who the player is taken for here.
             if (GameManager.Instance != null && Disguise.Current != Standing.Neutral)
                 PlayerController.Notify(Disguise.Describe(Costumes.All[Costumes.Selected], GameSession.Current));
         }

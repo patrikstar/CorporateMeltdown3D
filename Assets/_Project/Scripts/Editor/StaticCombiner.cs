@@ -7,10 +7,10 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Склеивает статичную геометрию сцены (стены, мебель, декор) в крупные меши по материалу и квадрату карты.
-    /// Коллайдеры остаются на исходных объектах, поэтому NavMesh и тапы работают как раньше.
-    /// Не трогает объекты, у которых сам объект или предок имеет скрипт (двери, пранк-цели, пикапы, персонажи),
-    /// прозрачные материалы и объекты с компонентом DoNotCombine.
+    /// Merges the static geometry of a scene (walls, furniture, decor) into large meshes by material and map
+    /// square. Colliders stay on the original objects, so the NavMesh and taps work as before. It does not
+    /// touch objects that have a script on themselves or on a parent (doors, prank targets, pickups,
+    /// characters), transparent materials and objects with DoNotCombine.
     /// </summary>
     public static class StaticCombiner
     {
@@ -112,7 +112,8 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Удаляем опустевшие объекты: без компонентов (кроме Transform) и без детей. Идём от листьев к корню.
+            // Remove emptied objects: no components (except Transform) and no children. Go from the leaves to
+            // the root.
             int removed = 0;
             for (int pass = 0; pass < 6; pass++)
             {
@@ -129,7 +130,7 @@ namespace CorporateMeltdown.EditorTools
                     removed++;
                     any = true;
 
-                    // Пустой родитель-группа (например, «Chair») тоже уходит.
+                    // An empty parent group (for example, "Chair") is removed too.
                     if (parent != null && parent != root && parent.childCount == 0 && parent.GetComponents<Component>().Length <= 1
                         && parent.GetComponentInParent<DoNotCombine>() == null)
                     {
@@ -153,7 +154,7 @@ namespace CorporateMeltdown.EditorTools
             Material m = mr.sharedMaterial;
             if (m == null || m.renderQueue >= 3000) return false;
 
-            // Скрипты на самом объекте или у предков (до корня) запрещают склейку.
+            // Scripts on the object itself or on its parents (up to the root) forbid merging.
             for (Transform t = mr.transform; t != null && t != root; t = t.parent)
             {
                 foreach (MonoBehaviour b in t.GetComponents<MonoBehaviour>())

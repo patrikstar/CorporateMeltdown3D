@@ -10,17 +10,16 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Pranks.
     public static partial class IsoOfficeBuilder
     {
-        // ---------- пранки: предметы и объекты ----------
+        // ---------- pranks: items and objects ----------
 
         private static void BuildPrankItems()
         {
-            // Табличка «Wet floor» лежит у тележки на складе.
+            // The wet floor sign is by the cart in the storage room.
             BuildWetSignPickup(new Vector3(18.5f, 0.7f, 6.5f));
 
-            // Солонка стоит на обеденном столе в кухне.
+            // The salt shaker is on the dining table in the kitchen.
             BuildSaltPickup(new Vector3(11.4f, 1.0f, 7.6f));
         }
 
@@ -67,7 +66,7 @@ namespace CorporateMeltdown.EditorTools
             AddRoutinePoint("Coffee", new Vector3(6.4f, 0f, 12.2f), RoutineKind.Coffee, "Need coffee...", "Mmm, caffeine.");
             AddRoutinePoint("Cooler", new Vector3(13.2f, 0f, 4.3f), RoutineKind.Water, "Hydration time.", "Ahh, cold water.");
 
-            // Кофемашина: триггер для тапа, индикатор меняет цвет, когда в ней соль.
+            // Coffee machine: a tap trigger, the indicator changes colour while there is salt inside.
             var coffee = new GameObject("CoffeeMachine Target");
             coffee.transform.SetParent(root, false);
             coffee.transform.position = new Vector3(6.4f, 1.25f, 13.3f);
@@ -77,7 +76,7 @@ namespace CorporateMeltdown.EditorTools
             Transform led = root.Find("CoffeeMachineRed");
             coffee.AddComponent<CoffeeMachineTarget>().Configure(led != null ? led.GetComponent<Renderer>() : null);
 
-            // Серверная стойка: тап без предмета выдёргивает кабель.
+            // Server rack: a tap without an item pulls out a cable.
             var rack = new GameObject("ServerRack Target");
             rack.transform.SetParent(root, false);
             rack.transform.position = new Vector3(19.3f, 1.0f, -13.3f);
@@ -86,7 +85,7 @@ namespace CorporateMeltdown.EditorTools
             rackBox.size = new Vector3(1.3f, 2.2f, 1.2f);
             rack.AddComponent<ServerRackTarget>();
 
-            // Пожарная кнопка на правой стене: красный короб, белая рукоятка, сирена сверху.
+            // Fire alarm button on the right wall: a red box, a white handle, a siren above.
             Deco("FireAlarmBox", new Vector3(SideX - 0.04f, 1.4f, 0.5f), new Vector3(0.1f, 0.34f, 0.24f), 0xc0392b);
             Deco("FireAlarmPlate", new Vector3(SideX - 0.1f, 1.4f, 0.5f), new Vector3(0.03f, 0.2f, 0.14f), 0xf4f4f0);
             Deco("FireAlarmLever", new Vector3(SideX - 0.13f, 1.42f, 0.5f), new Vector3(0.03f, 0.1f, 0.05f), 0x8e1b12);
@@ -105,7 +104,10 @@ namespace CorporateMeltdown.EditorTools
             fire.AddComponent<FireAlarmTarget>().Configure(assembly.transform);
         }
 
-        /// <summary>Кофемашина на стойке высотой 1 м: модель, индикатор и цель для соли. counter: точка на полу под ней.</summary>
+        /// <summary>
+        /// Coffee machine on a counter 1 m high: the model, the indicator and the target for salt. counter: the
+        /// point on the floor under it.
+        /// </summary>
         private static void BuildCoffeeTarget(Vector3 counter)
         {
             Deco("CoffeeMachine", counter + Vector3.up * 1.27f, new Vector3(0.36f, 0.5f, 0.36f), 0x2b2b2b);
@@ -122,7 +124,9 @@ namespace CorporateMeltdown.EditorTools
             coffee.AddComponent<CoffeeMachineTarget>().Configure(led.GetComponent<Renderer>());
         }
 
-        /// <summary>Пожарная кнопка на правой стене уровня шириной halfX * 2. assemblyPoint: куда бегут сотрудники.</summary>
+        /// <summary>
+        /// Fire alarm button on the right wall of a level halfX * 2 wide. assemblyPoint: where the staff run.
+        /// </summary>
         private static void BuildFireAlarm(float halfX, float z, Vector3 assemblyPoint)
         {
             float wallX = halfX - WallT * 0.5f - 0.03f;
@@ -144,7 +148,10 @@ namespace CorporateMeltdown.EditorTools
             fire.AddComponent<FireAlarmTarget>().Configure(assembly.transform);
         }
 
-        /// <summary>Главный вход: стеклянные двери в левой стене лобби, табличка EXIT. Через них игрок уходит с уровня.</summary>
+        /// <summary>
+        /// Main entrance: glass doors in the left wall of the lobby and an EXIT sign. The player leaves the
+        /// level through them.
+        /// </summary>
         private static void BuildEntrance(float x = -20f, float zc = -11f)
         {
             foreach (float z in new[] { zc - 1.25f, zc + 1.25f })
@@ -165,7 +172,7 @@ namespace CorporateMeltdown.EditorTools
             Deco("ExitSignGlow", new Vector3(x + 0.27f, 2.75f, zc), new Vector3(0.03f, 0.16f, 0.8f), 0xc9ffd8);
         }
 
-        /// <summary>Иконка таблички: жёлтая А-образная фигура с восклицательным знаком.</summary>
+        /// <summary>Sign icon: a yellow A-shaped figure with an exclamation mark.</summary>
         private static void DrawWetSignIcon(Texture2D tex)
         {
             int size = tex.width;
@@ -190,7 +197,7 @@ namespace CorporateMeltdown.EditorTools
             }
         }
 
-        /// <summary>Иконка солонки: белый корпус с серой крышкой и дырочками.</summary>
+        /// <summary>Salt shaker icon: a white body with a grey lid and holes.</summary>
         private static void DrawSaltIcon(Texture2D tex)
         {
             int size = tex.width;
@@ -218,7 +225,10 @@ namespace CorporateMeltdown.EditorTools
             }
         }
 
-        /// <summary>Иконка флешки: корпус с металлическим разъёмом. accent задаёт цвет корпуса (пустая синяя, вирусная красная).</summary>
+        /// <summary>
+        /// Flash drive icon: a body with a metal connector. accent sets the body colour (empty is blue, virus
+        /// is red).
+        /// </summary>
         private static void DrawDriveIcon(Texture2D tex, Color accent, bool skull)
         {
             int size = tex.width;
@@ -240,7 +250,7 @@ namespace CorporateMeltdown.EditorTools
                     if (plug && (dx > 14f || y > 108)) c = outline;
                     if (plug && y > 92 && y < 104 && (Mathf.Abs(x - 57f) < 3f || Mathf.Abs(x - 71f) < 3f)) c = outline;
 
-                    // Череп на вирусной флешке: белый круг с двумя глазами.
+                    // A skull on the virus drive: a white circle with two eyes.
                     if (skull && body)
                     {
                         float sx = x - 64f, sy = y - 44f;

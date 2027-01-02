@@ -5,7 +5,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Воздушный рожок под сиденьем. Первый NPC, который сядет, падает от испуга, все рядом подпрыгивают, а охрана бежит на звук.
+    /// An air horn under a seat. The first NPC who sits down falls from fright, everyone nearby jumps, and
+    /// guards run to the sound.
     /// </summary>
     public class AirHornTrap : MonoBehaviour
     {
@@ -20,7 +21,7 @@ namespace CorporateMeltdown.Gameplay
         private Seat seat;
         private Material ownMaterial;
 
-        /// <summary>false, если под этим местом рожок уже лежит.</summary>
+        /// <summary>false if there is already a horn under this seat.</summary>
         public static bool Plant(Seat target, Material material)
         {
             if (Armed.Contains(target))

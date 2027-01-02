@@ -11,8 +11,8 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.EditorTools
 {
     /// <summary>
-    /// Квартира игрока: студия 18x12. Сюда игрок возвращается после каждого уровня.
-    /// Точки взаимодействия: дверь (на работу), доска с планом офиса, шкаф со снаряжением.
+    /// The player's apartment: an 18x12 studio. The player returns here after every level. Interaction points:
+    /// the door (to work), the board with the office plan, the gear closet.
     /// </summary>
     public static partial class IsoOfficeBuilder
     {
@@ -26,7 +26,7 @@ namespace CorporateMeltdown.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                Debug.LogWarning("Выйди из Play, потом запускай сборку сцены.");
+                Debug.LogWarning("Leave Play mode first, then build the scene.");
                 return;
             }
 
@@ -87,13 +87,13 @@ namespace CorporateMeltdown.EditorTools
             Material white = ColorMat(Col(0xf2f2ee));
             Material dark = ColorMat(Col(0x3b2a1c));
 
-            // Входная дверь в стене z=6.
+            // Front door in the z=6 wall.
             Box("DoorFrame", new Vector3(-6f, 1.15f, 5.88f), new Vector3(1.5f, 2.3f, 0.12f), dark);
             Box("DoorLeaf", new Vector3(-6f, 1.1f, 5.8f), new Vector3(1.2f, 2.1f, 0.1f), doorMat);
             Box("DoorKnob", new Vector3(-5.6f, 1.05f, 5.72f), new Vector3(0.1f, 0.1f, 0.1f), ColorMat(Col(0xd4af37)));
             Rug("DoorMat", -6f, 4.9f, 1.6f, 1f, exitMat);
 
-            // Рабочий стол с компьютером, над ним пробковая доска с планом офиса.
+            // Desk with a computer, above it a cork board with the office plan.
             Box("Desk", new Vector3(0f, 0.375f, 5.2f), new Vector3(2.4f, 0.75f, 0.9f), deskMat);
             Computer(new Vector3(0f, 0.75f, 5.2f), 180f);
             Chair(new Vector3(0f, 0f, 4.3f), 0f);
@@ -104,7 +104,7 @@ namespace CorporateMeltdown.EditorTools
             foreach (var pin in new[] { new Vector3(-1.1f, 2.4f, 5.82f), new Vector3(0.1f, 1.5f, 5.82f), new Vector3(0.95f, 2.4f, 5.82f) })
                 Box("Pin", pin, new Vector3(0.06f, 0.06f, 0.04f), ColorMat(Col(0xd23a3a)));
 
-            // Гостиная: диван напротив телевизора.
+            // Living room: a sofa in front of the TV.
             Box("TVStand", new Vector3(-3f, 0.3f, 5.55f), new Vector3(1.8f, 0.6f, 0.5f), deskMat);
             Box("TV", new Vector3(-3f, 1.1f, 5.7f), new Vector3(1.5f, 0.85f, 0.08f), monitorMat);
             Box("Sofa", new Vector3(-3f, 0.3f, 1.4f), new Vector3(3f, 0.6f, 1f), ColorMat(Col(0x7a5c7a)));
@@ -113,7 +113,7 @@ namespace CorporateMeltdown.EditorTools
             AddSeat(new Vector3(-2.3f, 0f, 1.45f), 0f, SeatKind.Sofa, 0.05f);
             Cylinder("CoffeeTable", new Vector3(-3f, 0f, 3.2f), 0.55f, 0.4f, deskMat);
 
-            // Спальная зона у окна.
+            // Bedroom area by the window.
             Box("Bed", new Vector3(5.3f, 0.3f, 3.6f), new Vector3(2.2f, 0.6f, 3.2f), ColorMat(Col(0x4a6a8a)));
             AddSeat(new Vector3(4.7f, 0f, 3.0f), 270f, SeatKind.Bed, 0.2f);
             AddSeat(new Vector3(4.7f, 0f, 4.2f), 270f, SeatKind.Bed, 0.2f);
@@ -124,18 +124,18 @@ namespace CorporateMeltdown.EditorTools
             GameObject window = Box("Window", new Vector3(5f, 1.7f, 5.93f), new Vector3(2f, 1.3f, 0.05f), glassMat);
             Object.DestroyImmediate(window.GetComponent<Collider>());
 
-            // Шкаф со снаряжением и сумка.
+            // Gear closet and the bag.
             Box("Wardrobe", new Vector3(8.3f, 1.15f, -0.2f), new Vector3(1.2f, 2.3f, 2.4f), ColorMat(Col(0x6b4f3a)));
             Box("WardrobeSeam", new Vector3(7.69f, 1.15f, -0.2f), new Vector3(0.02f, 2.1f, 0.03f), dark);
             Box("WardrobeHandleA", new Vector3(7.68f, 1.1f, -0.35f), new Vector3(0.03f, 0.3f, 0.03f), ColorMat(Col(0xb8c0c8)));
             Box("WardrobeHandleB", new Vector3(7.68f, 1.1f, -0.05f), new Vector3(0.03f, 0.3f, 0.03f), ColorMat(Col(0xb8c0c8)));
             Box("Duffel", new Vector3(7.2f, 0.2f, -1.9f), new Vector3(0.9f, 0.4f, 0.5f), ColorMat(Col(0x2f4f6f)));
 
-            // Кухонный уголок.
+            // Kitchen corner.
             Box("KitchenCounter", new Vector3(8.4f, 0.5f, -4.4f), new Vector3(1f, 1f, 2f), deskMat);
             Box("Fridge", new Vector3(8.4f, 0.9f, -2.7f), new Vector3(0.9f, 1.8f, 0.9f), wallMat);
 
-            // Шкаф для одежды: у восточной стены, на расстоянии от шкафа со снаряжением (кровать сдвинута к окну).
+            // Wardrobe: by the east wall, away from the gear closet (the bed is moved to the window).
             Box("ClothesWardrobe", new Vector3(8.3f, 1.15f, 3.3f), new Vector3(1.2f, 2.3f, 0.9f), ColorMat(Col(0x8a5a8a)));
             Box("ClothesWardrobeTop", new Vector3(8.3f, 2.33f, 3.3f), new Vector3(1.3f, 0.06f, 0.95f), ColorMat(Col(0x6e466e)));
             Box("ClothesWardrobeSeam", new Vector3(7.69f, 1.15f, 3.3f), new Vector3(0.02f, 2.1f, 0.03f), dark);
@@ -150,27 +150,27 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildApartmentHotspots()
         {
-            // Дверь: на работу.
+            // Door: to work.
             Hotspot("Hotspot_Door", new Vector3(-6f, 0f, 4.7f), HotspotKind.Door, "DOOR: GO TO WORK",
                 new Color(0.45f, 1f, 0.55f), new Vector3(0f, 2.7f, 1f), 2f,
                 new Vector3(0f, 1.2f, 0.7f), new Vector3(1.8f, 2.4f, 1.6f));
 
-            // Доска с планом офиса.
+            // Board with the office plan.
             Hotspot("Hotspot_Plan", new Vector3(1.9f, 0f, 4.3f), HotspotKind.PlanBoard, "OFFICE PLAN",
                 new Color(0.5f, 0.8f, 1f), new Vector3(-1.9f, 3.1f, 1.5f), 2.4f,
                 new Vector3(-1.9f, 2.0f, 1.5f), new Vector3(3.4f, 1.5f, 0.6f));
 
-            // Домашний компьютер на рабочем столе: мини-игра, в награду вирусная флешка.
+            // Home computer on the desk: a mini-game, the reward is a virus flash drive.
             Hotspot("Hotspot_Computer", new Vector3(0f, 0f, 3.7f), HotspotKind.Computer, "COMPUTER: BUILD VIRUS",
                 new Color(0.4f, 1f, 0.55f), new Vector3(0f, 1.7f, 1.2f), 2.0f,
                 new Vector3(0f, 1.0f, 1.5f), new Vector3(2.0f, 1.2f, 1.2f));
 
-            // Шкаф для одежды: выбор костюма.
+            // Wardrobe: costume selection.
             Hotspot("Hotspot_Wardrobe", new Vector3(7.0f, 0f, 3.3f), HotspotKind.Wardrobe, "WARDROBE: OUTFITS",
                 new Color(0.9f, 0.6f, 1f), new Vector3(1.3f, 2.9f, 0f), 2.2f,
                 new Vector3(1.3f, 1.2f, 0f), new Vector3(1.7f, 2.4f, 0.9f));
 
-            // Шкаф со снаряжением.
+            // Gear closet.
             Hotspot("Hotspot_Stash", new Vector3(6.6f, 0f, -0.2f), HotspotKind.Stash, "GEAR CLOSET",
                 new Color(1f, 0.7f, 0.4f), new Vector3(1.7f, 2.7f, 0f), 2.4f,
                 new Vector3(1.6f, 1.2f, 0f), new Vector3(2.4f, 2.4f, 2.4f));

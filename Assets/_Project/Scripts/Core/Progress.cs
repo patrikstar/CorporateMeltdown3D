@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Имена сцен (должны совпадать с именами файлов в Assets/_Project/Scenes).</summary>
+    /// <summary>Scene names. They must match the file names in Assets/_Project/Scenes.</summary>
     public static class SceneNames
     {
         public const string MainMenu = "MainMenu";
@@ -15,7 +15,7 @@ namespace CorporateMeltdown.Core
         public const string Apartment = "Apartment";
     }
 
-    /// <summary>Прогресс игрока, который хранится между запусками.</summary>
+    /// <summary>Player progress that is kept between runs.</summary>
     public static class Progress
     {
         private const string TutorialKey = "tutorial_seen";
@@ -32,7 +32,9 @@ namespace CorporateMeltdown.Core
 
         public const int MaxFlashDrives = 3;
 
-        /// <summary>Сколько готовых вирусных флешек лежит дома (делаются за компьютером в квартире).</summary>
+        /// <summary>
+        /// How many finished virus flash drives are at home (made at the computer in the apartment).
+        /// </summary>
         public static int FlashDrives => PlayerPrefs.GetInt("flash_drives", 0);
 
         public static bool AddFlashDrive()

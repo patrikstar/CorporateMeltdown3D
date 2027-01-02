@@ -4,9 +4,9 @@ using UnityEngine.UIElements;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Помощники для UI Toolkit: один UIDocument на сцену (создаётся лениво, PanelSettings из кода)
-    /// и фабрики элементов с единым стилем. Опорное разрешение 1920x1080, масштаб по высоте,
-    /// поэтому 1 px здесь = 1/1080 высоты экрана.
+    /// UI Toolkit helpers: one UIDocument per scene (created lazily, PanelSettings from code) and element
+    /// factories with a shared style. The reference resolution is 1920x1080 scaled by height, so 1 px here is
+    /// 1/1080 of the screen height.
     /// </summary>
     public static class Ui
     {
@@ -17,7 +17,7 @@ namespace CorporateMeltdown.Core
         private static UIDocument doc;
         private static PanelSettings panelSettings;
 
-        /// <summary>Корневой элемент экрана. Сам не перехватывает ввод.</summary>
+        /// <summary>Root element of the screen. It does not take input itself.</summary>
         public static VisualElement Root
         {
             get
@@ -61,7 +61,7 @@ namespace CorporateMeltdown.Core
             root.pickingMode = PickingMode.Ignore;
         }
 
-        // ---------- элементы ----------
+        // ---------- elements ----------
 
         public static VisualElement Box(VisualElement parent, float x, float y, float w, float h, Color fill, float radius = 0f)
         {
@@ -78,6 +78,7 @@ namespace CorporateMeltdown.Core
         {
             var l = new Label { pickingMode = PickingMode.Ignore };
             Place(l, x, y, w, h);
+            l.style.unityFontDefinition = FontDefinition.FromFont(UiKit.GameFont);
             l.style.fontSize = size;
             l.style.color = color;
             l.style.unityTextAlign = anchor;

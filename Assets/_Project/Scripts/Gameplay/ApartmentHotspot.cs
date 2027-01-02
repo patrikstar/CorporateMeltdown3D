@@ -7,8 +7,9 @@ namespace CorporateMeltdown.Gameplay
     public enum HotspotKind { Door, PlanBoard, Stash, Wardrobe, Computer }
 
     /// <summary>
-    /// Точка взаимодействия в квартире. Переиспользует механику PrankTarget: тап по триггеру, игрок
-    /// подходит и действие срабатывает. Объект стоит в точке, откуда пользуются (на полу), а коллайдер охватывает мебель.
+    /// An interaction point in the apartment. Reuses PrankTarget: a tap on the trigger, the player walks up and
+    /// the action runs. The object is on the floor where it is used from, and the collider covers the
+    /// furniture.
     /// </summary>
     public class ApartmentHotspot : PrankTarget
     {
@@ -43,12 +44,14 @@ namespace CorporateMeltdown.Gameplay
             All.Remove(this);
         }
 
-        /// <summary>Домашний компьютер: мини-игра, в награду готовая вирусная флешка (до MaxFlashDrives).</summary>
+        /// <summary>
+        /// Home computer: a mini-game, the reward is a finished virus flash drive (up to MaxFlashDrives).
+        /// </summary>
         private static void BuildVirus()
         {
             if (Progress.FlashDrives >= Progress.MaxFlashDrives)
             {
-                ApartmentHud.Toast("The drive case is full (" + Progress.MaxFlashDrives + "). Use one at work first.");
+                ApartmentHud.Toast(Loc.F("The drive case is full ({0}). Use one at work first.", Progress.MaxFlashDrives));
                 return;
             }
 

@@ -32,6 +32,7 @@ There are five companies to take down, **Startup Garage** (warm-up), **ACME Corp
 - **One input layer.** `GameInput` turns touch and mouse into tap, drag and zoom events, so the rest of the code does not depend on the device.
 - **Procedural animation.** Characters are made of primitives and animated in code, without animation clips.
 - **Mobile optimisation.** Static geometry is combined by material and map tile, character meshes are merged by material, and one component draws all world labels.
+- **Localisation.** The game is in English, Ukrainian, Polish and Spanish. The English phrase is the key, and translations live in one table, `Assets/_Project/Resources/Strings.txt`. New text goes through `Loc.T` and needs a row there; without one it stays in English.
 
 ## Tech stack
 

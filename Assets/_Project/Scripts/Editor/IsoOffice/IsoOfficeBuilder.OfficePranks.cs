@@ -5,7 +5,6 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: принтер в коридоре, ноутбук и экран переговорной, флешка с мемами.
     public static partial class IsoOfficeBuilder
     {
         private static readonly Vector3 OfficePrinter = new Vector3(1.9f, 0f, 3.5f);
@@ -14,7 +13,8 @@ namespace CorporateMeltdown.EditorTools
         private static readonly Vector3 OfficeMemeDrive = new Vector3(11.05f, 0f, -13.5f);
 
         /// <summary>
-        /// Большой принтер у стены, лицом к камере. paperCenter и paperHalf: участок прохода, который он засыплет бумагой.
+        /// A large printer by the wall, facing the camera. paperCenter and paperHalf: the part of the passage
+        /// it covers with paper.
         /// </summary>
         private static void BuildPrinter(Vector3 floorPos, Vector3 paperCenter, Vector2 paperHalf)
         {
@@ -22,7 +22,7 @@ namespace CorporateMeltdown.EditorTools
             go.transform.SetParent(root, false);
             go.transform.position = floorPos;
 
-            // Корпус трясётся при печати, поэтому коллайдер для NavMesh стоит отдельно.
+            // The body shakes while printing, so the collider for the NavMesh is separate.
             var solid = new GameObject("Solid");
             solid.transform.SetParent(go.transform, false);
             var solidBox = solid.AddComponent<BoxCollider>();
@@ -58,13 +58,17 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<PrinterTarget>().Configure(body, sheet.transform, lamp.GetComponent<Renderer>(), paperCenter, paperHalf);
         }
 
-        /// <summary>Экран на задней стене переговорной и ноутбук докладчика у левого края стола.</summary>
+        /// <summary>
+        /// The screen on the back wall of the meeting room and the speaker's laptop at the left edge of the
+        /// table.
+        /// </summary>
         private static void BuildPresentation()
         {
             var screenPos = new Vector3(-5.95f, 1.85f, 13.8f);
             Deco("PresentationFrame", screenPos + new Vector3(0f, 0f, 0.05f), new Vector3(2.56f, 1.5f, 0.06f), 0x1b1e24);
 
-            // Объект стоит на полу слева от стола: сюда подходит игрок. Триггер для тапа накрывает ноутбук.
+            // The object is on the floor to the left of the table: the player comes here. The tap trigger
+            // covers the laptop.
             var go = new GameObject("SlideSwap Target");
             go.transform.SetParent(root, false);
             go.transform.position = new Vector3(-5.8f, 0f, OfficeLaptop.z);
@@ -73,7 +77,7 @@ namespace CorporateMeltdown.EditorTools
             trigger.center = new Vector3(OfficeLaptop.x - go.transform.position.x, 1.05f, 0f);
             trigger.size = new Vector3(0.9f, 0.7f, 0.9f);
 
-            // Quad виден со стороны -Z, то есть из комнаты.
+            // The Quad is visible from -Z, that is, from the room.
             GameObject screen = Part(go.transform, PrimitiveType.Quad, screenPos - go.transform.position, new Vector3(2.4f, 1.35f, 1f), ColorMat(Color.white));
             screen.name = "PresentationScreen";
 
@@ -87,7 +91,7 @@ namespace CorporateMeltdown.EditorTools
                     front ? new Vector3(0.01f, 0.29f, 0.45f) : new Vector3(0.02f, 0.34f, 0.5f), front ? ColorMat(Col(0xff8fc7)) : metal);
                 lid.transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
             }
-            // Оранжевый кабель к экрану выделяет этот ноутбук среди остальных.
+            // An orange cable to the screen sets this laptop apart from the others.
             Part(laptop, PrimitiveType.Cube, new Vector3(0.05f, 0.012f, 0.5f), new Vector3(0.03f, 0.02f, 0.55f), ColorMat(Col(0xf2832b)));
             MergeChildMeshes(laptop);
 
@@ -110,7 +114,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<Pickup>().Configure(ItemKind.MemeDrive, visual);
         }
 
-        /// <summary>Иконка флешки с мемами: розовый корпус и смеющаяся рожица.</summary>
+        /// <summary>Icon of the meme flash drive: a pink body and a laughing face.</summary>
         private static void DrawMemeDriveIcon(Texture2D tex)
         {
             DrawDriveIcon(tex, new Color(1f, 0.56f, 0.78f), false);

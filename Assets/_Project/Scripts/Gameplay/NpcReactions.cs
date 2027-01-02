@@ -6,14 +6,15 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Реакция свидетелей на упавшего коллегу: ближайшие сотрудники оборачиваются, смеются или хватаются за голову,
-    /// двое комментируют. Охрана не отвлекается, чтобы не менять стелс, погрузчик не останавливается. Добавляется в GameManager.Awake.
+    /// How witnesses react to a fallen colleague: the nearest employees turn around, laugh or grab their heads,
+    /// two of them comment. Guards are not distracted, so that stealth does not change, and the forklift does
+    /// not stop. Added in GameManager.Awake.
     /// </summary>
     public class NpcReactions : MonoBehaviour
     {
         private const float Radius = 7.5f;
         private const float EyeHeight = 1.5f;
-        private const float BossEyeHeight = 1f; // ниже перегородок (1.2): босс не видит сквозь стены
+        private const float BossEyeHeight = 1f; // below the partitions (1.2): the boss does not see through walls
         private const float ReactSeconds = 2.6f;
         private const int MaxWitnesses = 5;
         private const int MaxSpeakers = 2;
@@ -54,7 +55,7 @@ namespace CorporateMeltdown.Gameplay
 
         private static IEnumerator React(NpcController victim)
         {
-            yield return new WaitForSeconds(0.4f); // сначала падение, потом реакция
+            yield return new WaitForSeconds(0.4f); // the fall first, then the reaction
             if (victim == null) yield break;
 
             Vector3 point = victim.transform.position;
@@ -105,7 +106,7 @@ namespace CorporateMeltdown.Gameplay
         {
             string[] lines = n.Role == NpcRole.Boss ? BossReacts : bossFell ? BossFell : ColleagueFell;
 
-            // На событии половина реплик про само событие.
+            // At an event half of the lines are about the event itself.
             NewsTemplate ev = NewsDirector.Instance != null ? NewsDirector.Instance.GatheringTemplate : null;
             if (n.InEvent && ev != null && ev.prankLines.Length > 0 && Random.value < 0.5f) lines = ev.prankLines;
 

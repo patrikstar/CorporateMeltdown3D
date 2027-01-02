@@ -7,9 +7,10 @@ using CorporateMeltdown.Gameplay;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Новости компании. Каждое утро собирает расписание из случайных событий (встреча, презентация, сбор денег, объявление),
-    /// объявляет их в ленте, собирает сотрудников на место события и даёт множитель очков акций за пранки в нужное время.
-    /// Ночью отправляет сотрудников домой, а утром возвращает.
+    /// Company news. Every morning it builds a schedule of random events (meeting, presentation, fundraiser,
+    /// announcement), announces them in the feed, gathers the staff at the venue and multiplies the stock
+    /// points for pranks made at the right time. At night it sends the staff home, in the morning it brings
+    /// them back.
     /// </summary>
     public class NewsDirector : MonoBehaviour
     {
@@ -44,7 +45,7 @@ namespace CorporateMeltdown.Core
         public IReadOnlyList<NewsEvent> Today => today;
         public GameClock Clock => clock;
 
-        /// <summary>Шаблон события, на которое сейчас собраны сотрудники, или null.</summary>
+        /// <summary>Template of the event the staff are gathered for now, or null.</summary>
         public NewsTemplate GatheringTemplate => gathering != null ? gathering.Template : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -91,11 +92,11 @@ namespace CorporateMeltdown.Core
 
             if (clock == null) return;
             GenerateDay();
-            Add("Welcome to work! Check the news for today's schedule.", new Color(0.8f, 0.85f, 0.95f), false);
+            Add(Loc.T("Welcome to work! Check the news for today's schedule."), new Color(0.8f, 0.85f, 0.95f), false);
             nextFlavor = clock.Absolute + UnityEngine.Random.Range(30f, 60f);
         }
 
-        // ---------- пранки и множитель ----------
+        // ---------- pranks and the multiplier ----------
 
         public static void NotePrank(string prankId)
         {
@@ -104,7 +105,9 @@ namespace CorporateMeltdown.Core
             Instance.lastPrankTime = Time.time;
         }
 
-        /// <summary>Применяет множитель события к падению акций. Вызывается из GameEvents.RaisePrankScored.</summary>
+        /// <summary>
+        /// Applies the event multiplier to a stock drop. Called from GameEvents.RaisePrankScored.
+        /// </summary>
         public void Modify(ref float delta, ref string label)
         {
             if (delta >= 0f || clock == null || clock.IsNight) return;
@@ -138,11 +141,11 @@ namespace CorporateMeltdown.Core
 
             delta *= best;
             label = (string.IsNullOrEmpty(label) ? "" : label + " ") + "x" + best.ToString("0.#");
-            Add((bestBoosted ? "Perfect timing! " : "") + "Prank during \"" + bestEvent.Title + "\": stock damage x" + best.ToString("0.#") + "!",
+            Add((bestBoosted ? Loc.T("Perfect timing!") + " " : "") + Loc.F("Prank during \"{0}\": stock damage x{1}!", bestEvent.Title, best.ToString("0.#")),
                 new Color(0.5f, 1f, 0.6f), true);
         }
 
-        // ---------- расписание ----------
+        // ---------- schedule ----------
 
         private void GenerateDay()
         {
@@ -159,7 +162,7 @@ namespace CorporateMeltdown.Core
                 if (EventVenue.Find(tpl.venue) != null) available.Add(tpl);
             if (available.Count == 0) return;
 
-            // Время начала: между 10:30 и 16:30, с зазором не меньше 90 минут.
+            // Start time: between 10:30 and 16:30, at least 90 minutes apart.
             var starts = new List<float>();
             for (int attempt = 0; attempt < 60 && starts.Count < count; attempt++)
             {
@@ -171,7 +174,7 @@ namespace CorporateMeltdown.Core
             }
             starts.Sort();
 
-            // Шаблоны: сначала перемешанный набор без повторов, дальше с повторами.
+            // Templates: a shuffled set without repeats first, then with repeats.
             var order = new List<NewsTemplate>();
             while (order.Count < starts.Count)
             {
@@ -220,15 +223,15 @@ namespace CorporateMeltdown.Core
                 if (!ev.announced && t >= ev.announceAt)
                 {
                     ev.announced = true;
-                    string text = at + " - " + ev.Title + ". " + ev.template.description;
-                    if (ev.template.boosted.Length > 0) text += " Stock damage x" + ev.multiplier.ToString("0.#") + ". Hint: " + ev.template.boostedHint + ".";
+                    string text = at + " - " + ev.Title + ". " + Loc.T(ev.template.description);
+                    if (ev.template.boosted.Length > 0) text += " " + Loc.F("Stock damage x{0}. Hint: {1}.", ev.multiplier.ToString("0.#"), Loc.T(ev.template.boostedHint));
                     Add(text, new Color(1f, 0.85f, 0.4f), ev.Important);
                 }
 
                 if (ev.template.leadMinutes > 0f && !ev.prepAnnounced && t >= ev.prepStart && t < ev.start)
                 {
                     ev.prepAnnounced = true;
-                    Add("Prep window for \"" + ev.Title + "\" is open: " + ev.template.boostedHint + " for x" + ev.multiplier.ToString("0.#") + ".",
+                    Add(Loc.F("Prep window for \"{0}\" is open: {1} for x{2}.", ev.Title, Loc.T(ev.template.boostedHint), ev.multiplier.ToString("0.#")),
                         new Color(0.7f, 0.9f, 1f), false);
                 }
 
@@ -241,13 +244,13 @@ namespace CorporateMeltdown.Core
                 if (!ev.reminded && t >= ev.start - 10f && t < ev.start)
                 {
                     ev.reminded = true;
-                    Add(ev.Title + " starts in 10 minutes.", new Color(0.85f, 0.9f, 1f), false);
+                    Add(Loc.F("{0} starts in 10 minutes.", ev.Title), new Color(0.85f, 0.9f, 1f), false);
                 }
 
                 if (!ev.started && t >= ev.start)
                 {
                     ev.started = true;
-                    Add(ev.Title + " is on! Stock damage x" + ev.multiplier.ToString("0.#") + " until " + GameClock.Format(ev.end) + ".",
+                    Add(Loc.F("{0} is on! Stock damage x{1} until {2}.", ev.Title, ev.multiplier.ToString("0.#"), GameClock.Format(ev.end)),
                         new Color(1f, 0.7f, 0.35f), true);
                 }
 
@@ -255,7 +258,7 @@ namespace CorporateMeltdown.Core
                 {
                     ev.ended = true;
                     EndGathering();
-                    Add(ev.Title + " is over.", new Color(0.75f, 0.78f, 0.85f), false);
+                    Add(Loc.F("{0} is over.", ev.Title), new Color(0.75f, 0.78f, 0.85f), false);
                 }
             }
 
@@ -264,11 +267,11 @@ namespace CorporateMeltdown.Core
             if (t >= nextFlavor)
             {
                 nextFlavor = t + UnityEngine.Random.Range(50f, 90f);
-                Add(NewsLibrary.Flavor[UnityEngine.Random.Range(0, NewsLibrary.Flavor.Length)], new Color(0.78f, 0.82f, 0.9f), false);
+                Add(Loc.T(NewsLibrary.Flavor[UnityEngine.Random.Range(0, NewsLibrary.Flavor.Length)]), new Color(0.78f, 0.82f, 0.9f), false);
             }
         }
 
-        /// <summary>Активное событие (идёт сейчас) или null.</summary>
+        /// <summary>The event that is going on now, or null.</summary>
         public NewsEvent ActiveEvent
         {
             get
@@ -280,7 +283,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        /// <summary>Ближайшее событие, которое ещё не закончилось.</summary>
+        /// <summary>The nearest event that has not ended yet.</summary>
         public NewsEvent NextEvent
         {
             get
@@ -291,7 +294,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- сотрудники ----------
+        // ---------- staff ----------
 
         private static List<NpcController> Roster()
         {
@@ -312,7 +315,7 @@ namespace CorporateMeltdown.Core
                 {
                     case NpcRole.Boss: bosses.Add(n); break;
                     case NpcRole.Guard: break;
-                    case NpcRole.Driver: break; // погрузчик на встречи не ездит
+                    case NpcRole.Driver: break; // the forklift does not go to meetings
                     case NpcRole.Secretary:
                         if (ev.template.attendees == AttendeeRule.Everyone) others.Add(n);
                         break;
@@ -356,7 +359,7 @@ namespace CorporateMeltdown.Core
 
         private void OnNightFell()
         {
-            Add("Working day is over. Staff go home, and security starts its night patrol.", new Color(0.6f, 0.7f, 1f), true);
+            Add(Loc.T("Working day is over. Staff go home, and security starts its night patrol."), new Color(0.6f, 0.7f, 1f), true);
             foreach (NewsEvent ev in today) ev.ended = true;
             EndGathering();
 
@@ -377,7 +380,7 @@ namespace CorporateMeltdown.Core
         private void OnMorning()
         {
             GenerateDay();
-            Add("Good morning! Day " + clock.Day + " begins. " + today.Count + " event(s) planned today.", new Color(1f, 0.9f, 0.55f), true);
+            Add(Loc.F("Good morning! Day {0} begins. {1} event(s) planned today.", clock.Day, today.Count), new Color(1f, 0.9f, 0.55f), true);
             nextFlavor = clock.Absolute + UnityEngine.Random.Range(30f, 60f);
 
             foreach (NpcController n in Roster())
@@ -393,9 +396,9 @@ namespace CorporateMeltdown.Core
             if (n != null) n.ReturnToWork();
         }
 
-        // ---------- лента ----------
+        // ---------- belt ----------
 
-        /// <summary>Новость от других систем (например, письмо «от босса»).</summary>
+        /// <summary>News from other systems (for example, an email "from the boss").</summary>
         public void Post(string text, Color color, bool important)
         {
             Add(text, color, important);
@@ -419,7 +422,7 @@ namespace CorporateMeltdown.Core
             if (ItemAdded != null) ItemAdded(item);
         }
 
-        // ---------- освещение ----------
+        // ---------- lighting ----------
 
         private void UpdateLight()
         {

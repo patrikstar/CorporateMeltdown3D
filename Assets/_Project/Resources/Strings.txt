@@ -1,0 +1,1026 @@
+# en	uk	pl	es. Key: the exact English phrase from code, an asset or a scene. Line break: \n. Keep the placeholders {0}, {1}.
+# Menu, pause, HUD
+PLAY	ГРАТИ	GRAJ	JUGAR
+COMPANIES	КОМПАНІЇ	FIRMY	EMPRESAS
+TUTORIAL	НАВЧАННЯ	SAMOUCZEK	TUTORIAL
+Prank the office. Crash the stock. Don't get caught.	Розіграй офіс. Обвали акції. Не попадись.	Rób psikusy. Zbij kurs akcji. Nie daj się złapać.	Haz bromas. Hunde las acciones. Que no te pillen.
+First time? Play starts with a short tutorial.	Вперше тут? Гра почнеться з короткого навчання.	Pierwszy raz? Gra zacznie się od krótkiego samouczka.	¿Primera vez? El juego empieza con un tutorial corto.
+< BACK	< НАЗАД	< WSTECZ	< ATRÁS
+LOCKED	ЗАКРИТО	ZABLOKOWANE	BLOQUEADO
+DONE	ГОТОВО	GOTOWE	LISTO
+NEW	НОВЕ	NOWE	NUEVO
+DIFFICULTY	СКЛАДНІСТЬ	TRUDNOŚĆ	DIFICULTAD
+PLAY AGAIN	ГРАТИ ЩЕ РАЗ	GRAJ PONOWNIE	JUGAR OTRA VEZ
+Complete {0} first	Спершу пройди: {0}	Najpierw ukończ: {0}	Primero completa: {0}
+Back to the menu?	Повернутися в меню?	Wrócić do menu?	¿Volver al menú?
+Leave the level?	Вийти з рівня?	Opuścić poziom?	¿Salir del nivel?
+You will go back to the main menu.	Ти повернешся в головне меню.	Wrócisz do menu głównego.	Volverás al menú principal.
+You will go back to the main menu. Progress in this level will be lost.	Ти повернешся в головне меню. Прогрес на цьому рівні буде втрачено.	Wrócisz do menu głównego. Postęp na tym poziomie przepadnie.	Volverás al menú principal. Perderás el progreso de este nivel.
+STAY	ЗАЛИШИТИСЬ	ZOSTAŃ	QUEDARSE
+LEAVE	ВИЙТИ	WYJDŹ	SALIR
+Security is now on patrol!	Охорона вийшла на патруль!	Ochrona rusza na patrol!	¡Seguridad ya está patrullando!
+CAUGHT!	СПІЙМАНО!	WPADKA!	¡TE PILLARON!
+tap to retry	торкнись, щоб спробувати ще раз	dotknij, aby spróbować ponownie	toca para reintentar
+GAME OVER	ГРУ ЗАКІНЧЕНО	KONIEC GRY	FIN DEL JUEGO
+tap to restart	торкнись, щоб почати спочатку	dotknij, aby zacząć od nowa	toca para empezar de nuevo
+YOU ESCAPED!	ВТЕЧА ВДАЛАСЯ!	UCIECZKA UDANA!	¡HAS ESCAPADO!
+tap to go home	торкнись, щоб піти додому	dotknij, aby wrócić do domu	toca para ir a casa
+tap to play again	торкнись, щоб зіграти ще раз	dotknij, aby zagrać ponownie	toca para jugar otra vez
+
+# Clock and news
+Day {0}	День {0}	Dzień {0}	Día {0}
+NIGHT	НІЧ	NOC	NOCHE
+NEWS	НОВИНИ	WIEŚCI	NOTICIAS
+SKIP TO MORNING	ПРОМОТАТИ ДО РАНКУ	PRZEWIŃ DO RANA	SALTAR A LA MAÑANA
+NOW: {0}  x{1}	ЗАРАЗ: {0}  x{1}	TERAZ: {0}  x{1}	AHORA: {0}  x{1}
+NEXT {0}: {1}	ДАЛІ {0}: {1}	DALEJ {0}: {1}	LUEGO {0}: {1}
+Ends {0}	До {0}	Do {0}	Hasta las {0}
+Prep window open: x{0} for key pranks	Час на підготовку: x{0} за ключові витівки	Czas na przygotowania: x{0} za kluczowe psikusy	Hora de preparar: x{0} por bromas clave
+Bonus x{0}	Бонус x{0}	Bonus x{0}	Bonus x{0}
+D{0}	Д{0}	D{0}	D{0}
+Welcome to work! Check the news for today's schedule.	Вітаємо на роботі! Розклад на сьогодні шукай у новинах.	Witaj w pracy! Plan dnia znajdziesz w wieściach.	¡Hola y a trabajar! Mira el horario de hoy en las noticias.
+Perfect timing!	Ідеальний момент!	Idealny moment!	¡Momento perfecto!
+Prank during "{0}": stock damage x{1}!	Витівка під час події "{0}": удар по акціях x{1}!	Psikus podczas wydarzenia "{0}": cios w akcje x{1}!	Broma durante "{0}": ¡daño a las acciones x{1}!
+Stock damage x{0}. Hint: {1}.	Удар по акціях x{0}. Підказка: {1}.	Cios w akcje x{0}. Podpowiedź: {1}.	Daño a las acciones x{0}. Pista: {1}.
+Prep window for "{0}" is open: {1} for x{2}.	Час готуватися до події "{0}": {1}. Множник x{2}.	Czas przygotować się do wydarzenia "{0}": {1}. Mnożnik x{2}.	Hora de preparar "{0}": {1}. Multiplicador x{2}.
+{0} starts in 10 minutes.	{0}: початок за 10 хвилин.	{0}: start za 10 minut.	{0}: empieza en 10 minutos.
+{0} is on! Stock damage x{1} until {2}.	{0}: почалося! Удар по акціях x{1} до {2}.	{0}: zaczęło się! Cios w akcje x{1} do {2}.	{0}: ¡ya empezó! Daño a las acciones x{1} hasta las {2}.
+{0} is over.	{0}: усе закінчилося.	{0}: już po wszystkim.	{0}: se acabó.
+Working day is over. Staff go home, and security starts its night patrol.	Робочий день закінчено. Працівники йдуть додому, а охорона починає нічний патруль.	Koniec dnia pracy. Pracownicy idą do domu, a ochrona zaczyna nocny patrol.	Fin de la jornada. El personal se va a casa y seguridad empieza la ronda nocturna.
+Good morning! Day {0} begins. {1} event(s) planned today.	Доброго ранку! Починається день {0}. Подій на сьогодні: {1}.	Dzień dobry! Zaczyna się dzień {0}. Wydarzenia na dziś: {1}.	¡Buenos días! Empieza el día {0}. Eventos para hoy: {1}.
+
+# Company events: name, description, hint, lines
+Board meeting	Засідання правління	Posiedzenie zarządu	Junta directiva
+The boss and a few staff gather in the conference room.	Бос і кілька працівників збираються в переговорній.	Szef i kilku pracowników zbiera się w sali konferencyjnej.	El jefe y algunos empleados se reúnen en la sala de juntas.
+Hack or copy a PC before it starts, or swap the slides	Зламай чи скопіюй ПК до початку або підміни слайди	Zhakuj lub skopiuj PC przed startem albo podmień slajdy	Hackea o copia un PC antes de que empiece, o cambia las diapositivas
+Let's circle back to synergy.	Повернімося до синергії.	Wróćmy do synergii.	Volvamos al tema de la sinergia.
+Who approved this budget?!	Хто затвердив цей бюджет?!	Kto zatwierdził ten budżet?!	¡¿Quién aprobó este presupuesto?!
+Next slide, please.	Наступний слайд, будь ласка.	Następny slajd, proszę.	Siguiente diapositiva, por favor.
+We need to do more with less.	Треба робити більше меншими силами.	Musimy robić więcej za mniej.	Hay que hacer más con menos.
+Can we take this offline?	Може, обговоримо це окремо?	Możemy to omówić na boku?	¿Lo vemos después, aparte?
+I have a hard stop soon.	Мені скоро треба бігти.	Zaraz muszę lecieć.	Tengo que irme en un rato.
+Per my last email...	Як було в моєму листі...	Jak w moim ostatnim mailu...	Como decía en mi último correo...
+Great point, boss.	Чудова думка, босе.	Świetna uwaga, szefie.	Muy bien dicho, jefe.
+Sorry, I was on mute.	Вибачте, у мене був вимкнений звук.	Przepraszam, mikrofon był wyciszony.	Perdón, estaba en silencio.
+Is this on the agenda?	А це є в порядку денному?	Czy to jest w agendzie?	¿Esto está en el orden del día?
+Put that in the minutes!	Занесіть це до протоколу!	Zapiszcie to w protokole!	¡Que conste en acta!
+Investor presentation	Презентація для інвесторів	Prezentacja dla inwestorów	Presentación a inversores
+Everyone is called to present the quarter to investors.	Усіх кличуть показувати інвесторам квартальні результати.	Wszyscy mają pokazać inwestorom wyniki kwartału.	Llaman a todos para presentar el trimestre a los inversores.
+Swapped slides, a fire alarm or a hacked PC are worth the most	Найцінніше: підмінені слайди, пожежна тривога чи зламаний ПК	Najwięcej dają podmienione slajdy, alarm pożarowy i zhakowany PC	Lo que más vale: diapositivas cambiadas, alarma de incendios o un PC hackeado
+This line goes up. Trust me.	Ця лінія йде вгору. Повірте мені.	Ta linia idzie w górę. Zaufajcie mi.	Esta línea sube. Confíen en mí.
+We are disrupting disruption!	Ми революціонізуємо революцію!	Rewolucjonizujemy rewolucję!	¡Estamos revolucionando la revolución!
+Ignore the red numbers.	Не зважайте на червоні цифри.	Czerwone liczby proszę zignorować.	Ignoren los números rojos.
+Our growth is mostly emotional.	Наше зростання переважно емоційне.	Nasz wzrost jest głównie emocjonalny.	Nuestro crecimiento es sobre todo emocional.
+Smile at the investors!	Усміхайтеся інвесторам!	Uśmiech do inwestorów!	¡Sonrían a los inversores!
+Who made this chart?	Хто малював цей графік?	Kto zrobił ten wykres?	¿Quién hizo este gráfico?
+Is that number real?	Ця цифра справжня?	Ta liczba jest prawdziwa?	¿Ese número es real?
+Very innovative.	Дуже інноваційно.	Bardzo innowacyjne.	Muy innovador.
+Not in front of the investors!	Тільки не перед інвесторами!	Nie przy inwestorach!	¡Delante de los inversores no!
+It's part of the demo!	Це частина демонстрації!	To część prezentacji!	¡Es parte de la demo!
+Charity bake sale	Благодійний ярмарок випічки	Charytatywny kiermasz ciast	Venta benéfica de pasteles
+Staff gather in the kitchen for cake and coffee.	Працівники збираються на кухні на торт і каву.	Pracownicy zbierają się w kuchni na ciasto i kawę.	El personal se reúne en la cocina para tomar tarta y café.
+Spoil the coffee or wet the floor	Зіпсуй каву або намочи підлогу	Zepsuj kawę albo zmocz podłogę	Estropea el café o moja el suelo
+Who baked this?	Хто це спік?	Kto to upiekł?	¿Quién horneó esto?
+Is it gluten-free?	Це без глютену?	Czy to bez glutenu?	¿Es sin gluten?
+It's for charity, take two!	Це на благодійність, беріть два!	To na cele dobroczynne, weź dwa!	Es por caridad, ¡toma dos!
+I'm only here for the cake.	Я тут лише заради торта.	Jestem tu tylko dla ciasta.	Solo vine por la tarta.
+Best meeting of the week.	Найкраща зустріч тижня.	Najlepsze spotkanie tygodnia.	La mejor reunión de la semana.
+Save the cake!	Рятуйте торт!	Ratujcie ciasto!	¡Salven la tarta!
+Not the muffins!	Тільки не кекси!	Tylko nie babeczki!	¡Las magdalenas no!
+All-hands announcement	Загальні збори	Zebranie całej firmy	Anuncio general
+The boss makes an announcement and everyone listens.	Бос робить оголошення, і всі слухають.	Szef coś ogłasza, a wszyscy słuchają.	El jefe hace un anuncio y todos escuchan.
+Everyone is on their feet: slips hurt more	Усі на ногах: падіння б'ють болючіше	Wszyscy stoją: upadki bolą bardziej	Todos están de pie: los resbalones duelen más
+We are a family here!	Ми тут одна родина!	Jesteśmy tu rodziną!	¡Aquí somos una familia!
+No bonuses. But pizza!	Премій не буде. Зате піца!	Premii nie będzie. Ale jest pizza!	No hay bonus. ¡Pero hay pizza!
+Exciting changes are coming!	На нас чекають захопливі зміни!	Nadchodzą ekscytujące zmiany!	¡Vienen cambios emocionantes!
+Weekends are a mindset.	Вихідні - це стан душі.	Weekend to stan umysłu.	El fin de semana es una actitud.
+Are we getting fired?	Нас звільняють?	Zwalniają nas?	¿Nos van a despedir?
+Did he say pizza?	Він сказав "піца"?	Powiedział "pizza"?	¿Ha dicho pizza?
+Could've been an email.	Можна було просто написати листа.	Wystarczyłby mail.	Podría haber sido un correo.
+I should update my resume.	Час оновити резюме.	Czas odświeżyć CV.	Debería actualizar mi currículum.
+Is that one of the changes?	Це одна з тих змін?	To jedna z tych zmian?	¿Ese es uno de los cambios?
+Now that's an announcement!	Оце так оголошення!	To dopiero ogłoszenie!	¡Eso sí que es un anuncio!
+Safety inspection	Перевірка безпеки	Kontrola BHP	Inspección de seguridad
+The boss shows an inspector how safe the loading dock is.	Бос показує інспектору, як безпечно на рампі.	Szef pokazuje inspektorowi, jak bezpieczna jest rampa.	El jefe le enseña a un inspector lo seguro que es el muelle de carga.
+Falling boxes, flying pallets or a stolen forklift look terrible	Коробки, що падають, летючі палети й викрадений навантажувач мають жахливий вигляд	Spadające pudła, latające palety i skradziony wózek wyglądają fatalnie	Cajas que caen, palés voladores o una carretilla robada quedan fatal
+Zero accidents this week. So far.	Цього тижня жодної аварії. Поки що.	W tym tygodniu zero wypadków. Na razie.	Cero accidentes esta semana. De momento.
+That dent was always there.	Ця вм'ятина тут була завжди.	To wgniecenie było tu zawsze.	Esa abolladura siempre estuvo ahí.
+Every box is perfectly stable.	Кожна коробка стоїть надійно.	Każde pudło stoi stabilnie.	Cada caja está perfectamente estable.
+Safety is our middle name.	Безпека - наше друге ім'я.	Bezpieczeństwo to nasze drugie imię.	Seguridad es nuestro segundo nombre.
+Where's my hard hat?	Де моя каска?	Gdzie mój kask?	¿Dónde está mi casco?
+Nobody touch anything!	Нічого не чіпайте!	Niech nikt niczego nie dotyka!	¡Que nadie toque nada!
+Is the inspector writing that down?	Інспектор це записує?	Inspektor to zapisuje?	¿El inspector está apuntando eso?
+Those boxes look wobbly.	Ці коробки якісь хиткі.	Te pudła jakoś się chwieją.	Esas cajas se tambalean.
+Don't write that down!	Не записуйте це!	Proszę tego nie zapisywać!	¡No apunte eso!
+That never happens here!	У нас такого ніколи не буває!	U nas to się nigdy nie zdarza!	¡Eso aquí nunca pasa!
+Live telethon	Телемарафон наживо	Telemaraton na żywo	Teletón en directo
+The boss and the crew gather in the studio to ask viewers for money.	Бос і команда збираються в студії просити в глядачів гроші.	Szef i ekipa zbierają się w studiu, żeby prosić widzów o pieniądze.	El jefe y el equipo se reúnen en el estudio para pedir dinero a la audiencia.
+Anything that breaks in the studio is worth the most	Найцінніше те, що зламається у студії	Najwięcej daje to, co zepsuje się w studiu	Lo que más vale es lo que se rompa en el estudio
+Call now! Operators are bored!	Телефонуйте! Оператори нудьгують!	Dzwońcie! Operatorzy się nudzą!	¡Llamen ya! ¡Los operadores se aburren!
+Every dollar buys me... us a camera.	За кожен долар я куплю... ми купимо камеру.	Za każdego dolara kupię... kupimy kamerę.	Con cada dólar me compro... compramos una cámara.
+Smile, we're live!	Усміхніться, ми в ефірі!	Uśmiech, jesteśmy na żywo!	¡Sonrían, estamos en directo!
+We do it for the viewers. And the yacht.	Ми робимо це для глядачів. І для яхти.	Robimy to dla widzów. I dla jachtu.	Lo hacemos por la audiencia. Y por el yate.
+Is my mic on?	Мій мікрофон увімкнено?	Mój mikrofon działa?	¿Mi micro está encendido?
+Which camera do I look at?	У яку камеру дивитися?	W którą kamerę patrzeć?	¿A qué cámara miro?
+The phones are so quiet.	Телефони такі тихі.	Telefony jakoś milczą.	Qué callados están los teléfonos.
+Hi, mom!	Мамо, привіт!	Cześć, mamo!	¡Hola, mamá!
+Go to commercial!	Рекламу! Швидко!	Dajcie reklamy!	¡A publicidad!
+Did that go out live?!	Це пішло в ефір?!	To poszło na żywo?!	¡¿Eso salió en directo?!
+First flight ceremony	Церемонія першого рейсу	Uroczystość pierwszego lotu	Ceremonia del primer vuelo
+The boss opens a new route at Gate B and everyone has to clap.	Бос відкриває новий маршрут біля виходу B, і всі мусять плескати.	Szef otwiera nową trasę przy bramce B i wszyscy muszą klaskać.	El jefe inaugura una ruta en la puerta B y todos tienen que aplaudir.
+A crowd in the open hall and a tug with the keys in it	Натовп посеред зали і тягач із ключами в замку	Tłum na środku hali i ciągnik z kluczykami w środku	Una multitud en pleno vestíbulo y un tractor con las llaves puestas
+We are only three hours late!	Ми запізнюємося лише на три години!	Spóźniamy się tylko trzy godziny!	¡Solo llevamos tres horas de retraso!
+Legroom is a state of mind.	Місце для ніг - це стан душі.	Miejsce na nogi to stan umysłu.	El espacio para las piernas es un estado mental.
+The wings are included in the price!	Крила входять у вартість!	Skrzydła są wliczone w cenę!	¡Las alas van incluidas en el precio!
+Please clap. It is in your contract.	Плескайте, будь ласка. Це є у вашому контракті.	Proszę klaskać. Macie to w umowie.	Aplaudan, por favor. Está en su contrato.
+Is that the whole plane?	Це весь літак?	To jest cały samolot?	¿Ese es el avión entero?
+Do we get free peanuts?	А горішки безкоштовні?	Będą darmowe orzeszki?	¿Nos dan cacahuetes gratis?
+Who cuts the ribbon?	Хто перерізає стрічку?	Kto przecina wstęgę?	¿Quién corta la cinta?
+I hear an engine.	Чую двигун.	Słyszę silnik.	Oigo un motor.
+Is this covered by insurance?	Страховка це покриває?	Ubezpieczenie to obejmuje?	¿Esto lo cubre el seguro?
+My flight insurance!	Моя страховка на політ!	Moje ubezpieczenie lotu!	¡Mi seguro de vuelo!
+Is everyone here?	Усі тут?	Są wszyscy?	¿Estamos todos?
+When do we start?	Коли починаємо?	Kiedy zaczynamy?	¿Cuándo empezamos?
+Did you read the invite?	А хтось читав запрошення?	Ktoś czytał zaproszenie?	¿Alguien leyó la invitación?
+I left my soup in the microwave.	У мене суп у мікрохвильовці.	Mam zupę w mikrofalówce.	Dejé la sopa en el microondas.
+Reminder: the printer is not a toy.	Нагадування: принтер - не іграшка.	Przypomnienie: drukarka to nie zabawka.	Recordatorio: la impresora no es un juguete.
+IT: please stop using 'password123'.	ІТ-відділ: будь ласка, досить пароля 'password123'.	IT: prosimy przestać używać hasła 'password123'.	Informática: dejen de usar 'password123', por favor.
+Someone keeps taking food from the fridge. Again.	Хтось знову краде їжу з холодильника.	Ktoś znowu podkrada jedzenie z lodówki.	Alguien roba comida de la nevera. Otra vez.
+HR: the new motivational poster is in the hallway.	Кадри: новий мотиваційний плакат висить у коридорі.	Kadry: nowy plakat motywacyjny wisi na korytarzu.	RR. HH.: el nuevo póster motivador está en el pasillo.
+Rumor: the CEO bought a third yacht.	Чутки: гендиректор купив третю яхту.	Plotka: prezes kupił trzeci jacht.	Rumor: el director general se compró un tercer yate.
+Cleaning crew: mind the wet floors.	Прибиральники: обережно, мокра підлога.	Ekipa sprzątająca: uwaga, mokre podłogi.	Limpieza: cuidado con los suelos mojados.
+The coffee machine has been refilled. Cheers!	Кавоварку заправлено. Смачного!	Ekspres do kawy uzupełniony. Smacznego!	La máquina de café está llena. ¡Salud!
+Market watch: analysts are 'cautiously optimistic'.	Ринок: аналітики "обережно оптимістичні".	Giełda: analitycy są "ostrożnie optymistyczni".	Mercado: los analistas son "cautamente optimistas".
+Facilities: the elevator is still 'temporarily' out of order.	Техслужба: ліфт досі "тимчасово" не працює.	Administracja: winda nadal "chwilowo" nie działa.	Mantenimiento: el ascensor sigue "temporalmente" averiado.
+
+# Terminal
+Uploading... {0}%	Завантаження... {0}%	Wgrywanie... {0}%	Subiendo... {0}%
+Get ready...	Приготуйся...	Przygotuj się...	Prepárate...
+Watch the sequence	Запам'ятай послідовність	Zapamiętaj kolejność	Mira la secuencia
+Repeat it: {0} / {1}	Повтори: {0} / {1}	Powtórz: {0} / {1}	Repítela: {0} / {1}
+Wrong! Watch again	Неправильно! Дивись ще раз	Źle! Patrz jeszcze raz	¡Mal! Mira otra vez
+Good! Next round	Добре! Наступний раунд	Dobrze! Następna runda	¡Bien! Siguiente ronda
+CANCEL	СКАСУВАТИ	ANULUJ	CANCELAR
+Mistakes left: {0}	Залишилось помилок: {0}	Pozostało błędów: {0}	Errores restantes: {0}
+ACCESS GRANTED	ДОСТУП ДОЗВОЛЕНО	DOSTĘP PRZYZNANY	ACCESO CONCEDIDO
+ACCESS DENIED	ДОСТУП ЗАБОРОНЕНО	ODMOWA DOSTĘPU	ACCESO DENEGADO
+VIRUS UPLOADED	ВІРУС ЗАВАНТАЖЕНО	WIRUS WGRANY	VIRUS SUBIDO
+BUILDING A VIRUS	СТВОРЮЄМО ВІРУС	TWORZENIE WIRUSA	CREANDO UN VIRUS
+UPLOADING VIRUS	ЗАВАНТАЖУЄМО ВІРУС	WGRYWANIE WIRUSA	SUBIENDO EL VIRUS
+COPYING DATA	КОПІЮЄМО ДАНІ	KOPIOWANIE DANYCH	COPIANDO DATOS
+SWAPPING LABELS	МІНЯЄМО ЕТИКЕТКИ	PODMIANA ETYKIET	CAMBIANDO ETIQUETAS
+LABELS SWAPPED	ЕТИКЕТКИ ПІДМІНЕНО	ETYKIETY PODMIENIONE	ETIQUETAS CAMBIADAS
+SWAPPING SLIDES	МІНЯЄМО СЛАЙДИ	PODMIANA SLAJDÓW	CAMBIANDO DIAPOSITIVAS
+MEMES ARE READY	МЕМИ ГОТОВІ	MEMY GOTOWE	MEMES LISTOS
+
+# Apartment, plan, gear, wardrobe
+No plan available for this office yet	Плану цього офісу поки немає	Nie ma jeszcze planu tego biura	Aún no hay plano de esta oficina
+OFFICE PLAN: {0}	ПЛАН ОФІСУ: {0}	PLAN BIURA: {0}	PLANO: {0}
+OFFICE PLAN	ПЛАН ОФІСУ	PLAN BIURA	PLANO DE LA OFICINA
+CLOSE	ЗАКРИТИ	ZAMKNIJ	CERRAR
+Tap an item on the plan or in the list to read about it.	Торкнись об'єкта на плані чи у списку, щоб прочитати про нього.	Dotknij elementu na planie lub liście, aby o nim przeczytać.	Toca un elemento del plano o de la lista para leer sobre él.
+TOMORROW'S JOB	РОБОТА НА ЗАВТРА	ZADANIE NA JUTRO	TRABAJO DE MAÑANA
+No job selected	Роботу не вибрано	Nie wybrano zadania	Sin trabajo elegido
+No job selected. Pick a company in the main menu.	Роботу не вибрано. Вибери компанію в головному меню.	Nie wybrano zadania. Wybierz firmę w menu głównym.	Sin trabajo elegido. Elige una empresa en el menú principal.
+Dressed for it: {0}	Костюм саме для цього: {0}	Strój w sam raz: {0}	Atuendo perfecto: {0}
+Outfit in the wardrobe: {0}	Костюм у гардеробі: {0}	Strój w szafie: {0}	Atuendo en el armario: {0}
+{0}: new outfit!	{0}: новий костюм!	{0}: nowy strój!	{0}: ¡atuendo nuevo!
+Tap the door when you are ready to go	Торкнись дверей, коли будеш напоготові	Dotknij drzwi, gdy zechcesz wyjść	Toca la puerta cuando quieras salir
+Office plan: coming soon	План офісу: скоро буде	Plan biura: już wkrótce	Plano de la oficina: próximamente
+Wardrobe: coming soon	Гардероб: скоро буде	Szafa: już wkrótce	Armario: próximamente
+Gear closet: coming soon	Спорядження: скоро буде	Sprzęt: już wkrótce	Equipo: próximamente
+GEAR CLOSET	СПОРЯДЖЕННЯ	SPRZĘT	EQUIPO
+WARDROBE	ГАРДЕРОБ	SZAFA	ARMARIO
+WARDROBE: OUTFITS	ГАРДЕРОБ: КОСТЮМИ	SZAFA: STROJE	ARMARIO: ATUENDOS
+DOOR: GO TO WORK	ДВЕРІ: НА РОБОТУ	DRZWI: DO PRACY	PUERTA: IR AL TRABAJO
+COMPUTER: BUILD VIRUS	КОМП'ЮТЕР: СТВОРИТИ ВІРУС	KOMPUTER: STWÓRZ WIRUSA	ORDENADOR: CREAR VIRUS
+Your bag is full. Remove an item first.	Сумка повна. Спершу щось виклади.	Torba jest pełna. Najpierw coś wyjmij.	La bolsa está llena. Saca algo primero.
+Pick what to take to work: {0} / {1} slots used	Вибери, що взяти на роботу: зайнято {0} / {1}	Wybierz, co zabrać do pracy: zajęte {0} / {1}	Elige qué llevar al trabajo: {0} / {1} huecos usados
+IN BAG	У СУМЦІ	W TORBIE	EN LA BOLSA
+TAKE	ВЗЯТИ	WEŹ	LLEVAR
+The drive case is full ({0}). Use one at work first.	Футляр для флешок повний ({0}). Спершу використай одну на роботі.	Etui na pendrive'y jest pełne ({0}). Najpierw zużyj jeden w pracy.	El estuche de memorias está lleno ({0}). Usa una en el trabajo primero.
+Virus drive ready! Take it from the gear closet.	Флешка з вірусом готова! Візьми її у шафі зі спорядженням.	Pendrive z wirusem gotowy! Weź go z szafki ze sprzętem.	¡Memoria con virus lista! Cógela del armario de equipo.
+FOR THIS JOB	ДЛЯ ЦІЄЇ РОБОТИ	DO TEGO ZADANIA	PARA ESTE TRABAJO
+WEARING	ВДЯГНЕНО	NOSISZ	PUESTO
+WEAR	ВДЯГНУТИ	ZAŁÓŻ	PONERSE
+Opens with {0}	Відкриється з рівнем: {0}	Otworzy się z poziomem: {0}	Se abre con {0}
+Opens with its company	Відкриється зі своєю компанією	Otworzy się ze swoją firmą	Se abre con su empresa
+Beat {0}	Пройди: {0}	Ukończ: {0}	Supera {0}
+Beat a company	Пройди компанію	Ukończ firmę	Supera una empresa
+Beat {0} companies	Пройди компаній: {0}	Ukończ firmy: {0}	Supera {0} empresas
+Intern	Стажер	Stażysta	Becario
+The classic. Cap and a cheap shirt.	Класика. Кепка й дешева сорочка.	Klasyka. Czapka i tania koszula.	Un clásico. Gorra y camisa barata.
+Janitor	Прибиральник	Sprzątacz	Conserje
+Nobody looks at the cleaner. Anywhere.	На прибиральника ніде не дивляться.	Na sprzątacza nikt nie patrzy.	Nadie mira al de la limpieza.
+IT Guy	Айтішник	Informatyk	Informático
+Hoodie, glasses, zero social skills.	Худі, окуляри, нуль спілкування.	Bluza, okulary, zero towarzyskości.	Sudadera, gafas y cero don de gentes.
+Loader	Вантажник	Magazynier	Mozo
+Hi-vis shirt and a hard hat.	Яскрава сорочка й каска.	Koszula odblaskowa i kask.	Camisa reflectante y casco.
+TV Anchor	Телеведучий	Prezenter	Presentador
+Navy suit, perfect hair, zero facts.	Синій костюм, зачіска, нуль фактів.	Garnitur, fryzura, zero faktów.	Traje azul, pelazo y cero datos.
+Pilot	Пілот	Pilot	Piloto
+Everyone trusts the captain's cap.	Кашкету капітана вірять усі.	Czapce kapitana ufa każdy.	Todos confían en la gorra del capitán.
+Executive	Директор	Dyrektor	Ejecutivo
+Red tie. Must be from head office.	Червона краватка. Мабуть, із головного.	Czerwony krawat. Pewnie z centrali.	Corbata roja. Será de la central.
+Party Clown	Клоун	Klaun	Payaso
+Bright wig. Maximum chaos.	Яскрава перука. Максимум хаосу.	Jaskrawa peruka. Maksimum chaosu.	Peluca chillona. Caos máximo.
+{0}: one of their own. Guards see you only up close.	{0}: тут це свій. Охорона помітить тебе лише зблизька.	{0}: tu to swój. Ochrona zauważy cię tylko z bliska.	{0}: aquí es uno de los suyos. Los guardias solo te ven de cerca.
+{0}: people look past you. Guards see a bit less far.	{0}: на тебе не зважають. Охорона бачить трохи ближче.	{0}: nikt nie zwraca uwagi. Ochrona widzi trochę bliżej.	{0}: nadie se fija en ti. Los guardias ven un poco menos lejos.
+{0}: out of place here. Guards spot you from farther away.	{0}: тут це чужий. Охорона помітить тебе здалеку.	{0}: nie pasuje tutaj. Ochrona zauważy cię z większej odległości.	{0}: aquí no encaja. Los guardias te ven desde más lejos.
+{0}: impossible to miss. Guards spot you from very far.	{0}: не помітити неможливо. Охорона бачить тебе дуже здалеку.	{0}: nie da się przeoczyć. Ochrona widzi cię z bardzo daleka.	{0}: imposible no verlo. Los guardias te ven desde muy lejos.
+{0}: nobody special. Guards see you as usual.	{0}: нічого особливого. Охорона бачить тебе як завжди.	{0}: nikt ważny. Ochrona widzi cię jak zwykle.	{0}: nadie especial. Los guardias te ven como siempre.
+
+# Costume lines
+The Wi-Fi is down again!	Знову немає Wi-Fi!	Wi-Fi znowu padło!	¡Otra vez no hay wifi!
+I already turned it off and on.	Вимкнути й увімкнути вже пробували.	Wyłączanie i włączanie już było.	Ya probé a apagarlo y encenderlo.
+You're a wizard!	Ти чарівник!	Jesteś czarodziejem!	¡Eres un mago!
+Can you fix my laptop after lunch?	Полагодиш мій ноутбук після обіду?	Naprawisz mi laptopa po obiedzie?	¿Me arreglas el portátil después de comer?
+Server room's that way.	Серверна он там.	Serwerownia jest tam.	La sala de servidores es por ahí.
+My password is 'password'. Is that bad?	Мій пароль 'password'. Це погано?	Moje hasło to 'password'. To źle?	Mi contraseña es 'password'. ¿Está mal?
+My favourite engineer!	Мій улюблений інженер!	Mój ulubiony inżynier!	¡Mi ingeniero favorito!
+Is the app ready? Looks ready!	Застосунок готовий? Схоже, готовий!	Aplikacja gotowa? Wygląda na gotową!	¿La app está lista? ¡Parece lista!
+Do whatever you need, genius.	Роби все, що треба, генію.	Rób, co trzeba, geniuszu.	Haz lo que necesites, genio.
+IT? Finally!	Айтішник? Нарешті!	Informatyk? Nareszcie!	¿Informática? ¡Por fin!
+Go right in, the printer is waiting.	Заходь, принтер уже чекає.	Wchodź, drukarka już czeka.	Pasa, la impresora te espera.
+Look busy, it's head office!	Вдавайте роботу, це головний офіс!	Udawajcie, że pracujecie, to centrala!	¡Finjan trabajar, es la central!
+Good morning! Great tie!	Доброго ранку! Чудова краватка!	Dzień dobry! Świetny krawat!	¡Buenos días! ¡Qué corbata!
+I was just about to start working.	Я якраз збираюся почати працювати.	Właśnie zaczynam pracować.	Justo iba a empezar a trabajar.
+All quiet today.	Сьогодні все спокійно.	Dziś spokój.	Hoy todo tranquilo.
+Good to see you, boss.	Приємно вас бачити, босе.	Miło widzieć, szefie.	Buenas, jefe.
+After you.	Після вас.	Proszę przodem.	Usted primero.
+Head office! What a surprise!	Головний офіс! Оце несподіванка!	Centrala! Co za niespodzianka!	¡La central! ¡Qué sorpresa!
+The numbers are great, I promise!	Цифри чудові, обіцяю!	Liczby są świetne, obiecuję!	¡Los números van genial, lo prometo!
+Coffee? Golf? Anything?	Кави? Гольф? Ще щось?	Kawa? Golf? Cokolwiek?	¿Café? ¿Golf? ¿Lo que sea?
+Welcome! No need to sign in.	Вітаємо! Вам записуватися не треба.	Witamy! Wpis niepotrzebny.	¡Buenas! No hace falta firmar.
+Mr. Hale will be delighted!	Пан Гейл буде в захваті!	Pan Hale będzie zachwycony!	¡El Sr. Hale estará encantado!
+Morning! Dock three is yours.	Привіт! Третя рампа твоя.	Dzień dobry! Trzecia rampa jest twoja.	¡Buenas! El muelle tres es tuyo.
+Lift with your legs!	Піднімай ногами, не спиною!	Podnoś nogami, nie plecami!	¡Levanta con las piernas!
+Nice hard hat.	Гарна каска.	Fajny kask.	Bonito casco.
+Break in ten?	Перерва за десять хвилин?	Przerwa za dziesięć minut?	¿Descanso en diez minutos?
+Shift started already?	Зміна вже почалася?	Zmiana już się zaczęła?	¿Ya empezó el turno?
+Watch the forklift.	Обережно, навантажувач.	Uwaga na wózek.	Cuidado con la carretilla.
+Carry on.	Працюй далі.	Pracuj dalej.	Sigue, sigue.
+Finally, someone in a hard hat!	Нарешті хтось у касці!	Wreszcie ktoś w kasku!	¡Por fin alguien con casco!
+That's how you dress for work!	Ось як треба вдягатися на роботу!	Tak się ubiera do pracy!	¡Así se viste uno para trabajar!
+Keep those boxes moving!	Не зупиняй коробки!	Pudła mają być w ruchu!	¡Que no paren esas cajas!
+Deliveries on the left.	Доставка ліворуч.	Dostawy po lewej.	Entregas a la izquierda.
+Sign for this one later.	За це розпишешся потім.	Za to podpiszesz później.	Esto lo firmas luego.
+Love your show!	Обожнюю твою передачу!	Uwielbiam twój program!	¡Me encanta tu programa!
+You're on in five!	П'ять хвилин до ефіру!	Wchodzisz za pięć minut!	¡Sales en cinco minutos!
+That hair! How?	Яка зачіска! Як?!	Te włosy! Jak?!	¡Ese pelo! ¿Cómo?
+Can I get an autograph?	Можна автограф?	Mogę prosić o autograf?	¿Me das un autógrafo?
+My mum watches you every night.	Мама дивиться тебе щовечора.	Mama ogląda cię co wieczór.	Mi madre te ve todas las noches.
+Go ahead, star.	Проходь, зірко.	Wchodź, gwiazdo.	Adelante, estrella.
+Big fan.	Я твій фанат.	Wielki fan.	Soy tu fan.
+There's my star!	А ось і моя зірка!	Oto moja gwiazda!	¡Ahí está mi estrella!
+The ratings love you!	Рейтинги тебе обожнюють!	Słupki cię kochają!	¡La audiencia te adora!
+Smile! Always smile!	Усміхайся! Завжди усміхайся!	Uśmiech! Zawsze uśmiech!	¡Sonríe! ¡Siempre sonríe!
+Makeup is ready for you!	Гримерка вже чекає!	Charakteryzacja czeka!	¡Maquillaje te espera!
+You're on the call sheet, go on.	Ти є у списку, проходь.	Jesteś na liście, wchodź.	Estás en la lista, pasa.
+Quiet, please, talent walking!	Тихо, зірка йде!	Cisza, gwiazda idzie!	¡Silencio, pasa la estrella!
+Captain, are we late?	Капітане, ми запізнюємося?	Kapitanie, jesteśmy spóźnieni?	Capitán, ¿vamos tarde?
+Is it going to be bumpy?	А трястиме сильно?	Będzie trzęsło?	¿Habrá turbulencias?
+Safe flight!	М'якої посадки!	Spokojnego lotu!	¡Buen vuelo!
+Finally, a pilot!	Нарешті пілот!	Wreszcie pilot!	¡Por fin un piloto!
+Morning, Captain.	Доброго ранку, капітане.	Dzień dobry, kapitanie.	Buenos días, capitán.
+Crew lane is open.	Прохід для екіпажу відкрито.	Przejście dla załogi otwarte.	El paso de tripulación está abierto.
+Fly safe.	Безпечного польоту.	Bezpiecznego lotu.	Vuele con cuidado.
+Captain! Blame the weather, please!	Капітане! Скажіть, що винна погода!	Kapitanie! Proszę zwalić na pogodę!	¡Capitán! ¡Échele la culpa al clima!
+You do have a plane, right?	Літак у вас є, правда ж?	Samolot jest, prawda?	Avión sí tiene, ¿verdad?
+On time? Don't spoil them!	Вчасно? Не розбещуйте їх!	Punktualnie? Proszę ich nie rozpieszczać!	¿Puntual? ¡No los malacostumbre!
+Crew goes first, Captain.	Екіпаж без черги, капітане.	Załoga bez kolejki, kapitanie.	La tripulación primero, capitán.
+Your plane is somewhere, Captain.	Ваш літак десь тут, капітане.	Samolot gdzieś tu jest, kapitanie.	Su avión está por ahí, capitán.
+No boarding pass needed!	Посадковий не потрібен!	Karta pokładowa niepotrzebna!	¡No necesita tarjeta de embarque!
+You missed a spot.	Отут пляма залишилась.	Tu została plama.	Te dejaste una mancha.
+Careful, it's wet there.	Обережно, там мокро.	Ostrożnie, tam jest mokro.	Cuidado, ahí está mojado.
+Was someone here?	Тут хтось є?	Ktoś tu jest?	¿Había alguien aquí?
+The bin is full.	Смітник повний.	Kosz jest pełny.	La papelera está llena.
+Just the cleaner.	Це лише прибиральник.	To tylko sprzątacz.	Solo es el de la limpieza.
+Mind my boots.	Не замочи мені черевики.	Uważaj na moje buty.	Cuidado con mis botas.
+Don't you have floors to clean?	Хіба підлога вже чиста?	Nie masz podłóg do mycia?	¿No tienes suelos que limpiar?
+This floor could be shinier!	Підлога могла б блищати й краще!	Ta podłoga mogłaby bardziej lśnić!	¡Este suelo podría brillar más!
+Mop faster!	Швидше шваброю!	Szybciej z tym mopem!	¡Friega más rápido!
+The cleaning closet is back there.	Комірчина зі швабрами он там.	Schowek na mopy jest tam.	El cuarto de limpieza está al fondo.
+Wipe your feet!	Витирай ноги!	Wytrzyj buty!	¡Límpiate los pies!
+Whose birthday is it?	У кого день народження?	Kto ma urodziny?	¿De quién es el cumpleaños?
+Ha! Love the wig!	Ха! Класна перука!	Ha! Super peruka!	¡Ja! ¡Me encanta la peluca!
+I'm scared of clowns.	Я боюся клоунів.	Boję się klaunów.	Me dan miedo los payasos.
+Do the balloon thing!	Зроби собачку з кульки!	Zrób coś z balonika!	¡Haz lo de los globos!
+I can see you from space.	Тебе видно з космосу.	Widać cię z kosmosu.	Te veo desde el espacio.
+I've got my eye on you, Bozo.	Я за тобою стежу, клоуне.	Mam cię na oku, klaunie.	Te estoy vigilando, payaso.
+A clown?! We have enough of those!	Клоун?! У нас своїх вистачає!	Klaun?! Mamy dość własnych!	¡¿Un payaso?! ¡Ya tenemos bastantes!
+Who ordered this?!	Хто це замовив?!	Kto to zamówił?!	¡¿Quién ha pedido esto?!
+This is a serious company!	Це серйозна компанія!	To poważna firma!	¡Esta es una empresa seria!
+The party is NOT here!	Свято НЕ тут!	Impreza NIE jest tutaj!	¡La fiesta NO es aquí!
+Do you have an appointment... to juggle?	Вам призначено... жонглювати?	Jest umówiona wizyta... na żonglowanie?	¿Tiene cita... para hacer malabares?
+{0}? Here?	{0}? Тут?	{0}? Tutaj?	¿{0}? ¿Aquí?
+Are you lost?	Заблукали?	Zabłądziło się?	¿Te has perdido?
+Wrong building?	Не та будівля?	Nie ten budynek?	¿Edificio equivocado?
+Who are you again?	Нагадай, хто ти?	Kim ty właściwie jesteś?	¿Y tú quién eras?
+{0}? I'll remember that face.	{0}? Я запам'ятаю це обличчя.	{0}? Zapamiętam tę twarz.	¿{0}? Recordaré esa cara.
+You don't work here, do you?	Ти ж тут не працюєш, так?	Nie pracujesz tutaj, co?	Tú no trabajas aquí, ¿verdad?
+{0}?! Who let you in?!	{0}?! Хто тебе впустив?!	{0}?! Kto cię wpuścił?!	¡¿{0}?! ¡¿Quién te dejó entrar?!
+You're not one of mine!	Ти не з моїх!	Nie jesteś od nas!	¡Tú no eres de los míos!
+What is this costume?!	Що це за костюм?!	Co to za przebranie?!	¡¿Qué es ese disfraz?!
+{0}? You're not on my list.	{0}? Тебе немає в моєму списку.	{0}? Nie ma cię na liście.	¿{0}? No estás en mi lista.
+Nobody called for you!	Тебе ніхто не кликав!	Nikt cię nie wzywał!	¡Nadie te ha llamado!
+Wrong address, I think.	Мабуть, не та адреса.	To chyba zły adres.	Creo que es otra dirección.
+
+# Items
+Banana\npeel	Шкірка\nбанана	Skórka\nbanana	Piel de\nplátano
+Wet floor\nsign	Знак\n"Мокро"	Znak\n"Mokro"	Cartel\n"Mojado"
+Salt	Сіль	Sól	Sal
+Blank\ndrive	Порожня\nфлешка	Pusty\npendrive	Memoria\nvacía
+Virus\ndrive	Флешка\nз вірусом	Pendrive\nz wirusem	Memoria\ncon virus
+Meme\ndrive	Флешка\nз мемами	Pendrive\nz memami	Memoria\ncon memes
+Laxative	Проносне	Laksatyw	Laxante
+Super\nglue	Супер-\nклей	Super\nklej	Super-\nglue
+Air horn	Гудок	Trąbka	Bocina
+A slippery trap for any walkway. The boss falls hardest.	Слизька пастка для будь-якого проходу. Бос падає найболючіше.	Śliska pułapka na każde przejście. Szef upada najboleśniej.	Una trampa resbaladiza para cualquier paso. El jefe cae más fuerte.
+Spills a puddle and catches up to two people.	Розливає калюжу й ловить до двох людей.	Robi kałużę i łapie do dwóch osób.	Deja un charco y atrapa hasta a dos personas.
+Spoils the coffee machine for the first person who drinks.	Псує каву першому, хто підійде до кавоварки.	Psuje kawę pierwszej osobie, która się napije.	Estropea el café a la primera persona que beba.
+Sit at an empty desk and copy the files. Stealing company data drops the stock.	Сядь за вільний стіл і скопіюй файли. Крадіжка даних обвалює акції.	Usiądź przy wolnym biurku i skopiuj pliki. Kradzież danych zbija kurs akcji.	Siéntate en un puesto vacío y copia los archivos. Robar datos hunde las acciones.
+Build it at your home computer. Plug it into an empty office PC to hack it.	Створи її на домашньому комп'ютері. Встав у вільний офісний ПК, щоб зламати його.	Stwórz go na domowym komputerze. Podłącz do wolnego PC w biurze, aby go zhakować.	Créala en el ordenador de casa. Conéctala a un PC libre de la oficina para hackearlo.
+Replaces the slides on the presentation laptop with memes.	Замінює слайди на ноутбуці для презентацій мемами.	Zamienia slajdy na laptopie do prezentacji na memy.	Cambia las diapositivas del portátil de presentaciones por memes.
+Turns a water break into a race for the restroom.	Перетворює перерву на воду на забіг до туалету.	Zmienia przerwę na wodę w wyścig do toalety.	Convierte la pausa para beber en una carrera al baño.
+For the boss's chair. It leaves the office together with the boss.	Для крісла боса. Крісло піде з кабінету разом із ним.	Na fotel szefa. Fotel wyjdzie z gabinetu razem z nim.	Para la silla del jefe. Saldrá del despacho junto con él.
+Hides under any free seat and goes off when someone sits down.	Ховається під вільним сидінням і гуде, коли хтось сідає.	Chowa się pod wolnym siedzeniem i trąbi, gdy ktoś usiądzie.	Se esconde bajo un asiento libre y suena cuando alguien se sienta.
+Tap the coffee machine	Торкнись кавоварки	Dotknij ekspresu do kawy	Toca la máquina de café
+Tap an empty office computer	Торкнись вільного офісного комп'ютера	Dotknij wolnego komputera w biurze	Toca un ordenador libre de la oficina
+Tap the laptop in the conference room	Торкнись ноутбука в переговорній	Dotknij laptopa w sali konferencyjnej	Toca el portátil de la sala de juntas
+Tap the water cooler	Торкнись кулера з водою	Dotknij dystrybutora wody	Toca el dispensador de agua
+Tap the boss's chair	Торкнись крісла боса	Dotknij fotela szefa	Toca la silla del jefe
+Tap a free chair or sofa	Торкнись вільного стільця чи дивана	Dotknij wolnego krzesła lub sofy	Toca una silla o un sofá libre
+Tap the floor to place it	Торкнись підлоги, щоб покласти	Dotknij podłogi, aby położyć	Toca el suelo para colocarlo
+
+# Companies
+ACME Corp	ACME Corp	ACME Corp	ACME Corp
+The big league	Вища ліга	Wielka liga	Las grandes ligas
+A full-size corporate office with security, a secretary at the front desk and a boss who never sits still. Plenty of room for creative mischief, and plenty of ways to get caught.	Справжній корпоративний офіс з охороною, секретаркою на рецепції та босом, якому не сидиться на місці. Тут повно місця для витівок і повно способів попастися.	Pełnowymiarowe biuro korporacji z ochroną, sekretarką w recepcji i szefem, który nie usiedzi w miejscu. Mnóstwo miejsca na psikusy i mnóstwo okazji do wpadki.	Una gran oficina corporativa con seguridad, una secretaria en recepción y un jefe que nunca se queda quieto. Mucho espacio para travesuras y muchas formas de que te pillen.
+Delay Airways	Авіалінії "Затримка"	Linie Opóźnienie	Aerolíneas Retraso
+Your patience is important to us	Ваше терпіння важливе для нас	Twoja cierpliwość jest dla nas ważna	Tu paciencia nos importa
+A busy airport terminal where the keys are still in the baggage tug. Hook up the carts, bowl over the luggage and drive out through the front door. The engine is loud, though, and security has good ears.	Людний термінал, де в багажному тягачі забули ключі. Чіпляй візки, збивай валізи, як кеглі, і виїжджай через головний вхід. Але двигун гучний, а в охорони добрий слух.	Zatłoczony terminal, a w ciągniku bagażowym zostały kluczyki. Podczep wózki, zbijaj walizki jak kręgle i wyjedź głównym wejściem. Silnik jest jednak głośny, a ochrona ma dobry słuch.	Una terminal llena de gente, y el tractor de equipajes tiene las llaves puestas. Engancha los carros, derriba las maletas y sal por la puerta principal. Pero el motor hace ruido y seguridad tiene buen oído.
+Startup Garage	Стартап у гаражі	Garażowy Startup	Startup de Garaje
+Warm-up shift	Розминка	Zmiana na rozgrzewkę	Turno de calentamiento
+A tiny startup run from a rented garage: three rooms, four sleepy employees and one very confident boss. A perfect place to learn the basics of office pranking.	Крихітний стартап в орендованому гаражі: три кімнати, четверо сонних працівників і один дуже самовпевнений бос. Ідеальне місце, щоб опанувати ази офісних витівок.	Malutki startup w wynajętym garażu: trzy pokoje, czworo zaspanych pracowników i jeden bardzo pewny siebie szef. Idealne miejsce, by poznać podstawy biurowych psikusów.	Una startup diminuta en un garaje alquilado: tres salas, cuatro empleados con sueño y un jefe muy seguro de sí mismo. El sitio perfecto para aprender a gastar bromas de oficina.
+Newsflash TV	Newsflash TV	Newsflash TV	Newsflash TV
+Live in three, two, one	Ефір за три, два, один	Na żywo za trzy, dwa, jeden	En directo en tres, dos, uno
+A TV station that is on air all day. Whatever goes wrong in the studio, the whole country sees it. Three guards, a stage manager and a boss who hates surprises.	Телеканал, що в ефірі цілий день. Усе, що піде не так у студії, побачить уся країна. Троє охоронців, помічниця режисера й бос, який ненавидить сюрпризи.	Stacja telewizyjna nadająca cały dzień. Każdą wpadkę w studiu widzi cały kraj. Trzech ochroniarzy, inspicjentka i szef, który nienawidzi niespodzianek.	Un canal que emite todo el día. Lo que salga mal en el estudio lo ve todo el país. Tres guardias, una regidora y un jefe que odia las sorpresas.
+Big Box Logistics	Big Box Logistics	Big Box Logistics	Big Box Logistics
+Handle with care	Обережно, крихке	Ostrożnie, szkło	Manejar con cuidado
+A busy warehouse with long racks, a conveyor and a forklift that never slows down. Another one is charging, and nobody is watching it. One guard is on patrol from the first minute, so use the aisles to stay out of sight.	Склад із довгими стелажами, конвеєром і навантажувачем, що ніколи не гальмує. Ще один заряджається, і за ним ніхто не стежить. Один охоронець патрулює з першої хвилини, тож ховайся між стелажами.	Ruchliwy magazyn z długimi regałami, taśmociągiem i wózkiem widłowym, który nigdy nie zwalnia. Drugi się ładuje i nikt go nie pilnuje. Jeden ochroniarz patroluje od pierwszej minuty, więc kryj się w alejkach.	Un almacén con largas estanterías, una cinta y una carretilla que nunca frena. Hay otra cargándose y nadie la vigila. Un guardia patrulla desde el primer minuto, así que usa los pasillos para que no te vean.
+
+# Prank list
+PRANKS	ВИТІВКИ	PSIKUSY	BROMAS
+Tap a prank (or hover it) to see how to pull it off.	Торкнись витівки (або наведи курсор), щоб дізнатися, як її влаштувати.	Dotknij psikusa (lub najedź kursorem), aby zobaczyć, jak go zrobić.	Toca una broma (o pasa el ratón) para ver cómo hacerla.
+Fire Alarm	Пожежна тривога	Alarm pożarowy	Alarma de incendios
+With no item selected, tap the red button on the right wall. Everyone runs to the exit, but security comes to the button, so flee!	Не вибираючи предмета, торкнись червоної кнопки на правій стіні. Усі побіжать до виходу, але охорона прийде до кнопки, тож тікай!	Bez wybranego przedmiotu dotknij czerwonego przycisku na prawej ścianie. Wszyscy pobiegną do wyjścia, ale ochrona przyjdzie do przycisku, więc uciekaj!	Sin ningún objeto elegido, toca el botón rojo de la pared derecha. Todos corren a la salida, pero seguridad va al botón, así que ¡huye!
+With no item selected, tap the red button on the right wall of the hall. Everyone runs to the exit, but all three guards come to the button.	Не вибираючи предмета, торкнись червоної кнопки на правій стіні зали. Усі побіжать до виходу, але всі троє охоронців прийдуть до кнопки.	Bez wybranego przedmiotu dotknij czerwonego przycisku na prawej ścianie hali. Wszyscy pobiegną do wyjścia, ale cała trójka ochroniarzy przyjdzie do przycisku.	Sin ningún objeto elegido, toca el botón rojo de la pared derecha del vestíbulo. Todos corren a la salida, pero los tres guardias van al botón.
+With no item selected, tap the red button on the right wall of the corridor. Everyone runs to the exit, but all three guards come to the button.	Не вибираючи предмета, торкнись червоної кнопки на правій стіні коридору. Усі побіжать до виходу, але всі троє охоронців прийдуть до кнопки.	Bez wybranego przedmiotu dotknij czerwonego przycisku na prawej ścianie korytarza. Wszyscy pobiegną do wyjścia, ale cała trójka ochroniarzy przyjdzie do przycisku.	Sin ningún objeto elegido, toca el botón rojo de la pared derecha del pasillo. Todos corren a la salida, pero los tres guardias van al botón.
+With no item selected, tap the red button on the right wall near packing. Everyone runs to the exit, but both guards come to the button.	Не вибираючи предмета, торкнись червоної кнопки на правій стіні біля пакування. Усі побіжать до виходу, але обидва охоронці прийдуть до кнопки.	Bez wybranego przedmiotu dotknij czerwonego przycisku na prawej ścianie przy pakowaniu. Wszyscy pobiegną do wyjścia, ale obaj ochroniarze przyjdą do przycisku.	Sin ningún objeto elegido, toca el botón rojo de la pared derecha, junto a embalaje. Todos corren a la salida, pero ambos guardias van al botón.
+Banana Peel	Бананова шкірка	Skórka od banana	Piel de plátano
+Take the banana from the kitchen counter, select it in the inventory and tap the floor on the boss's route. The boss slipping drops the stock the most.	Візьми банан зі стільниці на кухні, вибери його в інвентарі й торкнись підлоги на шляху боса. Падіння боса обвалює акції найсильніше.	Weź banana z blatu w kuchni, wybierz go w ekwipunku i dotknij podłogi na trasie szefa. Upadek szefa najmocniej zbija kurs.	Coge el plátano de la encimera de la cocina, elígelo en el inventario y toca el suelo en la ruta del jefe. Su resbalón es lo que más hunde las acciones.
+Take the banana from the cafe counter and place it in the hall where the boss walks between his office, Gate B and the cafe.	Візьми банан зі стійки кафе й поклади в залі, де бос ходить між кабінетом, виходом B і кафе.	Weź banana z lady kawiarni i połóż w hali, gdzie szef chodzi między gabinetem, bramką B a kawiarnią.	Coge el plátano del mostrador de la cafetería y ponlo en el vestíbulo, donde el jefe pasa entre su despacho, la puerta B y la cafetería.
+Pick up the banana from the desk, select it in the inventory and tap the floor on the long rug where the boss walks. When he steps on it, he falls.	Візьми банан зі столу, вибери його в інвентарі й торкнись підлоги на довгому килимі, де ходить бос. Наступить - упаде.	Weź banana z biurka, wybierz go w ekwipunku i dotknij podłogi na długim dywanie, po którym chodzi szef. Gdy nadepnie, upadnie.	Coge el plátano de la mesa, elígelo en el inventario y toca el suelo en la alfombra larga por la que pasa el jefe. Cuando lo pise, se caerá.
+Take the banana from the break room counter and place it where the boss walks. If he falls inside the studio while it is ON AIR, the stock drops twice.	Візьми банан зі стільниці в кімнаті відпочинку й поклади там, де ходить бос. Якщо він упаде у студії під час ЕФІРУ, акції впадуть двічі.	Weź banana z blatu w pokoju socjalnym i połóż tam, gdzie chodzi szef. Jeśli upadnie w studiu podczas wejścia NA ŻYWO, akcje spadną dwa razy.	Coge el plátano de la encimera de la sala de descanso y ponlo por donde pasa el jefe. Si se cae en el estudio EN DIRECTO, las acciones bajan dos veces.
+Take the banana from the break room counter and place it in the top corridor for the boss, or between the racks to flip the forklift.	Візьми банан зі стільниці в кімнаті відпочинку й поклади у верхньому коридорі для боса або між стелажами, щоб перекинути навантажувач.	Weź banana z blatu w pokoju socjalnym i połóż w górnym korytarzu na szefa albo między regałami, by przewrócić wózek widłowy.	Coge el plátano de la sala de descanso y ponlo en el pasillo de arriba para el jefe, o entre las estanterías para volcar la carretilla.
+Falling Boxes	Падіння коробок	Spadające pudła	Lluvia de cajas
+With no item selected, tap a loose stack at the end of the racks when someone walks past. Everyone under the boxes goes down, but the noise brings security.	Не вибираючи предмета, торкнись хиткого стосу в кінці стелажів, коли хтось проходить повз. Коробки зіб'ють усіх під ними, але на шум прийде охорона.	Bez wybranego przedmiotu dotknij chwiejnego stosu na końcu regałów, gdy ktoś przechodzi. Pudła zwalą z nóg wszystkich pod spodem, ale hałas ściągnie ochronę.	Sin ningún objeto elegido, toca una pila suelta al final de las estanterías cuando pase alguien. Caen todos los que estén debajo, pero el ruido atrae a seguridad.
+Server Cable	Кабель сервера	Kabel serwera	Cable del servidor
+With no item selected, tap the server rack in the annex (bottom right). Workers panic and the boss goes to check what happened.	Не вибираючи предмета, торкнись серверної шафи в прибудові (праворуч унизу). Працівники запанікують, а бос піде перевіряти, що сталося.	Bez wybranego przedmiotu dotknij szafy serwerowej w aneksie (prawy dolny róg). Pracownicy spanikują, a szef pójdzie sprawdzić, co się stało.	Sin ningún objeto elegido, toca el servidor del anexo (abajo a la derecha). El personal entra en pánico y el jefe va a ver qué ha pasado.
+Special Delivery	Особлива доставка	Przesyłka specjalna	Entrega especial
+Drive the forklift up to a pallet with green straps and press LIFT. Speed up towards people and press THROW: the boxes fly forward. Standing still, you set the pallet down and block the way.	Під'їдь навантажувачем до палети із зеленими стрічками й натисни ПІДНЯТИ. Розженися на людей і натисни КИНУТИ: коробки полетять уперед. Якщо стоїш, палета стане на підлогу й перекриє прохід.	Podjedź wózkiem do palety z zielonymi taśmami i naciśnij PODNIEŚ. Rozpędź się w stronę ludzi i naciśnij RZUĆ: pudła polecą do przodu. Na postoju odstawisz paletę i zablokujesz przejście.	Acerca la carretilla a un palé con correas verdes y pulsa LEVANTAR. Acelera hacia la gente y pulsa LANZAR: las cajas salen volando. Si no te mueves, dejas el palé en el suelo y cortas el paso.
+Drive the forklift up to a pallet with green straps, on the floor or on a rack, and press LIFT. From a rack, back out first. Speed up towards people and press THROW: the boxes fly forward. Standing still, you set the pallet down and block the way.	Під'їдь навантажувачем до палети із зеленими стрічками, на підлозі чи на стелажі, й натисни ПІДНЯТИ. Від стелажа спершу від'їдь назад. Розженися на людей і натисни КИНУТИ: коробки полетять уперед. Якщо стоїш, палета стане на підлогу й перекриє прохід.	Podjedź wózkiem do palety z zielonymi taśmami, na podłodze lub regale, i naciśnij PODNIEŚ. Od regału najpierw wycofaj. Rozpędź się w stronę ludzi i naciśnij RZUĆ: pudła polecą do przodu. Na postoju odstawisz paletę i zablokujesz przejście.	Acerca la carretilla a un palé con correas verdes, en el suelo o en una estantería, y pulsa LEVANTAR. Si está en la estantería, sal marcha atrás. Acelera hacia la gente y pulsa LANZAR: las cajas salen volando. Si no te mueves, dejas el palé en el suelo y cortas el paso.
+Runaway Carts	Візки-втікачі	Uciekające wózki	Carros a la fuga
+Back the tug up to a baggage cart, or drive close past its tow bar, and it hooks on, up to three. Speed up towards a crowd, press UNHOOK and turn away: the carts keep rolling.	Здай тягачем назад до багажного візка або проїдь поруч із його дишлом, і він причепиться (до трьох). Розженися на натовп, натисни ВІДЧЕПИТИ й поверни вбік: візки покотяться далі.	Podjedź ciągnikiem tyłem do wózka bagażowego albo przejedź blisko dyszla, a się podczepi (maks. trzy). Rozpędź się w stronę tłumu, naciśnij ODCZEP i skręć: wózki pojadą dalej.	Da marcha atrás hasta un carro de equipaje, o pasa cerca de su enganche, y se acopla (hasta tres). Acelera hacia la multitud, pulsa SOLTAR y gira: los carros siguen rodando.
+Conveyor Chaos	Хаос на конвеєрі	Chaos na taśmie	Caos en la cinta
+With no item selected, tap the control panel at the right end of the conveyor. Parcels fly everywhere and the boss comes to check.	Не вибираючи предмета, торкнись пульта на правому кінці конвеєра. Посилки розлетяться навсібіч, а бос прийде розбиратися.	Bez wybranego przedmiotu dotknij panelu na prawym końcu taśmociągu. Paczki rozlecą się wszędzie, a szef przyjdzie to sprawdzić.	Sin ningún objeto elegido, toca el panel del extremo derecho de la cinta. Los paquetes vuelan por todas partes y el jefe viene a mirar.
+Data Theft	Крадіжка даних	Kradzież danych	Robo de datos
+Take a blank drive from the gear closet, select it and tap an empty office computer. Win the memory game to copy the company data and drop the stock.	Візьми порожню флешку зі спорядження, вибери її й торкнись вільного офісного комп'ютера. Пройди гру на пам'ять, щоб скопіювати дані компанії та обвалити акції.	Weź pusty pendrive z szafki ze sprzętem, wybierz go i dotknij wolnego komputera w biurze. Wygraj grę pamięciową, by skopiować dane firmy i zbić kurs akcji.	Coge una memoria vacía del equipo, elígela y toca un ordenador libre de la oficina. Gana el juego de memoria para copiar los datos y hundir las acciones.
+Email from the Boss	Лист від боса	Mail od szefa	Correo del jefe
+With no item selected, tap an empty office computer and send a letter as the boss. Staff go to the lobby, to the kitchen or home, and the rooms you need are empty for a while.	Не вибираючи предмета, торкнись вільного офісного комп'ютера й надішли листа від імені боса. Працівники підуть у хол, на кухню чи додому, і потрібні кімнати на якийсь час спорожніють.	Bez wybranego przedmiotu dotknij wolnego komputera w biurze i wyślij maila jako szef. Pracownicy pójdą do holu, kuchni albo domu, a potrzebne pokoje na chwilę opustoszeją.	Sin ningún objeto elegido, toca un ordenador libre y envía un correo como si fueras el jefe. El personal irá al vestíbulo, a la cocina o a casa, y las salas quedarán vacías un rato.
+Forklift Rodeo	Родео на навантажувачі	Rodeo na wózku	Rodeo en carretilla
+With no item selected, tap the free forklift in the charging bay to get in. Drag a finger to drive and hit people at speed: three in a row is a strike. Guards can hear the engine and will catch you if they see you.	Не вибираючи предмета, торкнись вільного навантажувача на зарядці, щоб сісти. Веди пальцем, щоб їхати, і збивай людей на швидкості: троє поспіль - це страйк. Охорона чує двигун і спіймає тебе, якщо побачить.	Bez wybranego przedmiotu dotknij wolnego wózka w ładowalni, by wsiąść. Przeciągaj palcem, by jechać, i potrącaj ludzi z rozpędu: trzy osoby z rzędu to strike. Ochrona słyszy silnik i złapie cię, jeśli cię zobaczy.	Sin ningún objeto elegido, toca la carretilla libre de la zona de carga para subir. Arrastra el dedo para conducir y embiste a la gente: tres seguidos son un pleno. Los guardias oyen el motor y te pillarán si te ven.
+With no item selected, tap the free forklift in the charging bay to get in. Drag a finger to drive and hit people at speed: three in a row is a strike. After your first prank guards hear the engine and catch you if they see you.	Не вибираючи предмета, торкнись вільного навантажувача на зарядці, щоб сісти. Веди пальцем, щоб їхати, і збивай людей на швидкості: троє поспіль - це страйк. Після першої витівки охорона чує двигун і спіймає тебе, якщо побачить.	Bez wybranego przedmiotu dotknij wolnego wózka w ładowalni, by wsiąść. Przeciągaj palcem, by jechać, i potrącaj ludzi z rozpędu: trzy osoby z rzędu to strike. Po pierwszym psikusie ochrona słyszy silnik i złapie cię, jeśli cię zobaczy.	Sin ningún objeto elegido, toca la carretilla libre de la zona de carga para subir. Arrastra el dedo para conducir y embiste a la gente: tres seguidos son un pleno. Tras tu primera broma, los guardias oyen el motor y te pillan si te ven.
+Gate Change	Зміна виходу	Zmiana bramki	Cambio de puerta
+With no item selected, tap the departures board and pick a gate. All passengers run there and stand in neat rows, like pins. The boss comes to check the board.	Не вибираючи предмета, торкнись табло вильотів і вибери вихід. Усі пасажири побіжать туди й стануть рівними рядами, як кеглі. Бос прийде перевірити табло.	Bez wybranego przedmiotu dotknij tablicy odlotów i wybierz bramkę. Wszyscy pasażerowie pobiegną tam i staną w równych rzędach jak kręgle. Szef przyjdzie sprawdzić tablicę.	Sin ningún objeto elegido, toca el panel de salidas y elige una puerta. Todos los pasajeros corren allí y se ponen en fila, como bolos. El jefe viene a revisar el panel.
+Glued to the Job	Прикипів до роботи	Przyklejony do pracy	Pegado al trabajo
+Find the glue, select it and tap the boss's chair while it is free. The boss sits down, gets up with the chair and walks slowly for a while: an easy target.	Знайди клей, вибери його й торкнись крісла боса, поки воно вільне. Бос сяде, встане разом із кріслом і якийсь час ходитиме повільно: легка ціль.	Znajdź klej, wybierz go i dotknij fotela szefa, gdy jest wolny. Szef usiądzie, wstanie razem z fotelem i przez chwilę będzie chodził powoli: łatwy cel.	Busca el pegamento, elígelo y toca la silla del jefe cuando esté libre. Se sentará, se levantará con la silla y andará despacio un rato: un blanco fácil.
+Take the label glue from the free check-in desk, select it and tap the boss's chair while it is free. He walks slowly for a while: an easy target for the tug.	Візьми клей для етикеток із вільної стійки реєстрації, вибери його й торкнись крісла боса, поки воно вільне. Він якийсь час ходитиме повільно: легка ціль для тягача.	Weź klej do etykiet z wolnego stanowiska odprawy, wybierz go i dotknij fotela szefa, gdy jest wolny. Przez chwilę będzie chodził powoli: łatwy cel dla ciągnika.	Coge el pegamento de etiquetas del mostrador de facturación libre, elígelo y toca la silla del jefe cuando esté libre. Andará despacio un rato: un blanco fácil para el tractor.
+Take the lash glue from the dressing room, select it and tap the boss's chair while it is free. He gets up with the chair and walks slowly for a while: an easy target.	Візьми клей для вій із гримерки, вибери його й торкнись крісла боса, поки воно вільне. Він встане разом із кріслом і якийсь час ходитиме повільно: легка ціль.	Weź klej do rzęs z garderoby, wybierz go i dotknij fotela szefa, gdy jest wolny. Wstanie razem z fotelem i przez chwilę będzie chodził powoli: łatwy cel.	Coge el pegamento de pestañas del camerino, elígelo y toca la silla del jefe cuando esté libre. Se levantará con la silla y andará despacio un rato: un blanco fácil.
+Hack Attack	Хакерська атака	Atak hakera	Ataque hacker
+Build a virus drive at your home computer. At work, select it and tap an empty office computer: you sit down, upload the virus, and the next employee who comes back panics.	Створи флешку з вірусом на домашньому комп'ютері. На роботі вибери її й торкнись вільного комп'ютера: ти сядеш, заллєш вірус, і працівник, який повернеться, запанікує.	Stwórz pendrive z wirusem na domowym komputerze. W pracy wybierz go i dotknij wolnego komputera: usiądziesz, wgrasz wirusa, a pracownik, który wróci, spanikuje.	Crea una memoria con virus en el ordenador de casa. En el trabajo, elígela y toca un ordenador libre: te sientas, subes el virus y el próximo empleado que vuelva entra en pánico.
+Air Horn	Гудок	Trąbka	Bocina
+Find the air horn, select it and tap a free chair or sofa. When someone sits down, everyone nearby jumps. The noise brings security.	Знайди гудок, вибери його й торкнись вільного стільця чи дивана. Коли хтось сяде, усі поруч підстрибнуть. На шум прийде охорона.	Znajdź trąbkę, wybierz ją i dotknij wolnego krzesła lub sofy. Gdy ktoś usiądzie, wszyscy obok podskoczą. Hałas ściągnie ochronę.	Busca la bocina, elígela y toca una silla o un sofá libre. Cuando alguien se siente, todos los de alrededor saltarán. El ruido atrae a seguridad.
+Wrong Labels	Хибні етикетки	Złe etykiety	Etiquetas equivocadas
+With no item selected, tap the label desk by the dock. The forklift takes the next load to the top corridor and drops it there. Two people can trip over the boxes.	Не вибираючи предмета, торкнись столу з етикетками біля рампи. Навантажувач повезе наступний вантаж у верхній коридор і скине його там. Об коробки можуть перечепитися двоє.	Bez wybranego przedmiotu dotknij stołu z etykietami przy rampie. Wózek zawiezie następny ładunek do górnego korytarza i tam go zrzuci. O pudła mogą potknąć się dwie osoby.	Sin ningún objeto elegido, toca la mesa de etiquetas junto al muelle. La carretilla llevará la próxima carga al pasillo de arriba y la soltará allí. Dos personas pueden tropezar con las cajas.
+Bathroom Rush	Забіг до туалету	Wyścig do toalety	Carrera al baño
+Take the bottle from the printer table in the storage room, select it and tap the water cooler in the kitchen. Thirsty staff drink, then run for the restrooms.	Візьми пляшечку зі столу з принтером на складі, вибери її й торкнись кулера на кухні. Спраглі працівники нап'ються й побіжать до туалету.	Weź butelkę ze stołu z drukarką w magazynku, wybierz ją i dotknij dystrybutora wody w kuchni. Spragnieni pracownicy napiją się i pobiegną do toalety.	Coge el frasco de la mesa de la impresora del trastero, elígelo y toca el dispensador de agua de la cocina. El personal sediento beberá y saldrá corriendo al baño.
+Blinding Lights	Сліпуче світло	Oślepiające światła	Luces cegadoras
+With no item selected, tap the light console by the right wall of the studio. For a few seconds nobody in the studio can see you, not even security.	Не вибираючи предмета, торкнись світлового пульта біля правої стіни студії. Кілька секунд ніхто у студії тебе не бачитиме, навіть охорона.	Bez wybranego przedmiotu dotknij konsolety świateł przy prawej ścianie studia. Przez kilka sekund nikt w studiu cię nie zobaczy, nawet ochrona.	Sin ningún objeto elegido, toca la mesa de luces junto a la pared derecha del estudio. Durante unos segundos nadie en el estudio te ve, ni siquiera seguridad.
+Bag Bowling	Боулінг валізами	Walizkowe kręgle	Bolos de maletas
+Ram a mountain of suitcases at full speed, or roll a cart into it. The bags fly forward and knock down everyone behind it.	Вріжся в гору валіз на повній швидкості або запусти в неї візок. Валізи полетять уперед і зіб'ють усіх за нею.	Wjedź w górę walizek na pełnej prędkości albo wpuść w nią wózek. Bagaże polecą do przodu i przewrócą wszystkich za nią.	Embiste una montaña de maletas a toda velocidad o lánzale un carro. Las maletas salen volando y derriban a todos los que estén detrás.
+Mad Printer	Скажений принтер	Szalona drukarka	Impresora loca
+With no item selected, tap the printer in the hallway. Paper covers the floor, and the first two people who walk over it slip. The noise brings security.	Не вибираючи предмета, торкнись принтера в коридорі. Папір засипле підлогу, і перші двоє, хто пройде по ньому, послизнуться. На шум прийде охорона.	Bez wybranego przedmiotu dotknij drukarki na korytarzu. Papier zasypie podłogę i dwie pierwsze osoby, które po nim przejdą, się poślizgną. Hałas ściągnie ochronę.	Sin ningún objeto elegido, toca la impresora del pasillo. El papel cubre el suelo y las dos primeras personas que pasen resbalarán. El ruido atrae a seguridad.
+With no item selected, tap the printer in the newsroom. Scripts cover the way to the studio, and the first two people who walk over them slip. The noise brings security.	Не вибираючи предмета, торкнись принтера в редакції. Сценарії засиплють шлях до студії, і перші двоє, хто пройде по них, послизнуться. На шум прийде охорона.	Bez wybranego przedmiotu dotknij drukarki w newsroomie. Scenariusze zasypią drogę do studia i dwie pierwsze osoby, które po nich przejdą, się poślizgną. Hałas ściągnie ochronę.	Sin ningún objeto elegido, toca la impresora de la redacción. Los guiones cubren el camino al estudio y las dos primeras personas que pasen resbalarán. El ruido atrae a seguridad.
+Fake News	Фейкові новини	Fake newsy	Noticias falsas
+While the ON AIR sign is lit, tap the camera in front of the news desk with no item selected and choose what the anchor reads. One text brings the boss to the studio, another empties the offices.	Поки горить табло ЕФІР, не вибираючи предмета, торкнись камери перед столом ведучих і вибери, що прочитає ведучий. Один текст приведе боса в студію, інший спорожнить кабінети.	Gdy świeci się NA ŻYWO, bez wybranego przedmiotu dotknij kamery przed stołem prezenterów i wybierz, co przeczyta prezenter. Jeden tekst sprowadzi szefa do studia, inny opróżni biura.	Con el cartel EN DIRECTO encendido y sin ningún objeto elegido, toca la cámara frente a la mesa de noticias y elige qué lee el presentador. Un texto trae al jefe al estudio, otro vacía las oficinas.
+Salty Coffee	Солона кава	Słona kawa	Café salado
+Grab the salt shaker from the kitchen table, select it and tap the coffee machine. The first person who stops for coffee spits it out and falls.	Візьми сільничку з кухонного столу, вибери її й торкнись кавоварки. Перший, хто зупиниться випити кави, виплюне її та впаде.	Weź solniczkę ze stołu w kuchni, wybierz ją i dotknij ekspresu. Pierwsza osoba, która przyjdzie na kawę, wypluje ją i upadnie.	Coge el salero de la mesa de la cocina, elígelo y toca la máquina de café. La primera persona que pare a tomar café lo escupirá y se caerá.
+Take the salt from the cafe table, select it and tap the coffee machine. The boss stops here on every round.	Візьми сіль зі столика кафе, вибери її й торкнись кавоварки. Бос зупиняється тут на кожному обході.	Weź sól ze stolika w kawiarni, wybierz ją i dotknij ekspresu. Szef zatrzymuje się tu na każdym obchodzie.	Coge la sal de la mesa de la cafetería, elígela y toca la máquina de café. El jefe para aquí en cada ronda.
+Take the salt from the break room table, select it and tap the coffee machine. The boss stops here on every round.	Візьми сіль зі столу в кімнаті відпочинку, вибери її й торкнись кавоварки. Бос зупиняється тут на кожному обході.	Weź sól ze stołu w pokoju socjalnym, wybierz ją i dotknij ekspresu. Szef zatrzymuje się tu na każdym obchodzie.	Coge la sal de la mesa de la sala de descanso, elígela y toca la máquina de café. El jefe para aquí en cada ronda.
+There is no salt here, so pack the shaker at home. Select it and tap the coffee machine in the break room.	Солі тут немає, тож візьми сільничку з дому. Вибери її й торкнись кавоварки в кімнаті відпочинку.	Nie ma tu soli, więc zabierz solniczkę z domu. Wybierz ją i dotknij ekspresu w pokoju socjalnym.	Aquí no hay sal, así que trae el salero de casa. Elígelo y toca la máquina de café de la sala de descanso.
+Wrong Slides	Не ті слайди	Nie te slajdy	Diapositivas equivocadas
+Take the meme drive from the cabinet in the annex, select it and tap the laptop in the conference room. The memes start at the next board meeting or investor presentation.	Візьми флешку з мемами із шафи в прибудові, вибери її й торкнись ноутбука в переговорній. Меми з'являться на наступному засіданні правління чи презентації для інвесторів.	Weź pendrive z memami z szafki w aneksie, wybierz go i dotknij laptopa w sali konferencyjnej. Memy ruszą na najbliższym posiedzeniu zarządu lub prezentacji dla inwestorów.	Coge la memoria con memes del armario del anexo, elígela y toca el portátil de la sala de juntas. Los memes saldrán en la próxima junta directiva o presentación a inversores.
+Silly Announcement	Безглузде оголошення	Głupi komunikat	Anuncio absurdo
+With no item selected, tap the microphone in the lobby and pick an announcement. Security runs to that part of the map and stays there for a while.	Не вибираючи предмета, торкнись мікрофона в холі й вибери оголошення. Охорона побіжить у ту частину рівня й затримається там.	Bez wybranego przedmiotu dotknij mikrofonu w holu i wybierz komunikat. Ochrona pobiegnie w tamtą część mapy i zostanie tam na chwilę.	Sin ningún objeto elegido, toca el micrófono del vestíbulo y elige un anuncio. Seguridad corre a esa zona del mapa y se queda allí un rato.
+With no item selected, tap the microphone on the Gate A desk and pick an announcement. All the guards run there and stay for a while. Then the hall is yours.	Не вибираючи предмета, торкнись мікрофона на стійці виходу A й вибери оголошення. Уся охорона побіжить туди й затримається. Тоді зала твоя.	Bez wybranego przedmiotu dotknij mikrofonu na ladzie bramki A i wybierz komunikat. Cała ochrona pobiegnie tam i zostanie na chwilę. Wtedy hala jest twoja.	Sin ningún objeto elegido, toca el micrófono del mostrador de la puerta A y elige un anuncio. Todos los guardias corren allí y se quedan un rato. Entonces el vestíbulo es tuyo.
+With no item selected, tap the intercom in the control room and pick an announcement. All the guards run there and stay for a while. The best way to clear the exit.	Не вибираючи предмета, торкнись інтеркому в апаратній і вибери оголошення. Уся охорона побіжить туди й затримається. Найкращий спосіб звільнити вихід.	Bez wybranego przedmiotu dotknij interkomu w reżyserce i wybierz komunikat. Cała ochrona pobiegnie tam i zostanie na chwilę. Najlepszy sposób, by oczyścić wyjście.	Sin ningún objeto elegido, toca el intercomunicador de la sala de control y elige un anuncio. Todos los guardias corren allí y se quedan un rato. La mejor forma de despejar la salida.
+Road Rage	Дорожня лють	Szał na drodze	Furia al volante
+With no item selected, tap the baggage tug to get in. Drag a finger to drive and hit people at speed: three in a row is a strike. Guards can hear the engine and will catch you if they see you.	Не вибираючи предмета, торкнись багажного тягача, щоб сісти. Веди пальцем, щоб їхати, і збивай людей на швидкості: троє поспіль - це страйк. Охорона чує двигун і спіймає тебе, якщо побачить.	Bez wybranego przedmiotu dotknij ciągnika bagażowego, by wsiąść. Przeciągaj palcem, by jechać, i potrącaj ludzi z rozpędu: trzy osoby z rzędu to strike. Ochrona słyszy silnik i złapie cię, jeśli cię zobaczy.	Sin ningún objeto elegido, toca el tractor de equipajes para subir. Arrastra el dedo para conducir y embiste a la gente: tres seguidos son un pleno. Los guardias oyen el motor y te pillarán si te ven.
+With no item selected, tap the baggage tug to get in. Drag a finger to drive and hit people at speed: three in a row is a strike. After your first prank guards hear the engine and catch you if they see you.	Не вибираючи предмета, торкнись багажного тягача, щоб сісти. Веди пальцем, щоб їхати, і збивай людей на швидкості: троє поспіль - це страйк. Після першої витівки охорона чує двигун і спіймає тебе, якщо побачить.	Bez wybranego przedmiotu dotknij ciągnika bagażowego, by wsiąść. Przeciągaj palcem, by jechać, i potrącaj ludzi z rozpędu: trzy osoby z rzędu to strike. Po pierwszym psikusie ochrona słyszy silnik i złapie cię, jeśli cię zobaczy.	Sin ningún objeto elegido, toca el tractor de equipajes para subir. Arrastra el dedo para conducir y embiste a la gente: tres seguidos son un pleno. Tras tu primera broma, los guardias oyen el motor y te pillan si te ven.
+Wet Floor	Мокра підлога	Mokra podłoga	Suelo mojado
+Take the Wet Floor sign in the storage room next to the trolley, select it and place it on a walkway. It catches two victims.	Візьми знак "Мокра підлога" на складі біля візка, вибери його й постав у проході. Спіймає двох жертв.	Weź znak "Mokra podłoga" z magazynku obok wózka, wybierz go i postaw w przejściu. Złapie dwie ofiary.	Coge el cartel de suelo mojado del trastero, junto al carrito, elígelo y ponlo en un paso. Atrapa a dos víctimas.
+Take the Wet Floor sign from the baggage claim, select it and place it on a walkway. It catches two victims.	Візьми знак "Мокра підлога" у зоні видачі багажу, вибери його й постав у проході. Спіймає двох жертв.	Weź znak "Mokra podłoga" z odbioru bagażu, wybierz go i postaw w przejściu. Złapie dwie ofiary.	Coge el cartel de suelo mojado de la recogida de equipajes, elígelo y ponlo en un paso. Atrapa a dos víctimas.
+Take the Wet Floor sign from the prop store where you start, select it and place it on a walkway. It catches two victims.	Візьми знак "Мокра підлога" на складі реквізиту, де ти починаєш, вибери його й постав у проході. Спіймає двох жертв.	Weź znak "Mokra podłoga" z magazynu rekwizytów, gdzie zaczynasz, wybierz go i postaw w przejściu. Złapie dwie ofiary.	Coge el cartel de suelo mojado del almacén de atrezo, donde empiezas, elígelo y ponlo en un paso. Atrapa a dos víctimas.
+Take the Wet Floor sign from the charging bay (bottom), select it and place it on a walkway. It catches two victims.	Візьми знак "Мокра підлога" в зоні зарядки (унизу), вибери його й постав у проході. Спіймає двох жертв.	Weź znak "Mokra podłoga" z ładowalni (na dole), wybierz go i postaw w przejściu. Złapie dwie ofiary.	Coge el cartel de suelo mojado de la zona de carga (abajo), elígelo y ponlo en un paso. Atrapa a dos víctimas.
+Wind Machine	Вітродуй	Wentylator	Máquina de viento
+With no item selected, tap the big fan next to the weather set. Everyone in front of it is blown off their feet. Wait until the boss comes to watch the forecast. The noise brings security.	Не вибираючи предмета, торкнись великого вентилятора біля декорацій прогнозу погоди. Він здує всіх перед собою. Дочекайся, коли бос прийде дивитися прогноз. На шум прийде охорона.	Bez wybranego przedmiotu dotknij wielkiego wentylatora przy planie pogody. Zdmuchnie wszystkich, którzy przed nim stoją. Poczekaj, aż szef przyjdzie obejrzeć prognozę. Hałas ściągnie ochronę.	Sin ningún objeto elegido, toca el ventilador grande junto al plató del tiempo. Tumba a todos los que estén delante. Espera a que el jefe venga a ver el pronóstico. El ruido atrae a seguridad.
+
+# Screams and lines after pranks
+WHAT WAS THAT?!	ЩО ЦЕ БУЛО?!	CO TO BYŁO?!	¡¿QUÉ FUE ESO?!
+My heart!	Моє серце!	Moje serce!	¡Mi corazón!
+My coffee!!	Моя кава!!	Moja kawa!!	¡¡Mi café!!
+I'm awake! I'm awake!	Я не сплю! Я не сплю!	Nie śpię! Nie śpię!	¡No duermo! ¡No duermo!
+AAAH!!	ААА!!	AAA!!	¡¡AAAH!!
+Good evening, this is Newsflash.	Добрий вечір, це Newsflash.	Dobry wieczór, tu Newsflash.	Buenas noches, esto es Newsflash.
+Local man wins argument online.	Чоловік переміг в інтернет-суперечці.	Mężczyzna wygrał kłótnię w internecie.	Un hombre gana una discusión en internet.
+Markets are calm. For now.	На ринках спокійно. Поки що.	Na rynkach spokój. Na razie.	Los mercados están tranquilos. Por ahora.
+A cat was elected mayor. Again.	Кота знову обрали мером.	Kot znowu został burmistrzem.	Un gato es elegido alcalde. Otra vez.
+Experts disagree with other experts.	Експерти не згодні з іншими експертами.	Eksperci nie zgadzają się z ekspertami.	Expertos discrepan de otros expertos.
+More after this short break.	Далі після короткої перерви.	Więcej po krótkiej przerwie.	Más después de una breve pausa.
+Scientists confirm: Mondays are real.	Учені підтвердили: понеділки існують.	Naukowcy potwierdzają: poniedziałki istnieją.	La ciencia confirma: los lunes existen.
+Back to you, Chip.	Чіпе, тобі слово.	Oddaję głos, Chip.	De vuelta contigo, Chip.
+BLEH! Who salted my coffee?!	ТЬХУ! Хто посолив мою каву?!	FUJ! Kto posolił mi kawę?!	¡PUAJ! ¡¿Quién le echó sal a mi café?!
+MY COMPUTER! IT'S HACKED!!	МІЙ КОМП'ЮТЕР! ЙОГО ЗЛАМАЛИ!!	MÓJ KOMPUTER! ZHAKOWALI GO!!	¡MI ORDENADOR! ¡¡LO HACKEARON!!
+It's raining parcels!	Дощ із посилок!	Pada paczkami!	¡Llueven paquetes!
+Hit the red button!	Тисніть червону кнопку!	Wciśnij czerwony przycisk!	¡Dale al botón rojo!
+That one said FRAGILE!	На тій було написано КРИХКЕ!	Na tej było napisane SZKŁO!	¡Ese decía FRÁGIL!
+I'm not paid enough for this!	За таке мені мало платять!	Za mało mi za to płacą!	¡No me pagan lo suficiente!
+Duck!	Пригніться!	Padnij!	¡Agáchense!
+Who touched my conveyor?!	Хто чіпав мій конвеєр?!	Kto ruszał moją taśmę?!	¡¿Quién tocó mi cinta?!
+Lemon-flavored? Nice.	З лимоном? Смачно.	O smaku cytryny? Fajnie.	¿Con limón? Qué rico.
+Hydration time.	Час пити воду.	Czas na wodę.	Hora de hidratarse.
+Tastes... different.	Якийсь... дивний смак.	Smakuje... inaczej.	Sabe... distinto.
+Oh no. Oh no no no.	О ні. Ні-ні-ні.	O nie. Nie, nie, nie.	Ay, no. No, no, no.
+MOVE! MOVE!	З ДОРОГИ!	Z DROGI!	¡QUITA! ¡QUITA!
+Out of my way!	Пропустіть!	Przepuśćcie mnie!	¡Abran paso!
+It was the water!	Це все вода!	To ta woda!	¡Fue el agua!
+Hurry up in there!	Швидше там!	Szybciej tam!	¡Dense prisa ahí dentro!
+I can't wait any longer!	Я більше не можу чекати!	Dłużej nie wytrzymam!	¡No aguanto más!
+Is there another restroom?!	Тут є ще один туалет?!	Jest tu druga toaleta?!	¡¿Hay otro baño?!
+They changed the gate!	Вихід змінили!	Zmienili bramkę!	¡Cambiaron la puerta!
+Run, Susan, run!	Біжи, Сьюзан, біжи!	Biegnij, Susan, biegnij!	¡Corre, Susan, corre!
+Again?!	Знову?!	Znowu?!	¡¿Otra vez?!
+I just sat down!	Тільки-но сіли!	Dopiero co siadamy!	¡Acabo de sentarme!
+Hold the plane!	Затримайте літак!	Zatrzymajcie samolot!	¡Paren el avión!
+Who touched my board?!	Хто чіпав моє табло?!	Kto ruszał moją tablicę?!	¡¿Quién tocó mi panel?!
+Who is driving in here?!	Хто тут їздить?!	Kto tu jeździ?!	¡¿Quién conduce aquí dentro?!
+All hands? Now?!	Загальні збори? Зараз?!	Zebranie? Teraz?!	¿Reunión general? ¡¿Ahora?!
+Is it about the layoffs?	Це про звільнення?	Chodzi o zwolnienia?	¿Es por los despidos?
+This better be good.	Сподіваюся, воно того варте.	Oby było warto.	Más vale que sea bueno.
+Two minutes' notice, classic.	Попередили за дві хвилини, класика.	Dwie minuty wcześniej, klasyka.	Avisan dos minutos antes, típico.
+Did someone say cake?	Хтось сказав "торт"?	Ktoś powiedział "ciasto"?	¿Alguien ha dicho tarta?
+Finally, a useful email.	Нарешті корисний лист.	Wreszcie przydatny mail.	Por fin un correo útil.
+I call the corner piece!	Чур, мені шматок із кутика!	Zaklepuję kawałek z rogu!	¡Me pido el trozo de la esquina!
+So... where is the boss?	То... а де бос?	To... gdzie jest szef?	Y... ¿dónde está el jefe?
+Was this a prank?	Це був розіграш?	To był żart?	¿Era una broma?
+I had a deadline, you know.	А в мене, між іншим, дедлайн.	A ja mam deadline.	Tenía una entrega, ¿saben?
+Anyone got the agenda?	У когось є порядок денний?	Ktoś ma agendę?	¿Alguien tiene el orden del día?
+Where is the cake?	А де торт?	Gdzie jest ciasto?	¿Dónde está la tarta?
+The cake is a lie!	Торт - це брехня!	Ciasto to kłamstwo!	¡La tarta es mentira!
+I skipped lunch for this.	І заради цього без обіду?	I dla tego bez lunchu?	Me salté la comida por esto.
+Not even a cookie?	Навіть печива немає?	Nawet ciasteczka?	¿Ni una galleta?
+So nobody told us to go home?!	То нас ніхто не відпускав?!	To nikt nas nie puścił do domu?!	¡¿Entonces nadie nos mandó a casa?!
+WHERE IS EVERYBODY?!	ДЕ ВСІ?!	GDZIE SĄ WSZYSCY?!	¡¿DÓNDE ESTÁN TODOS?!
+I never sent that email!	Я не писав цього листа!	Nie wysyłałem tego maila!	¡Yo no envié ese correo!
+FIRE! Everybody out!	ПОЖЕЖА! Усі на вихід!	POŻAR! Wszyscy na zewnątrz!	¡FUEGO! ¡Todos fuera!
+Is this a drill?!	Це навчання?!	To ćwiczenia?!	¡¿Es un simulacro?!
+My lunch!!	Мій обід!!	Mój lunch!!	¡¡Mi almuerzo!!
+Not again!	Тільки не знову!	Tylko nie znowu!	¡Otra vez no!
+Grab the laptops!	Хапайте ноутбуки!	Łapcie laptopy!	¡Cojan los portátiles!
+Hey! You need a license for that!	Гей! Для цього потрібні права!	Hej! Na to trzeba mieć uprawnienia!	¡Eh! ¡Para eso hace falta carné!
+WHO GLUED MY CHAIR?!	ХТО НАМАСТИВ КРІСЛО КЛЕЄМ?!	KTO POSMAROWAŁ FOTEL KLEJEM?!	¡¿QUIÉN PEGÓ MI SILLA?!
+Stop staring. It's ergonomic.	Не витріщайтеся. Це ергономіка.	Nie gapić się. To ergonomia.	Dejen de mirar. Es ergonómica.
+Nobody say a word.	Ані слова.	Ani słowa.	Nadie diga nada.
+Finally!	Нарешті!	Nareszcie!	¡Por fin!
+Top corridor? If you say so...	Верхній коридор? Ну, як скажете...	Górny korytarz? Skoro tak...	¿Pasillo de arriba? Si tú lo dices...
+Wait, this isn't aisle seven!	Стривайте, це не сьомий ряд!	Chwila, to nie siódma alejka!	¡Espera, este no es el pasillo siete!
+My bag was in there!	Там була моя валіза!	Tam była moja walizka!	¡Ahí estaba mi maleta!
+That one is fragile!	Та валіза крихка!	Ta jest delikatna!	¡Esa es frágil!
+Is that MY underwear?!	Це МОЯ білизна?!	To MOJA bielizna?!	¡¿Esa es MI ropa interior?!
+I want to speak to a manager!	Покличте менеджера!	Chcę rozmawiać z kierownikiem!	¡Quiero hablar con el encargado!
+Did you hear that?!	Ви це чули?!	Słyszeliście to?!	¡¿Oyeron eso?!
+Is this a joke?	Це жарт?	To jakiś żart?	¿Es una broma?
+Who has the microphone?	У кого мікрофон?	Kto ma mikrofon?	¿Quién tiene el micrófono?
+Best announcement ever.	Найкраще оголошення на світі.	Najlepszy komunikat w historii.	El mejor anuncio de la historia.
+On my way!	Уже біжу!	Już biegnę!	¡Voy para allá!
+Time to go home!	Час додому!	Czas do domu!	¡Hora de ir a casa!
+Are you okay?!	Усе гаразд?!	Wszystko w porządku?!	¡¿Estás bien?!
+Ha! Classic.	Ха! Класика.	Ha! Klasyka.	¡Ja! Un clásico.
+That's going in the group chat.	Це піде в загальний чат.	To leci na czat grupowy.	Esto va al chat del grupo.
+Watch your step!	Дивись під ноги!	Patrz pod nogi!	¡Mira por dónde pisas!
+Third time this week!	Утретє за тиждень!	Trzeci raz w tym tygodniu!	¡Tercera vez esta semana!
+Should we call HR?	Може, покликати кадрів?	Może wezwać kadry?	¿Llamamos a RR. HH.?
+Don't laugh. Don't laugh.	Не сміятися. Не сміятися.	Nie śmiać się. Nie śmiać się.	No te rías. No te rías.
+Did anyone film that?!	Хтось це зняв?!	Ktoś to nagrał?!	¡¿Alguien lo grabó?!
+Is the boss okay?!	З босом усе гаразд?!	Nic się szefowi nie stało?!	¡¿Está bien el jefe?!
+I saw nothing!	Я нічого не бачу!	Nic nie widzę!	¡Yo no vi nada!
+Best day ever.	Найкращий день у житті.	Najlepszy dzień w życiu.	El mejor día de mi vida.
+Get up! We have deadlines!	Вставай! У нас дедлайни!	Wstawaj! Mamy terminy!	¡Arriba! ¡Tenemos plazos!
+Do I pay you to lie down?!	Я плачу тобі за лежання?!	Płacę ci za leżenie?!	¡¿Te pago por tumbarte?!
+Unbelievable!	Неймовірно!	Niewiarygodne!	¡Increíble!
+Who is responsible for this?!	Хто за це відповідає?!	Kto za to odpowiada?!	¡¿Quién es el responsable?!
+PC LOAD LETTER?!	PC LOAD LETTER?!	PC LOAD LETTER?!	¡¿PC LOAD LETTER?!
+It's printing the whole internet!	Він друкує весь інтернет!	Drukuje cały internet!	¡Está imprimiendo todo internet!
+Pull the plug!	Висмикніть шнур!	Wyciągnijcie wtyczkę!	¡Desenchúfenla!
+Those poor trees!	Бідні дерева!	Biedne drzewa!	¡Pobres árboles!
+I only needed one page!	Мені потрібна лише одна сторінка!	Potrzebuję tylko jednej strony!	¡Solo necesitaba una hoja!
+My computer died!	Мій комп'ютер помер!	Mój komputer padł!	¡Se murió mi ordenador!
+Is the network down?!	Мережа лягла?!	Sieć padła?!	¡¿Se cayó la red?!
+I lost my report!	Мій звіт зник!	Mój raport przepadł!	¡Perdí mi informe!
+Who touched the server?	Хто чіпав сервер?	Kto ruszał serwer?	¿Quién tocó el servidor?
+Not again...	Тільки не це...	Tylko nie to...	Otra vez no...
+Who broke the network?!	Хто поклав мережу?!	Kto zepsuł sieć?!	¡¿Quién rompió la red?!
+Is that the boss?!	Це що, бос?!	Czy to szef?!	¡¿Ese es el jefe?!
+Best meeting ever!	Найкраща нарада в житті!	Najlepsze spotkanie w życiu!	¡La mejor reunión de la historia!
+Go back, I wasn't done!	Поверніть, я ще дивлюся!	Cofnij, jeszcze patrzę!	¡Atrás, que no había terminado!
+This is going viral.	Це стане вірусним.	To będzie viral.	Esto se hará viral.
+Finally, honest numbers.	Нарешті чесні цифри.	Wreszcie uczciwe liczby.	Por fin números honestos.
+THAT'S NOT MY SLIDE!	ЦЕ НЕ МІЙ СЛАЙД!	TO NIE MÓJ SLAJD!	¡ESA NO ES MI DIAPOSITIVA!
+TURN IT OFF! TURN IT OFF!	ВИМКНІТЬ! ВИМКНІТЬ!	WYŁĄCZCIE TO! WYŁĄCZCIE!	¡APÁGUENLO! ¡APÁGUENLO!
+My eyes!	Мої очі!	Moje oczy!	¡Mis ojos!
+Who touched the lights?!	Хто чіпав світло?!	Kto ruszał światła?!	¡¿Quién tocó las luces?!
+I see only white!	Бачу лише біле!	Widzę tylko biel!	¡Solo veo blanco!
+Too bright!	Занадто яскраво!	Za jasno!	¡Demasiada luz!
+I do NOT sing! Cut! CUT!	Я НЕ співаю! Стоп! СТОП!	Ja NIE śpiewam! Cięcie! CIĘCIE!	¡Yo NO canto! ¡Corten! ¡CORTEN!
+And now, live: our boss sings!	А зараз наживо: співає наш бос!	A teraz na żywo: śpiewa nasz szef!	Y ahora, en directo: ¡canta nuestro jefe!
+A love song. For the shareholders.	Пісня про кохання. Для акціонерів.	Piosenka o miłości. Dla akcjonariuszy.	Una canción de amor. Para los accionistas.
+Is this... real?	Це... справді?	To... na serio?	¿Esto es... real?
+Breaking: free pizza in our lobby!	Терміново: безкоштовна піца в нашому холі!	Z ostatniej chwili: darmowa pizza w holu!	Última hora: ¡pizza gratis en el vestíbulo!
+Yes, right now. Run.	Так, просто зараз. Біжіть.	Tak, teraz. Biegnijcie.	Sí, ahora mismo. Corran.
+Wait, why am I still here?	Стривайте, а чому я досі тут?	Chwila, czemu ja tu jeszcze siedzę?	Un momento, ¿qué hago yo aquí?
+This just in: we are out of money.	Щойно повідомили: у нас скінчилися гроші.	Właśnie dotarło: skończyły nam się pieniądze.	Nos informan: nos hemos quedado sin dinero.
+We pay our staff in stickers.	Ми платимо працівникам наліпками.	Płacimy pracownikom naklejkami.	Pagamos al personal con pegatinas.
+Who writes this stuff?!	Хто це пише?!	Kto to pisze?!	¡¿Quién escribe esto?!
+Pizza?!	Піца?!	Pizza?!	¡¿Pizza?!
+Save me a slice!	Залиште мені шматок!	Zostawcie mi kawałek!	¡Guárdenme un trozo!
+Hey! This is the toilet!	Гей! Це туалет!	Hej! To toaleta!	¡Eh! ¡Esto es el baño!
+Get out of here!	Геть звідси!	Wynocha stąd!	¡Fuera de aquí!
+Do you mind?!	Ви не проти?!	Można trochę spokoju?!	¡¿Te importa?!
+Privacy, please!	Тут зайнято!	Zajęte!	¡Un poco de intimidad!
+HELP! INTRUDER!	РЯТУЙТЕ! ЧУЖИЙ!	POMOCY! INTRUZ!	¡SOCORRO! ¡UN INTRUSO!
+
+# Prank captions
+OOPS!	ОЙ!	UPS!	¡UPS!
+GUARD DOWN!	ОХОРОНЕЦЬ УПАВ!	OCHRONIARZ LEŻY!	¡GUARDIA AL SUELO!
+PASSENGER DOWN!	ПАСАЖИР УПАВ!	PASAŻER LEŻY!	¡PASAJERO AL SUELO!
+BOSS SLIPPED!	БОС ПОСЛИЗНУВСЯ!	SZEF SIĘ POŚLIZGNĄŁ!	¡RESBALÓ EL JEFE!
+STAR DOWN!	ЗІРКА ВПАЛА!	GWIAZDA LEŻY!	¡ESTRELLA AL SUELO!
+MANAGER DOWN!	МЕНЕДЖЕРКА ВПАЛА!	KIEROWNICZKA LEŻY!	¡ENCARGADA AL SUELO!
+SECRETARY DOWN!	СЕКРЕТАРКА ВПАЛА!	SEKRETARKA LEŻY!	¡SECRETARIA AL SUELO!
+FORKLIFT DOWN!	НАВАНТАЖУВАЧ УПАВ!	WÓZEK LEŻY!	¡CARRETILLA VOLCADA!
+HOOOONK!	ТУ-У-У-У!	TUUUUUT!	¡MOOOOC!
+RUNAWAY CART!	ВІЗОК-УТІКАЧ!	UCIEKAJĄCY WÓZEK!	¡CARRO A LA FUGA!
+CART TO THE KNEES!	ВІЗКОМ ПО КОЛІНАХ!	WÓZKIEM PO KOLANACH!	¡CARRITAZO EN LAS RODILLAS!
+LIVE ON TV!	У ПРЯМОМУ ЕФІРІ!	NA ŻYWO W TV!	¡EN DIRECTO POR LA TELE!
+SPECIAL DELIVERY!	ОСОБЛИВА ДОСТАВКА!	PRZESYŁKA SPECJALNA!	¡ENTREGA ESPECIAL!
+GOODS DAMAGED!	ТОВАР ПОШКОДЖЕНО!	TOWAR USZKODZONY!	¡MERCANCÍA DAÑADA!
+SALTY COFFEE!	СОЛОНА КАВА!	SŁONA KAWA!	¡CAFÉ SALADO!
+SYSTEM HACKED!	СИСТЕМУ ЗЛАМАНО!	SYSTEM ZHAKOWANY!	¡SISTEMA HACKEADO!
+PERFECT COPY!	ІДЕАЛЬНА КОПІЯ!	IDEALNA KOPIA!	¡COPIA PERFECTA!
+DATA COPIED!	ДАНІ СКОПІЙОВАНО!	DANE SKOPIOWANE!	¡DATOS COPIADOS!
+PANIC!	ПАНІКА!	PANIKA!	¡PÁNICO!
+CONVEYOR CHAOS!	ХАОС НА КОНВЕЄРІ!	CHAOS NA TAŚMIE!	¡CAOS EN LA CINTA!
+BATHROOM EMERGENCY!	ТЕРМІНОВО В ТУАЛЕТ!	PILNIE DO TOALETY!	¡EMERGENCIA EN EL BAÑO!
+BOSS FLATTENED!	БОСА РОЗПЛЮЩЕНО!	SZEF ROZJECHANY!	¡JEFE APLASTADO!
+STRIKE!	СТРАЙК!	STRIKE!	¡PLENO!
+WRONG GATE!	НЕ ТОЙ ВИХІД!	ZŁA BRAMKA!	¡PUERTA EQUIVOCADA!
+ROAD RAGE!	ДОРОЖНЯ ЛЮТЬ!	SZAŁ NA DRODZE!	¡FURIA AL VOLANTE!
+FORKLIFTED!	НАВАНТАЖУВАЧЕМ!	WÓZKIEM GO!	¡CARRETILLAZO!
+FAKE MEETING!	ФЕЙКОВА НАРАДА!	FAŁSZYWE ZEBRANIE!	¡REUNIÓN FALSA!
+NO CAKE!	ТОРТА НЕМАЄ!	NIE MA CIASTA!	¡NO HAY TARTA!
+EVERYONE WENT HOME!	УСІ ПІШЛИ ДОДОМУ!	WSZYSCY POSZLI DO DOMU!	¡TODOS SE FUERON A CASA!
+FIRE ALARM!	ПОЖЕЖНА ТРИВОГА!	ALARM POŻAROWY!	¡ALARMA DE INCENDIOS!
+STUCK TO THE CHAIR!	ПРИКЛЕЇВСЯ ДО КРІСЛА!	PRZYKLEJONY DO FOTELA!	¡PEGADO A LA SILLA!
+WRONG ADDRESS!	НЕ ТА АДРЕСА!	ZŁY ADRES!	¡DIRECCIÓN EQUIVOCADA!
+TRIPPED OVER!	ПЕРЕЧЕПИЛИСЯ!	POTKNIĘCIE!	¡TROPEZÓN!
+DIRECT HIT!	ПРЯМЕ ВЛУЧАННЯ!	PROSTO W CEL!	¡IMPACTO DIRECTO!
+BAG STRIKE!	СТРАЙК ВАЛІЗАМИ!	WALIZKOWY STRIKE!	¡PLENO DE MALETAS!
+LUGGAGE EVERYWHERE!	ВАЛІЗИ ВСЮДИ!	BAGAŻE WSZĘDZIE!	¡MALETAS POR TODAS PARTES!
+SILLY ANNOUNCEMENT!	БЕЗГЛУЗДЕ ОГОЛОШЕННЯ!	GŁUPI KOMUNIKAT!	¡ANUNCIO ABSURDO!
+PRINTER GONE MAD!	ПРИНТЕР ОСКАЖЕНІВ!	DRUKARKA OSZALAŁA!	¡IMPRESORA LOCA!
+PAPER SLIP!	КОВЗАНКА З ПАПЕРУ!	POŚLIZG NA PAPIERZE!	¡RESBALÓN DE PAPEL!
+NETWORK DOWN!	МЕРЕЖА ЛЯГЛА!	SIEĆ PADŁA!	¡RED CAÍDA!
+WRONG SLIDES!	НЕ ТІ СЛАЙДИ!	NIE TE SLAJDY!	¡DIAPOSITIVAS EQUIVOCADAS!
+LIGHTS, CAMERA, AAAH!	СВІТЛО, КАМЕРА, ААА!	ŚWIATŁA, KAMERA, AAA!	¡LUCES, CÁMARA, AAAH!
+READ IT LIVE!	ПРОЧИТАНО В ЕФІРІ!	PRZECZYTANE NA ŻYWO!	¡LEÍDO EN DIRECTO!
+BLOWN AWAY!	ЗДУЛО!	ZDMUCHNIĘTO!	¡SE LO LLEVÓ EL VIENTO!
+STORM IN THE STUDIO!	БУРЯ У СТУДІЇ!	BURZA W STUDIU!	¡TORMENTA EN EL ESTUDIO!
+
+# Messages to the player
+There is already a horn under this seat	Під цим сидінням уже є гудок	Pod tym siedzeniem już jest trąbka	Ya hay una bocina bajo este asiento
+Can't jump off here	Тут не можна зістрибнути	Tu nie można zeskoczyć	No puedes saltar aquí
+Hidden among the bags. Tap to jump off.	Тебе сховано серед валіз. Торкнись, щоб зістрибнути.	Ukrycie wśród walizek. Dotknij, aby zeskoczyć.	Nadie te ve entre las maletas. Toca para saltar.
+UNHOOK x{0}	ВІДЧЕПИТИ x{0}	ODCZEP x{0}	SOLTAR x{0}
+Speed up before you unhook, and the carts will roll	Розженися перед відчепленням, і візки покотяться	Rozpędź się przed odczepieniem, a wózki pojadą	Acelera antes de soltar y los carros rodarán
+The carts got stuck on a corner	Візки застрягли на розі	Wózki utknęły na rogu	Los carros se atascaron en una esquina
+ON AIR  0:{0}	ЕФІР  0:{0}	NA ŻYWO  0:{0}	EN DIRECTO  0:{0}
+Live in 0:{0}	До ефіру 0:{0}	Wejście za 0:{0}	En directo en 0:{0}
+This computer is already hacked	Цей комп'ютер уже зламано	Ten komputer jest już zhakowany	Este ordenador ya está hackeado
+Data already copied from this computer	Дані з цього комп'ютера вже скопійовано	Dane z tego komputera są już skopiowane	Ya copiaste los datos de este ordenador
+Someone is sitting here!	Тут хтось сидить!	Ktoś tu siedzi!	¡Aquí hay alguien sentado!
+This computer is hacked, the mail won't open	Цей комп'ютер зламано, пошта не відкриється	Ten komputer jest zhakowany, poczta się nie otworzy	Este ordenador está hackeado, el correo no se abre
+The conveyor is still jammed	Конвеєр ще заклинило	Taśma wciąż jest zablokowana	La cinta sigue atascada
+The cooler is empty for now	Кулер поки порожній	Dystrybutor jest na razie pusty	El dispensador está vacío por ahora
+Nobody is free for a water break	Ніхто зараз не може піти по воду	Nikt nie ma teraz czasu na wodę	Nadie está libre para ir a beber
+The board is rebooting: {0} s	Табло перезавантажується: {0} с	Tablica się restartuje: {0} s	El panel se reinicia: {0} s
+DEPARTURES	ВИЛІТ	ODLOTY	SALIDAS
+All flights now leave from...	Усі рейси тепер вирушають від...	Wszystkie loty odlatują teraz z...	Todos los vuelos salen ahora de...
+All flights now depart from {0}!	Тепер усі рейси звідси: {0}!	Wszystkie loty odlatują teraz stąd: {0}!	Todos los vuelos salen ahora de: {0}!
+No room to get off here	Тут немає місця, щоб злізти	Nie ma tu miejsca, by wysiąść	No hay sitio para bajar aquí
+GET OFF	ЗЛІЗТИ	WYSIĄDŹ	BAJAR
+Drag anywhere to drive. Drag straight back to reverse.	Веди пальцем, щоб їхати. Прямо назад - задній хід.	Przeciągaj, aby jechać. Prosto w tył: wsteczny.	Arrastra para conducir. Hacia atrás, marcha atrás.
+Nobody is at work to read an email	На роботі нікого, листа ніхто не прочитає	Nikogo nie ma w pracy, nikt nie przeczyta maila	No hay nadie en el trabajo para leer un correo
+Too soon for another email: {0} s	Ще зарано для нового листа: {0} с	Za wcześnie na kolejnego maila: {0} s	Es pronto para otro correo: {0} s
+Everyone to the lobby!	Усі в хол!	Wszyscy do holu!	¡Todos al vestíbulo!
+Staff leave their rooms and wait in the lobby.	Працівники вийдуть з кімнат і чекатимуть у холі.	Pracownicy wyjdą z pokoi i poczekają w holu.	El personal sale de sus salas y espera en el vestíbulo.
+Free cake in the kitchen	Безкоштовний торт на кухні	Darmowe ciasto w kuchni	Tarta gratis en la cocina
+Staff and the front desk rush to the kitchen.	Працівники й рецепція кинуться на кухню.	Pracownicy i recepcja popędzą do kuchni.	El personal y recepción corren a la cocina.
+Go home early today	Сьогодні йдіть додому раніше	Idźcie dziś wcześniej do domu	Hoy salgan antes
+Staff walk out for a while. The biggest stock drop.	Працівники підуть на якийсь час. Найбільше падіння акцій.	Pracownicy wyjdą na jakiś czas. Największy spadek akcji.	El personal se va un rato. La mayor caída de las acciones.
+BOSS'S MAILBOX	ПОШТА БОСА	SKRZYNKA SZEFA	CORREO DEL JEFE
+What does the boss write today?	Що бос напише сьогодні?	Co szef dziś napisze?	¿Qué escribe hoy el jefe?
+New email from the boss: {0}	Новий лист від боса: {0}	Nowy mail od szefa: {0}	Nuevo correo del jefe: {0}
+"Everyone to the lobby. Now. No questions."	"Усі в хол. Негайно. Без запитань."	"Wszyscy do holu. Teraz. Bez pytań."	"Todos al vestíbulo. Ahora. Sin preguntas."
+"Free cake in the kitchen. First come, first served."	"На кухні безкоштовний торт. Хто перший, того й шматок."	"W kuchni darmowe ciasto. Kto pierwszy, ten lepszy."	"Tarta gratis en la cocina. El que llega primero, come."
+"Great work, everyone. Go home early today!"	"Чудова робота. Сьогодні йдіть додому раніше!"	"Świetna robota. Idźcie dziś wcześniej do domu!"	"Gran trabajo a todos. ¡Hoy salgan antes!"
+THROW	КИНУТИ	RZUĆ	LANZAR
+SET DOWN	ПОСТАВИТИ	ODSTAW	DEJAR
+LIFT	ПІДНЯТИ	PODNIEŚ	LEVANTAR
+Got it! Now back out	Є! Тепер здай назад	Mamy ją! Teraz wycofaj	¡La tienes! Ahora marcha atrás
+No room to lift it from here	Звідси не підняти, замало місця	Za mało miejsca, by ją stąd podnieść	No hay sitio para levantarlo desde aquí
+The labels are already mixed up	Етикетки вже переплутано	Etykiety są już pomieszane	Las etiquetas ya están mezcladas
+The boxes have already been knocked over	Ці коробки вже перекинуто	Te pudła są już przewrócone	Esas cajas ya están tiradas
+The microphone is off for {0} s	Мікрофон вимкнено ще на {0} с	Mikrofon wyłączony jeszcze {0} s	El micrófono estará apagado {0} s
+PA SYSTEM	ГУЧНОМОВЕЦЬ	RADIOWĘZEŁ	MEGAFONÍA
+Attention, everyone...	Увага всім...	Uwaga, uwaga...	Atención a todos...
+Sitting: hidden from anyone behind you. Tap the floor to stand up.	Сидячи тебе не видно ззаду. Торкнись підлоги, щоб устати.	Na siedząco nie widać cię od tyłu. Dotknij podłogi, aby wstać.	Al sentarte no te ven por detrás. Toca el suelo para levantarte.
+Tap the floor to stand up.	Торкнись підлоги, щоб устати.	Dotknij podłogi, aby wstać.	Toca el suelo para levantarte.
+The printer is out of paper	У принтері закінчився папір	W drukarce skończył się papier	La impresora no tiene papel
+The memes are already on the laptop	Меми вже на ноутбуці	Memy są już na laptopie	Los memes ya están en el portátil
+Now wait for a meeting in this room	Тепер чекай на зустріч у цій кімнаті	Teraz poczekaj na spotkanie w tej sali	Ahora espera a una reunión en esta sala
+The lights are cooling down: {0} s	Прожектори охолоджуються: {0} с	Reflektory stygną: {0} s	Las luces se enfrían: {0} s
+And now our boss will sing!	А зараз заспіває наш бос!	A teraz zaśpiewa nasz szef!	¡Y ahora cantará nuestro jefe!
+Free pizza in our lobby!	Безкоштовна піца в нашому холі!	Darmowa pizza w naszym holu!	¡Pizza gratis en nuestro vestíbulo!
+Our company is out of money!	У нашої компанії закінчилися гроші!	Naszej firmie skończyły się pieniądze!	¡Nuestra empresa se quedó sin dinero!
+The boss runs to the news desk and stays there for a while.	Бос прибіжить до столу ведучих і затримається там.	Szef przybiegnie do stołu prezenterów i zostanie tam na chwilę.	El jefe corre a la mesa de noticias y se queda un rato.
+Staff leave their desks and wait in the lobby.	Працівники покинуть столи й чекатимуть у холі.	Pracownicy odejdą od biurek i poczekają w holu.	El personal deja sus mesas y espera en el vestíbulo.
+Nobody moves, but the stock takes the biggest hit.	Ніхто не рушить, зате акції впадуть найсильніше.	Nikt się nie ruszy, ale akcje oberwą najmocniej.	Nadie se mueve, pero las acciones se llevan el mayor golpe.
+They are checking the teleprompter: {0} s	Телесуфлер перевіряють: {0} с	Sprawdzają prompter: {0} s	Están revisando el teleprónter: {0} s
+TELEPROMPTER	ТЕЛЕСУФЛЕР	PROMPTER	TELEPRÓNTER
+What should the anchor read?	Що прочитає ведучий?	Co ma przeczytać prezenter?	¿Qué debe leer el presentador?
+Nobody reads it now. Wait for ON AIR	Зараз його ніхто не читає. Чекай на ЕФІР	Teraz nikt go nie czyta. Czekaj na NA ŻYWO	Ahora nadie lo lee. Espera al EN DIRECTO
+There is no anchor at the news desk	За столом немає ведучого	Przy stole nie ma prezentera	No hay presentador en la mesa
+GET OUT!  {0}	ВИХОДЬ!  {0}	WYJDŹ!  {0}	¡SAL DE AQUÍ!  {0}
+ALARM! Security is coming!	ТРИВОГА! Охорона вже йде!	ALARM! Ochrona nadchodzi!	¡ALARMA! ¡Viene seguridad!
+The wind machine is overheated	Вітродуй перегрівся	Wentylator się przegrzał	La máquina de viento se ha sobrecalentado
+
+# Tutorial
+Welcome, intern! Tap the floor to walk to the glowing ring.	Вітаємо, стажере! Торкнись підлоги, щоб дійти до сяйливого кільця.	Witaj, stażysto! Dotknij podłogi, aby dojść do świecącego kręgu.	¡Hola, becario! Toca el suelo para ir al anillo brillante.
+Drag to look around, pinch (mouse wheel) to zoom.	Тягни, щоб роззирнутися, зведи пальці (коліщатко миші), щоб змінити масштаб.	Przeciągnij, aby się rozejrzeć, ściśnij palcami (kółko myszy), aby przybliżyć.	Arrastra para mirar alrededor, pellizca (rueda del ratón) para acercar.
+Tap the banana peel on the desk to pick it up.	Торкнись бананової шкірки на столі, щоб узяти її.	Dotknij skórki od banana na biurku, aby ją podnieść.	Toca la piel de plátano de la mesa para cogerla.
+Tap the banana in your inventory to select it.	Торкнись банана в інвентарі, щоб вибрати його.	Dotknij banana w ekwipunku, aby go wybrać.	Toca el plátano del inventario para elegirlo.
+Tap the floor on the boss's path (the long rug) to place it.	Торкнись підлоги на шляху боса (довгий килим), щоб покласти його.	Dotknij podłogi na trasie szefa (długi dywan), aby go położyć.	Toca el suelo en el camino del jefe (la alfombra larga) para ponerlo.
+Wait for the purple boss to step on it...	Чекай, поки фіолетовий бос на нього наступить...	Poczekaj, aż fioletowy szef na niego nadepnie...	Espera a que el jefe morado lo pise...
+Security woke up! Stay out of the guard's sight and reach the green exit.	Охорона прокинулася! Не потрап охоронцеві на очі й дійди до зеленого виходу.	Ochrona się obudziła! Nie daj się zobaczyć i dotrzyj do zielonego wyjścia.	¡Seguridad se despertó! Que no te vea el guardia y llega a la salida verde.
+You are ready!	Усе готово!	Wszystko gotowe!	¡Todo listo!
+Drop the stock below $90, then escape.\nMore pranks wait in the office: wet floor, salty coffee, the server rack and the fire alarm.	Опусти акції нижче $90 і тікай.\nВ офісі чекають інші витівки: мокра підлога, солона кава, серверна шафа й пожежна тривога.	Zbij akcje poniżej $90 i uciekaj.\nW biurze czeka więcej psikusów: mokra podłoga, słona kawa, szafa serwerowa i alarm pożarowy.	Baja las acciones de $90 y escapa.\nEn la oficina hay más bromas: suelo mojado, café salado, el servidor y la alarma de incendios.
+REPLAY	ЩЕ РАЗ	POWTÓRZ	REPETIR
+SKIP >>	ДАЛІ >>	POMIŃ >>	SALTAR >>
+Stay out of the guard's sight. Retrying...	Не потрапляй охоронцеві на очі. Ще раз...	Nie daj się zobaczyć ochronie. Jeszcze raz...	Que no te vea el guardia. Otra vez...
+
+# Announcements and exits (scene data)
+Raccoon in packing!	Єнот у пакуванні!	Szop w pakowalni!	¡Mapache en embalaje!
+The truck is rolling away!	Вантажівка котиться геть!	Ciężarówka odjeżdża sama!	¡El camión se va solo!
+Stapler thief at the boss's!	Крадій степлера в кабінеті боса!	Złodziej zszywacza u szefa!	¡Ladrón de grapadoras donde el jefe!
+Security runs to the top right corner.	Охорона біжить у правий верхній кут.	Ochrona biegnie w prawy górny róg.	Seguridad corre a la esquina superior derecha.
+Security runs to the loading dock.	Охорона біжить на рампу.	Ochrona biegnie na rampę.	Seguridad corre al muelle de carga.
+Security runs to the boss's office.	Охорона біжить у кабінет боса.	Ochrona biegnie do gabinetu szefa.	Seguridad corre al despacho del jefe.
+A fan is in the prop store!	Фанат на складі реквізиту!	Fan w magazynie rekwizytów!	¡Un fan en el almacén de atrezo!
+Someone stole the weather!	Хтось украв погоду!	Ktoś ukradł pogodę!	¡Alguien robó el tiempo!
+Free autographs in the newsroom!	Безкоштовні автографи в редакції!	Darmowe autografy w newsroomie!	¡Autógrafos gratis en la redacción!
+Security runs to the bottom right corner.	Охорона біжить у правий нижній кут.	Ochrona biegnie w prawy dolny róg.	Seguridad corre a la esquina inferior derecha.
+Security runs to the weather set.	Охорона біжить до декорацій погоди.	Ochrona biegnie na plan pogody.	Seguridad corre al plató del tiempo.
+Security runs to the far left.	Охорона біжить у дальній лівий кінець.	Ochrona biegnie na lewy kraniec.	Seguridad corre al extremo izquierdo.
+Unattended llama in baggage!	Лама без нагляду в багажі!	Lama bez opieki w bagażu!	¡Llama sin dueño en equipajes!
+Free upgrades at arrivals!	Безкоштовний бізнес-клас у залі прильоту!	Darmowa biznes klasa w przylotach!	¡Ascensos de clase gratis en llegadas!
+The boss is giving away miles!	Бос роздає милі!	Szef rozdaje mile!	¡El jefe regala millas!
+Security runs to baggage sorting.	Охорона біжить на сортування багажу.	Ochrona biegnie do sortowni bagażu.	Seguridad corre a clasificación de equipajes.
+Security runs to baggage claim.	Охорона біжить до видачі багажу.	Ochrona biegnie do odbioru bagażu.	Seguridad corre a la recogida de equipajes.
+Raccoon in the storage room!	Єнот на складі!	Szop w magazynku!	¡Mapache en el trastero!
+Free donuts in the annex!	Безкоштовні пончики в прибудові!	Darmowe pączki w aneksie!	¡Dónuts gratis en el anexo!
+Gate A	Вихід A	Bramka A	Puerta A
+Gate B	Вихід B	Bramka B	Puerta B
+Gate C	Вихід C	Bramka C	Puerta C
+The crowd gathers near the cafe.	Натовп збереться біля кафе.	Tłum zbierze się przy kawiarni.	La multitud se junta cerca de la cafetería.
+The crowd gathers in the middle of the hall.	Натовп збереться посеред зали.	Tłum zbierze się na środku hali.	La multitud se junta en medio del vestíbulo.
+The crowd gathers at the far right.	Натовп збереться з правого краю.	Tłum zbierze się po prawej stronie.	La multitud se junta en el extremo derecho.
+
+# Character chatter
+Need coffee...	Треба кави...	Muszę mieć kawę...	Necesito café...
+Night shift fuel.	Паливо для нічної зміни.	Paliwo na nocną zmianę.	Combustible para el turno de noche.
+Lifting makes me thirsty.	Від вантажів хочеться пити.	Od dźwigania chce się pić.	Cargar cajas da sed.
+Decaf? On deadline?	Без кофеїну? У дедлайн?	Bezkofeinowa? Przed terminem?	¿Descafeinado? ¿Con esta entrega?
+My voice needs this.	Це для мого голосу.	Mój głos tego potrzebuje.	Mi voz lo necesita.
+They took my water at security.	У мене забрали воду на контролі.	Na kontroli zabrali mi wodę.	Me quitaron el agua en el control.
+Nine dollars for a latte?!	Дев'ять доларів за лате?!	Dziewięć dolarów za latte?!	¡¿Nueve dólares por un café con leche?!
+Ahh, cold water.	Ах, холодна водичка.	Ach, zimna woda.	Ah, agua fresquita.
+Mmm, caffeine.	Ммм, кофеїн.	Mmm, kofeina.	Mmm, cafeína.
+Who gave you a driving licence?!	Хто дав тобі права?!	Kto ci dał prawo jazdy?!	¡¿Quién te dio el carné?!
+No running in my terminal!	У моєму терміналі не бігати!	W moim terminalu się nie biega!	¡En mi terminal no se corre!
+Passengers pay to wait here!	За очікування тут платять!	Pasażerowie płacą za czekanie tutaj!	¡Aquí los pasajeros pagan por esperar!
+Back to baggage, intern!	Марш до багажу, стажере!	Wracaj do bagaży, stażysto!	¡Vuelve a equipajes, becario!
+On time? Who promised that?	Вчасно? Хто таке обіцяв?	Punktualnie? Kto to obiecał?	¿Puntual? ¿Quién prometió eso?
+Charge them for the carry-on!	Беріть гроші за ручну поклажу!	Policzcie im za bagaż podręczny!	¡Cóbrenles el equipaje de mano!
+Smile, we are only four hours late.	Усміхайтеся, ми запізнюємося лише на чотири години.	Uśmiech, spóźniamy się tylko cztery godziny.	Sonrían, solo llevamos cuatro horas de retraso.
+Boarding pass, please!	Посадковий талон, будь ласка!	Kartę pokładową proszę!	¡Tarjeta de embarque, por favor!
+Is that bag yours?	Це ваша сумка?	Czy to twoja torba?	¿Esa bolsa es tuya?
+That tug is not a toy!	Тягач - не іграшка!	Ten ciągnik to nie zabawka!	¡Ese tractor no es un juguete!
+Liquids in the plastic bag!	Рідини - у прозорий пакет!	Płyny do foliowej torebki!	¡Los líquidos, en la bolsita!
+Final call. Again.	Останній виклик. Знову.	Ostatnie wezwanie. Znowu.	Última llamada. Otra vez.
+Your delay is important to us.	Ваша затримка важлива для нас.	Twoje opóźnienie jest dla nas ważne.	Su retraso es importante para nosotros.
+Seats upright, people.	Спинки крісел вертикально, панове.	Oparcia do pionu, proszę państwa.	Respaldos rectos, señores.
+Is my hair okay?	Як моя зачіска?	Fryzura w porządku?	¿Tengo bien el pelo?
+I read, therefore I am.	Читаю, отже, існую.	Czytam, więc jestem.	Leo, luego existo.
+Autographs later, intern.	Автографи потім, стажере.	Autografy później, stażysto.	Autógrafos luego, becario.
+Me-me-me-me-meee.	Мі-мі-мі-мі-міі.	Mi-mi-mi-mi-miii.	Mi-mi-mi-mi-miii.
+Why aren't you working?!	Чому не працюєш?!	Czemu nie pracujesz?!	¡¿Por qué no trabajas?!
+Intern! Back to work!	Стажере! До роботи!	Stażysto! Do roboty!	¡Becario! ¡A trabajar!
+Is this a mop or a vacation?	Це швабра чи відпустка?	To mop czy wakacje?	¿Eso es una fregona o unas vacaciones?
+I don't pay you to wander around!	Я плачу тобі не за прогулянки!	Nie płacę ci za spacery!	¡No te pago por pasear!
+Where is my coffee?	Де моя кава?	Gdzie moja kawa?	¿Dónde está mi café?
+Synergy, people!	Синергія, люди!	Synergia, ludzie!	¡Sinergia, gente!
+Hustle, hustle!	Ворушіться!	Ruchy, ruchy!	¡Vamos, vamos!
+Beep beep!	Біп-біп!	Bip, bip!	¡Pi, pi!
+Watch your toes, intern!	Бережи пальці, стажере!	Uważaj na palce, stażysto!	¡Cuidado con los pies, becario!
+Brakes? What brakes?	Гальма? Які гальма?	Hamulce? Jakie hamulce?	¿Frenos? ¿Qué frenos?
+Coming through!	Дорогу!	Przejazd!	¡Voy pasando!
+Keep it moving, intern.	Не стій, стажере.	Nie stój tu, stażysto.	Circula, becario.
+Nothing to see here.	Тут нема на що дивитися.	Nie ma tu nic do oglądania.	Aquí no hay nada que ver.
+I'm watching you.	Я за тобою стежу.	Mam cię na oku.	Te estoy vigilando.
+Slow day...	Нудний день...	Nudny dzień...	Qué día tan lento...
+Is this the line?	Це черга?	To jest kolejka?	¿Esta es la cola?
+My flight was yesterday.	Мій рейс був учора.	Mój lot był wczoraj.	Mi vuelo era ayer.
+Do you work here?	Ви тут працюєте?	Pracujesz tutaj?	¿Trabajas aquí?
+Delayed again...	Знову затримка...	Znowu opóźnienie...	Otra vez con retraso...
+I paid extra for this seat.	За це місце я доплачую окремо.	Dopłacam za to miejsce.	Pagué un extra por este asiento.
+Have you seen a green suitcase?	Не бачили зеленої валізи?	Nie ma tu gdzieś zielonej walizki?	¿Has visto una maleta verde?
+Hi, intern!	Привіт, стажере!	Cześć, stażysto!	¡Hola, becario!
+Is it Friday yet?	Уже п'ятниця?	Czy to już piątek?	¿Ya es viernes?
+Don't touch my coffee.	Не чіпай мою каву.	Nie ruszaj mojej kawy.	No toques mi café.
+Mind the cables.	Обережно, кабелі.	Uwaga na kable.	Cuidado con los cables.
+Have you seen my stapler?	Хто бачив мій степлер?	Gdzie jest mój zszywacz?	¿Has visto mi grapadora?
+The printer is broken again.	Принтер знову зламався.	Drukarka znowu się zepsuła.	La impresora se rompió otra vez.
+Meeting could have been an email.	Ця нарада могла бути листом.	To spotkanie mogło być mailem.	La reunión podía ser un correo.
+Shh, deadline!	Тсс, дедлайн!	Ciii, deadline!	¡Chist, hay entrega!
+Lunch? It's 10 a.m.	Обід? Зараз десята ранку.	Lunch? Jest dziesiąta rano.	¿Almuerzo? Son las diez.
+Nice weather, if we had windows.	Гарна погода. Були б ще вікна.	Ładna pogoda. Gdyby były okna.	Buen tiempo, si tuviéramos ventanas.
+Do you have an appointment?	Вам призначено?	Jest umówione spotkanie?	¿Tienes cita?
+Employees only back there!	Туди лише працівникам!	Tam tylko dla pracowników!	¡Ahí solo empleados!
+Where do you think you're going?	І куди це ми йдемо?	A dokąd to?	¿Adónde crees que vas?
+Please sign in at the desk!	Запишіться, будь ласка, на рецепції!	Proszę się wpisać w recepcji!	¡Regístrate en recepción, por favor!
+Good morning!	Доброго ранку!	Dzień dobry!	¡Buenos días!
+Please hold.	Залишайтеся на лінії.	Proszę czekać.	Espere, por favor.
+Mr. Hale is busy.	Пан Гейл зайнятий.	Pan Hale jest zajęty.	El Sr. Hale está ocupado.
+Quiet on set!	Тиша на майданчику!	Cisza na planie!	¡Silencio en el plató!
+Do you have a studio pass?	Перепустка до студії є?	Jest przepustka do studia?	¿Tienes pase de estudio?
+Don't touch that cable!	Не чіпай цей кабель!	Nie ruszaj tego kabla!	¡No toques ese cable!
+We are live in five!	Ефір за п'ять хвилин!	Za pięć minut wchodzimy!	¡En directo en cinco!
+Places, everyone!	Усі по місцях!	Wszyscy na miejsca!	¡Todos a sus puestos!
+Where is my clipboard?	Де мій планшет?	Gdzie moja podkładka?	¿Dónde está mi carpeta?
+Five, four, three...	П'ять, чотири, три...	Pięć, cztery, trzy...	Cinco, cuatro, tres...
+You! You're not on the call sheet!	Ти! Тебе немає у списку!	Ty! Nie ma cię na liście!	¡Tú! ¡No estás en la lista!
+Get out of my shot!	Геть із кадру!	Wynocha z kadru!	¡Sal de mi plano!
+Who let the intern near the set?!	Хто пустив стажера на майданчик?!	Kto wpuścił stażystę na plan?!	¡¿Quién dejó al becario en el plató?!
+Coffee. Black. Now!	Кави. Чорної. Негайно!	Kawa. Czarna. Już!	Café. Solo. ¡Ya!
+Ratings, people! Ratings!	Рейтинги, люди! Рейтинги!	Oglądalność, ludzie! Oglądalność!	¡Audiencia, gente! ¡Audiencia!
+Is that my good side?	Це мій кращий бік?	To mój lepszy profil?	¿Ese es mi lado bueno?
+Make the news bigger!	Зробіть новини більшими!	Zróbcie większe newsy!	¡Hagan las noticias más grandes!
+Those boxes won't move themselves!	Коробки самі себе не перенесуть!	Te pudła same się nie przeniosą!	¡Esas cajas no se mueven solas!
+Where is your hard hat?!	Де твоя каска?!	Gdzie twój kask?!	¡¿Dónde está tu casco?!
+This is a warehouse, not a museum!	Це склад, а не музей!	To magazyn, nie muzeum!	¡Esto es un almacén, no un museo!
+Intern! Back to the dock!	Стажере! Марш на рампу!	Stażysto! Na rampę!	¡Becario! ¡Al muelle!
+Faster, people!	Швидше, люди!	Szybciej, ludzie!	¡Más rápido, gente!
+Who parked that pallet here?	Хто покинув тут палету?	Kto zostawił tu paletę?	¿Quién aparcó aquí ese palé?
+Safety first. After the deadline.	Безпека понад усе. Після дедлайну.	Bezpieczeństwo przede wszystkim. Po terminie.	La seguridad es lo primero. Después de la entrega.
+
+# Labels above characters
+Mr. Hale - BOSS	Пан Гейл - БОС	Pan Hale - SZEF	Sr. Hale - JEFE
+Mr. Crane - BOSS	Пан Крейн - БОС	Pan Crane - SZEF	Sr. Crane - JEFE
+Mr. Sterling - BOSS	Пан Стерлінг - БОС	Pan Sterling - SZEF	Sr. Sterling - JEFE
+Mr. Layover - BOSS	Пан Лейовер - БОС	Pan Layover - SZEF	Sr. Layover - JEFE
+Gus - Security	Гас - Охорона	Gus - Ochrona	Gus - Seguridad
+Rocco - Security	Рокко - Охорона	Rocco - Ochrona	Rocco - Seguridad
+Vera - Security	Віра - Охорона	Vera - Ochrona	Vera - Seguridad
+Brock - Security	Брок - Охорона	Brock - Ochrona	Brock - Seguridad
+Hank - Lobby security	Генк - Охорона холу	Hank - Ochrona holu	Hank - Seguridad del vestíbulo
+Duke - Studio security	Дюк - Охорона студії	Duke - Ochrona studia	Duke - Seguridad del estudio
+Greta - Gate security	Ґрета - Охорона виходів	Greta - Ochrona bramek	Greta - Seguridad de puertas
+Otto - Airport security	Отто - Охорона аеропорту	Otto - Ochrona lotniska	Otto - Seguridad del aeropuerto
+Bruno - Checkpoint	Бруно - Пункт контролю	Bruno - Punkt kontroli	Bruno - Control
+Oleh - Packer	Олег - Пакування	Oleh - Pakowanie	Oleh - Embalaje
+Stan - Packer	Стен - Пакування	Stan - Pakowanie	Stan - Embalaje
+Rita - Packer	Рита - Пакування	Rita - Pakowanie	Rita - Embalaje
+Victor - Inventory	Віктор - Облік	Victor - Inwentaryzacja	Victor - Inventario
+Paula - Inventory	Паула - Облік	Paula - Inwentaryzacja	Paula - Inventario
+Dino - Forklift driver	Діно - Водій навантажувача	Dino - Operator wózka	Dino - Carretillero
+Tom - Picker	Том - Комплектування	Tom - Kompletacja	Tom - Preparador
+Lena - Receiving	Лена - Приймання	Lena - Przyjęcia	Lena - Recepción de carga
+Kurt - Director	Курт - Режисер	Kurt - Reżyser	Kurt - Realizador
+Pete - Script runner	Піт - Кур'єр зі сценаріями	Pete - Goniec ze scenariuszami	Pete - Mensajero de guiones
+Dana - News anchor	Дана - Ведуча новин	Dana - Prezenterka	Dana - Presentadora
+Chip - News anchor	Чіп - Ведучий новин	Chip - Prezenter	Chip - Presentador
+Sunny - Weather	Санні - Погода	Sunny - Pogoda	Sunny - El tiempo
+Theo - Reporter	Тео - Репортер	Theo - Reporter	Theo - Reportero
+Marge - Reporter	Мардж - Репортерка	Marge - Reporterka	Marge - Reportera
+Joan - Camera	Джоан - Камера	Joan - Kamera	Joan - Cámara
+Gil - Camera	Гіл - Камера	Gil - Kamera	Gil - Cámara
+Coco - Make-up	Коко - Грим	Coco - Makijaż	Coco - Maquillaje
+Roxy - Stage manager	Роксі - Помічниця режисера	Roxy - Inspicjentka	Roxy - Regidora
+Ivy - Fact checker	Айві - Перевірка фактів	Ivy - Weryfikacja faktów	Ivy - Verificación de datos
+Lola - Sound	Лола - Звук	Lola - Dźwięk	Lola - Sonido
+Sam - Sports	Сем - Спорт	Sam - Sport	Sam - Deportes
+Pablo - Gate B	Пабло - Вихід B	Pablo - Bramka B	Pablo - Puerta B
+Lin - Gate B	Лін - Вихід B	Lin - Bramka B	Lin - Puerta B
+Mrs. Birch - Gate C	Пані Бірч - Вихід C	Pani Birch - Bramka C	Sra. Birch - Puerta C
+Ms. Stamp - Terminal manager	Пані Стемп - Керівниця термінала	Pani Stamp - Kierowniczka terminalu	Sra. Stamp - Encargada de la terminal
+Colin - Check-in	Колін - Реєстрація	Colin - Odprawa	Colin - Facturación
+Nadia - Check-in	Надія - Реєстрація	Nadia - Odprawa	Nadia - Facturación
+Greg - Gate A	Грег - Вихід A	Greg - Bramka A	Greg - Puerta A
+Susan - Gate A	Сьюзан - Вихід A	Susan - Bramka A	Susan - Puerta A
+Tariq - Gate C	Тарік - Вихід C	Tariq - Bramka C	Tariq - Puerta C
+Walter - Lost tourist	Волтер - Загублений турист	Walter - Zagubiony turysta	Walter - Turista perdido
+Faye - Gate agent	Фей - Посадка	Faye - Obsługa bramki	Faye - Agente de puerta
+Zoe - Late for a flight	Зої - Запізнюється на рейс	Zoe - Spóźnia się na lot	Zoe - Llega tarde al vuelo
+Mack - Baggage handler	Мак - Вантажник багажу	Mack - Bagażowy	Mack - Mozo de equipajes
+Leo - Assistant	Лео - Асистент	Leo - Asystent	Leo - Asistente
+Frank - IT Support	Френк - Техпідтримка	Frank - Wsparcie IT	Frank - Soporte técnico
+Dolores - Reception	Долорес - Рецепція	Dolores - Recepcja	Dolores - Recepción
+Gina - Marketing	Джина - Маркетинг	Gina - Marketing	Gina - Marketing
+Iris - HR	Айріс - Кадри	Iris - Kadry	Iris - RR. HH.
+Mia - Clerk	Мія - Діловодка	Mia - Referentka	Mia - Administrativa
+Dmitri - Analyst	Дмитро - Аналітик	Dmitri - Analityk	Dmitri - Analista
+Elena - Designer	Олена - Дизайнерка	Elena - Projektantka	Elena - Diseñadora
+Nina - Designer	Ніна - Дизайнерка	Nina - Projektantka	Nina - Diseñadora
+Carla - Sales	Карла - Продажі	Carla - Sprzedaż	Carla - Ventas
+Omar - Sales	Омар - Продажі	Omar - Sprzedaż	Omar - Ventas
+Ben - Accountant	Бен - Бухгалтер	Ben - Księgowy	Ben - Contable
+Hugo - Legal	Г'юго - Юрист	Hugo - Prawnik	Hugo - Asesoría legal
+
+# Plans: rooms
+ANNEX / IT	ПРИБУДОВА	ANEKS / IT	ANEXO / IT
+BAGGAGE CLAIM	БАГАЖ	BAGAŻ	EQUIPAJES
+BOSS	БОС	SZEF	JEFE
+BOSS OFFICE	КАБІНЕТ БОСА	GABINET	DESPACHO
+BREAK ROOM	ВІДПОЧИНОК	SOCJALNY	DESCANSO
+CAFE	КАФЕ	KAWIARNIA	CAFETERÍA
+CHARGING	ЗАРЯДКА	ŁADOWALNIA	CARGA
+CONFERENCE	ПЕРЕГОВОРНА	KONFERENCJE	JUNTAS
+CONTROL	АПАРАТНА	REŻYSERKA	CONTROL
+CORRIDOR	КОРИДОР	KORYTARZ	PASILLO
+DRESSING	ГРИМЕРКА	GARDEROBA	CAMERINO
+GATE A	ВИХІД A	BRAMKA A	PUERTA A
+GATE B	ВИХІД B	BRAMKA B	PUERTA B
+GATE C	ВИХІД C	BRAMKA C	PUERTA C
+INVENTORY	ОБЛІК	INWENTARZ	INVENTARIO
+KITCHEN	КУХНЯ	KUCHNIA	COCINA
+LOADING DOCK	РАМПА	RAMPA	MUELLE
+LOBBY	ХОЛ	HOL	VESTÍBULO
+NEWSROOM	РЕДАКЦІЯ	NEWSROOM	REDACCIÓN
+OPEN SPACE	ОПЕНСПЕЙС	OPEN SPACE	SALA ABIERTA
+PACKING	ПАКУВАННЯ	PAKOWANIE	EMBALAJE
+PROP STORE	РЕКВІЗИТ	REKWIZYTY	ATREZO
+SORTING	СОРТУВАННЯ	SORTOWNIA	CLASIFICACIÓN
+STORAGE	СКЛАД	MAGAZYNEK	TRASTERO
+STORAGE HALL	ЗАЛА СКЛАДУ	HALA	ALMACÉN
+STUDIO	СТУДІЯ	STUDIO	ESTUDIO
+TERMINAL HALL	ЗАЛА ТЕРМІНАЛА	HALA TERMINALU	VESTÍBULO
+WC M	WC Ч	WC M	WC H
+WC W	WC Ж	WC K	WC M
+
+# Plans: object list and routes
+Baggage belt	Багажна стрічка	Taśma bagażowa	Cinta de equipajes
+Baggage carts	Багажні візки	Wózki bagażowe	Carros de equipaje
+Baggage tug	Багажний тягач	Ciągnik bagażowy	Tractor de equipajes
+Banana	Банан	Banan	Plátano
+Coffee machine	Кавоварка	Ekspres do kawy	Máquina de café
+Conveyor panel	Пульт конвеєра	Panel taśmociągu	Panel de la cinta
+Departures board	Табло вильотів	Tablica odlotów	Panel de salidas
+Exit	Вихід	Wyjście	Salida
+Fire alarm	Пожежна кнопка	Alarm pożarowy	Alarma de incendios
+Free forklift	Вільний навантажувач	Wolny wózek widłowy	Carretilla libre
+Intercom	Інтерком	Interkom	Intercomunicador
+Label desk	Стіл з етикетками	Stół z etykietami	Mesa de etiquetas
+Label glue	Клей для етикеток	Klej do etykiet	Pegamento de etiquetas
+Lash glue	Клей для вій	Klej do rzęs	Pegamento de pestañas
+Light console	Світловий пульт	Konsoleta świateł	Mesa de luces
+Loose boxes (aisle)	Хиткі коробки (ряд)	Luźne pudła (alejka)	Cajas sueltas (estantes)
+Loose boxes (corridor)	Хиткі коробки (коридор)	Luźne pudła (korytarz)	Cajas sueltas (pasillo)
+Luggage mountain	Гора валіз	Góra walizek	Montaña de maletas
+Main entrance	Головний вхід	Główne wejście	Entrada principal
+Meeting laptop	Ноутбук у переговорній	Laptop konferencyjny	Portátil de juntas
+Meme drive	Флешка з мемами	Pendrive z memami	Memoria con memes
+Microphone	Мікрофон	Mikrofon	Micrófono
+PA microphone	Мікрофон оголошень	Mikrofon radiowęzła	Micrófono de avisos
+Pallets with green straps	Палети (зелені)	Palety z zielonymi taśmami	Palés con correas verdes
+Printer	Принтер	Drukarka	Impresora
+Reception	Рецепція	Recepcja	Recepción
+Salt shaker	Сільничка	Solniczka	Salero
+Security post	Пост охорони	Posterunek ochrony	Puesto de seguridad
+Server rack	Серверна шафа	Szafa serwerowa	Servidor
+Studio guard	Охоронець студії	Ochroniarz studia	Guardia del estudio
+Super glue	Суперклей	Superklej	Superglue
+Teleprompter	Телесуфлер	Prompter	Teleprónter
+Wet Floor sign	Знак "Мокра підлога"	Znak "Mokra podłoga"	Cartel de suelo mojado
+Wind machine	Вітродуй	Wentylator	Máquina de viento
+Boss route	Маршрут боса	Trasa szefa	Ruta del jefe
+Forklift	Навантажувач	Wózek widłowy	Carretilla
+Guard patrol (after a prank)	Патруль (після витівки)	Patrol (po psikusie)	Patrulla (tras una broma)
+Guard patrol (from the start)	Патруль (від початку)	Patrol (od początku)	Patrulla (desde el inicio)
+
+# Plans: notes
+In the annex. Tap it with no item selected: workers panic and the boss goes to check.	У прибудові. Торкнись без вибраного предмета: працівники запанікують, а бос піде перевіряти.	W aneksie. Dotknij bez wybranego przedmiotu: pracownicy spanikują, a szef pójdzie sprawdzić.	En el anexo. Tócalo sin ningún objeto elegido: el personal entra en pánico y el jefe va a mirar.
+One is here and three are in the loading dock. Lift one with the forklift: it hides you from people ahead. Throw it at speed or block an aisle with it.	Одна тут, три на рампі. Підніми навантажувачем: вона сховає тебе від людей попереду. Кинь її на швидкості або перекрий нею прохід.	Jedna jest tutaj, trzy na rampie. Podnieś ją wózkiem: zasłoni cię przed ludźmi z przodu. Rzuć nią z rozpędu albo zablokuj alejkę.	Hay uno aquí y tres en el muelle. Levántalo con la carretilla: te oculta de la gente de delante. Lánzalo a toda velocidad o bloquea un pasillo.
+One is here, three are in the loading dock and four are on the top shelves of the racks. Lift one with the forklift: it hides you from people ahead. Throw it at speed or block an aisle with it.	Одна тут, три на рампі й чотири на верхніх полицях стелажів. Підніми навантажувачем: вона сховає тебе від людей попереду. Кинь її на швидкості або перекрий нею прохід.	Jedna jest tutaj, trzy na rampie, a cztery na górnych półkach regałów. Podnieś ją wózkiem: zasłoni cię przed ludźmi z przodu. Rzuć nią z rozpędu albo zablokuj alejkę.	Hay uno aquí, tres en el muelle y cuatro en los estantes de arriba. Levántalo con la carretilla: te oculta de la gente de delante. Lánzalo a toda velocidad o bloquea un pasillo.
+Tap it with no item selected: it covers the hallway with paper right on the boss's route.	Торкнись без вибраного предмета: папір засипле коридор просто на шляху боса.	Dotknij bez wybranego przedmiotu: zasypie papierem korytarz dokładnie na trasie szefa.	Tócala sin ningún objeto elegido: cubre de papel el pasillo, justo en la ruta del jefe.
+Tap it with no item selected: paper covers the way from the newsroom to the studio.	Торкнись без вибраного предмета: папір засипле шлях із редакції до студії.	Dotknij bez wybranego przedmiotu: papier zasypie drogę z newsroomu do studia.	Tócala sin ningún objeto elegido: el papel cubre el camino de la redacción al estudio.
+Tap it with no item selected: people slip on the paper, and security comes to the noise.	Торкнись без вибраного предмета: люди ковзатимуться на папері, а на шум прийде охорона.	Dotknij bez wybranego przedmiotu: ludzie poślizgną się na papierze, a hałas ściągnie ochronę.	Tócala sin ningún objeto elegido: la gente resbala con el papel y el ruido atrae a seguridad.
+Tap it with no item selected: the forklift drops its load in the top corridor.	Торкнись без вибраного предмета: навантажувач скине вантаж у верхньому коридорі.	Dotknij bez wybranego przedmiotu: wózek zrzuci ładunek w górnym korytarzu.	Tócala sin ningún objeto elegido: la carretilla suelta su carga en el pasillo de arriba.
+The boss drinks here. There is no salt in the warehouse: bring it from home.	Тут п'є каву бос. Солі на складі немає: принеси з дому.	Szef pije tu kawę. W magazynie nie ma soli: przynieś ją z domu.	El jefe toma café aquí. En el almacén no hay sal: tráela de casa.
+Blinds everyone in the studio for a few seconds, guards included.	На кілька секунд засліплює всіх у студії, навіть охорону.	Na kilka sekund oślepia wszystkich w studiu, także ochronę.	Ciega a todos en el estudio unos segundos, guardias incluidos.
+Dozes here until your first prank, then walks around the cameras.	Дрімає тут до твоєї першої витівки, а потім обходить камери.	Drzemie tu do twojego pierwszego psikusa, a potem krąży wokół kamer.	Dormita aquí hasta tu primera broma y luego ronda las cámaras.
+Everyone runs to the exit, but both guards come to the button. One of them dozes by the dock until your first prank.	Усі побіжать до виходу, але обидва охоронці прийдуть до кнопки. Один із них дрімає біля рампи до твоєї першої витівки.	Wszyscy pobiegną do wyjścia, ale obaj ochroniarze przyjdą do przycisku. Jeden z nich drzemie przy rampie do twojego pierwszego psikusa.	Todos corren a la salida, pero ambos guardias van al botón. Uno dormita junto al muelle hasta tu primera broma.
+Everyone runs to the exit, but the guards come to the button.	Усі побіжать до виходу, але охоронці прийдуть до кнопки.	Wszyscy pobiegną do wyjścia, ale ochroniarze przyjdą do przycisku.	Todos corren a la salida, pero los guardias van al botón.
+In the control room. Tap it with no item selected and choose where to send all the guards.	В апаратній. Торкнись без вибраного предмета й вирішуй, куди відправити всю охорону.	W reżyserce. Dotknij bez wybranego przedmiotu i wybierz, dokąd wysłać całą ochronę.	En la sala de control. Tócalo sin ningún objeto elegido y elige adónde enviar a todos los guardias.
+In the corner of the baggage claim. Catches two people.	У кутку видачі багажу. Спіймає двох людей.	W rogu odbioru bagażu. Łapie dwie osoby.	En la esquina de la recogida de equipajes. Atrapa a dos personas.
+In the corner of the charging bay. Catches two people.	У кутку зони зарядки. Спіймає двох людей.	W rogu ładowalni. Łapie dwie osoby.	En la esquina de la zona de carga. Atrapa a dos personas.
+In the prop store, where you start. Catches two people.	На складі реквізиту, де ти починаєш. Спіймає двох людей.	W magazynie rekwizytów, gdzie zaczynasz. Łapie dwie osoby.	En el almacén de atrezo, donde empiezas. Atrapa a dos personas.
+In the storage room next to the trolley. Place it on a walkway to catch two people.	На складі біля візка. Постав у проході, щоб спіймати двох людей.	W magazynku obok wózka. Postaw w przejściu, aby złapać dwie osoby.	En el trastero, junto al carrito. Ponlo en un paso para atrapar a dos personas.
+Knocks down everyone on the weather set. The boss stops there to watch the forecast.	Збиває з ніг усіх у декораціях погоди. Бос зупиняється там подивитися прогноз.	Przewraca wszystkich na planie pogody. Szef zatrzymuje się tam, by obejrzeć prognozę.	Derriba a todos en el plató del tiempo. El jefe se para allí a ver el pronóstico.
+Next to the water cooler in the kitchen. Place it on a walkway to catch two people.	На кухні біля кулера. Постав у проході, щоб спіймати двох людей.	W kuchni obok dystrybutora wody. Postaw w przejściu, aby złapać dwie osoby.	En la cocina, junto al dispensador de agua. Ponlo en un paso para atrapar a dos personas.
+Next to your starting point. Tap it to drive. Guards nearby hear the engine and come to check.	Поруч із місцем, де ти починаєш. Торкнись, щоб їхати. Охорона поблизу почує двигун і прийде перевірити.	Obok miejsca startu. Dotknij, aby jechać. Pobliska ochrona usłyszy silnik i przyjdzie sprawdzić.	Junto al punto de inicio. Tócalo para conducir. Los guardias cercanos oyen el motor y vienen a mirar.
+Next to your starting point. Tap it to drive. After your first prank guards nearby hear the engine and come to check.	Поруч із місцем, де ти починаєш. Торкнись, щоб їхати. Після першої витівки охорона поблизу почує двигун і прийде перевірити.	Obok miejsca startu. Dotknij, aby jechać. Po pierwszym psikusie pobliska ochrona usłyszy silnik i przyjdzie sprawdzić.	Junto al punto de inicio. Tócalo para conducir. Tras tu primera broma, los guardias cercanos oyen el motor y vienen a mirar.
+On a make-up table in the dressing room. Use it on the chair in the boss's office.	На столику в гримерці. Використай на кріслі в кабінеті боса.	Na toaletce w garderobie. Użyj na fotelu w gabinecie szefa.	En un tocador del camerino. Úsalo en la silla del despacho del jefe.
+On the Gate A desk. Tap it with no item selected and choose where to send all the guards.	На стійці виходу A. Торкнись без вибраного предмета й вирішуй, куди відправити всю охорону.	Na ladzie bramki A. Dotknij bez wybranego przedmiotu i wybierz, dokąd wysłać całą ochronę.	En el mostrador de la puerta A. Tócalo sin ningún objeto elegido y elige adónde enviar a todos los guardias.
+On the break room counter. The boss passes the break room, the control room and the studio.	На стільниці в кімнаті відпочинку. Бос проходить кімнату відпочинку, апаратну й студію.	Na blacie w pokoju socjalnym. Szef przechodzi przez pokój socjalny, reżyserkę i studio.	En la encimera de la sala de descanso. El jefe pasa por la sala de descanso, la de control y el estudio.
+On the break room counter. Works on the boss, and on the forklift too.	На стільниці в кімнаті відпочинку. Діє на боса й на навантажувач.	Na blacie w pokoju socjalnym. Działa na szefa, a także na wózek.	En la encimera de la sala de descanso. Funciona con el jefe y también con la carretilla.
+On the break room table, right next to the coffee machine.	На столі в кімнаті відпочинку, просто біля кавоварки.	Na stole w pokoju socjalnym, tuż obok ekspresu.	En la mesa de la sala de descanso, justo al lado de la máquina de café.
+On the cabinet by the front wall. Hide it under any free seat.	На шафці біля передньої стіни. Сховай під будь-яким вільним сидінням.	Na szafce przy przedniej ścianie. Ukryj pod dowolnym wolnym siedzeniem.	En el armario junto a la pared delantera. Escóndela bajo cualquier asiento libre.
+On the cabinet by the front wall. Use it on the chair in the boss's office.	На шафці біля передньої стіни. Використай на кріслі в кабінеті боса.	Na szafce przy przedniej ścianie. Użyj na fotelu w gabinecie szefa.	En el armario junto a la pared delantera. Úsalo en la silla del despacho del jefe.
+On the cabinet in the annex. Use it on the laptop in the conference room.	На шафці в прибудові. Використай на ноутбуці в переговорній.	Na szafce w aneksie. Użyj na laptopie w sali konferencyjnej.	En el armario del anexo. Úsala en el portátil de la sala de juntas.
+On the cafe counter. The boss crosses the whole hall on his round.	На стійці кафе. Бос на обході перетинає всю залу.	Na ladzie kawiarni. Szef na obchodzie przechodzi przez całą halę.	En el mostrador de la cafetería. El jefe cruza todo el vestíbulo en su ronda.
+On the cafe table, close to the coffee machine.	На столику кафе, поруч із кавоваркою.	Na stoliku w kawiarni, blisko ekspresu.	En la mesa de la cafetería, cerca de la máquina de café.
+On the filing cabinets in the annex. Hide it under any free seat.	На картотечних шафах у прибудові. Сховай під будь-яким вільним сидінням.	Na szafach z aktami w aneksie. Ukryj pod dowolnym wolnym siedzeniem.	En los archivadores del anexo. Escóndela bajo cualquier asiento libre.
+On the free check-in desk. Use it on the chair in the boss's office.	На вільній стійці реєстрації. Використай на кріслі в кабінеті боса.	Na wolnym stanowisku odprawy. Użyj na fotelu w gabinecie szefa.	En el mostrador de facturación libre. Úsalo en la silla del despacho del jefe.
+On the kitchen counter. Place it on the boss's route; he falls when he steps on it.	На кухонній стільниці. Поклади на шляху боса: наступить - упаде.	Na blacie w kuchni. Połóż na trasie szefa: upadnie, gdy nadepnie.	En la encimera de la cocina. Ponlo en la ruta del jefe: se caerá al pisarlo.
+On the kitchen table. Use it on the coffee machine.	На кухонному столі. Використай на кавоварці.	Na stole w kuchni. Użyj na ekspresie do kawy.	En la mesa de la cocina. Úsalo en la máquina de café.
+On the printer table in the storage room. Use it on the water cooler in the kitchen.	На столі з принтером на складі. Використай на кулері в кухні.	Na stole z drukarką w magazynku. Użyj na dystrybutorze wody w kuchni.	En la mesa de la impresora del trastero. Úsalo en el dispensador de agua de la cocina.
+On the reception desk. Tap it with no item selected and choose where to send security.	На стійці рецепції. Торкнись без вибраного предмета й вирішуй, куди відправити охорону.	Na ladzie recepcji. Dotknij bez wybranego przedmiotu i wybierz, dokąd wysłać ochronę.	En el mostrador de recepción. Tócalo sin ningún objeto elegido y elige adónde enviar a seguridad.
+On the shelf in packing. Hide it under any free seat.	На полиці в пакуванні. Сховай під будь-яким вільним сидінням.	Na półce w pakowalni. Ukryj pod dowolnym wolnym siedzeniem.	En el estante de embalaje. Escóndela bajo cualquier asiento libre.
+On the shelf in packing. Use it on the chair in the boss's office.	На полиці в пакуванні. Використай на кріслі в кабінеті боса.	Na półce w pakowalni. Użyj na fotelu w gabinecie szefa.	En el estante de embalaje. Úsalo en la silla del despacho del jefe.
+On the shelf in sorting, where you start. Hide it under any free seat.	На полиці в сортуванні, де ти починаєш. Сховай під будь-яким вільним сидінням.	Na półce w sortowni, gdzie zaczynasz. Ukryj pod dowolnym wolnym siedzeniem.	En el estante de clasificación, donde empiezas. Escóndela bajo cualquier asiento libre.
+On the shelf in the prop store. Hide it under any free seat.	На полиці на складі реквізиту. Сховай під будь-яким вільним сидінням.	Na półce w magazynie rekwizytów. Ukryj pod dowolnym wolnym siedzeniem.	En el estante del almacén de atrezo. Escóndela bajo cualquier asiento libre.
+On the sideboard in the conference room. Use it on the chair in the boss's office.	На тумбі в переговорній. Використай на кріслі в кабінеті боса.	Na komodzie w sali konferencyjnej. Użyj na fotelu w gabinecie szefa.	En el aparador de la sala de juntas. Úsalo en la silla del despacho del jefe.
+One is right behind the tug, one is here and one is in the baggage claim. Back the tug up to a cart or pass close to its tow bar to hook it on. Unhook at speed and the carts roll on by themselves.	Один просто за тягачем, один тут і один у видачі багажу. Здай тягачем назад до візка або проїдь біля його дишла, щоб причепити. Відчепи на швидкості, і візки покотяться самі.	Jeden jest tuż za ciągnikiem, jeden tutaj, a jeden w odbiorze bagażu. Podjedź tyłem do wózka lub przejedź blisko dyszla, aby go podczepić. Odczep z rozpędu, a wózki pojadą same.	Hay uno justo detrás del tractor, otro aquí y otro en la recogida de equipajes. Da marcha atrás hasta un carro o pasa cerca de su enganche para acoplarlo. Suéltalos a toda velocidad y seguirán rodando solos.
+Plug in the meme drive before a board meeting or an investor presentation.	Встав флешку з мемами перед засіданням правління чи презентацією для інвесторів.	Podłącz pendrive z memami przed posiedzeniem zarządu lub prezentacją dla inwestorów.	Conecta la memoria con memes antes de una junta directiva o una presentación a inversores.
+Select the salt shaker and tap the machine. The boss drinks here too.	Вибери сільничку й торкнись кавоварки. Бос теж п'є тут каву.	Wybierz solniczkę i dotknij ekspresu. Szef też tu pije kawę.	Elige el salero y toca la máquina. El jefe también toma café aquí.
+Select the salt shaker and tap the machine. The first person to drink from it spits it out and falls.	Вибери сільничку й торкнись кавоварки. Перший, хто вип'є, виплюне каву та впаде.	Wybierz solniczkę i dotknij ekspresu. Pierwsza osoba, która się napije, wypluje kawę i upadnie.	Elige el salero y toca la máquina. La primera persona que beba lo escupirá y se caerá.
+Tap it to drive. Ram people and loose stacks, or drive out of the main entrance. Guards nearby hear the engine and come to check.	Торкнись, щоб їхати. Збивай людей і хиткі стоси або виїдь через головний вхід. Охорона поблизу почує двигун і прийде перевірити.	Dotknij, aby jechać. Potrącaj ludzi i chwiejne stosy albo wyjedź głównym wejściem. Pobliska ochrona usłyszy silnik i przyjdzie sprawdzić.	Tócala para conducir. Embiste a la gente y las pilas sueltas, o sal por la entrada principal. Los guardias cercanos oyen el motor y vienen a mirar.
+Tap it to drive. Ram people and loose stacks, or drive out of the main entrance. After your first prank guards nearby hear the engine and come to check.	Торкнись, щоб їхати. Збивай людей і хиткі стоси або виїдь через головний вхід. Після першої витівки охорона поблизу почує двигун і прийде перевірити.	Dotknij, aby jechać. Potrącaj ludzi i chwiejne stosy albo wyjedź głównym wejściem. Po pierwszym psikusie pobliska ochrona usłyszy silnik i przyjdzie sprawdzić.	Tócala para conducir. Embiste a la gente y las pilas sueltas, o sal por la entrada principal. Tras tu primera broma, los guardias cercanos oyen el motor y vienen a mirar.
+Tap it to ride among the suitcases to the baggage claim. Nobody can see you there.	Торкнись, щоб проїхати серед валіз до видачі багажу. Там тебе ніхто не побачить.	Dotknij, aby przejechać wśród walizek do odbioru bagażu. Nikt cię tam nie zobaczy.	Tócala para viajar entre las maletas hasta la recogida de equipajes. Ahí nadie te ve.
+Tap it with no item selected and choose a gate. All passengers run there, and the boss comes to the board.	Торкнись без вибраного предмета й вибери вихід. Усі пасажири побіжать туди, а бос прийде до табло.	Dotknij bez wybranego przedmiotu i wybierz bramkę. Wszyscy pasażerowie tam pobiegną, a szef przyjdzie do tablicy.	Tócalo sin ningún objeto elegido y elige una puerta. Todos los pasajeros corren allí y el jefe va al panel.
+Tap it with no item selected and choose where to send both guards.	Торкнись без вибраного предмета й вирішуй, куди відправити обох охоронців.	Dotknij bez wybranego przedmiotu i wybierz, dokąd wysłać obu ochroniarzy.	Tócalo sin ningún objeto elegido y elige adónde enviar a ambos guardias.
+Tap it with no item selected. The boss drops everything and comes here.	Торкнись без вибраного предмета. Бос кине все й прийде сюди.	Dotknij bez wybranego przedmiotu. Szef rzuci wszystko i tu przyjdzie.	Tócalo sin ningún objeto elegido. El jefe lo deja todo y viene aquí.
+Tap to knock them over into the corridor when the boss walks past. The noise brings security.	Торкнись, щоб перекинути їх у коридор, коли проходить бос. На шум прийде охорона.	Dotknij, aby przewrócić je na korytarz, gdy przechodzi szef. Hałas ściągnie ochronę.	Toca para tirarlas al pasillo cuando pase el jefe. El ruido atrae a seguridad.
+The exit. Reach it after the stock drops below $90. During a fire alarm everyone runs here.	Вихід. Іди сюди, коли акції впадуть нижче $90. Під час пожежної тривоги сюди біжать усі.	Wyjście. Przyjdź tu, gdy akcje spadną poniżej $90. Podczas alarmu pożarowego wszyscy biegną tutaj.	La salida. Ven cuando las acciones bajen de $90. Durante una alarma de incendios todos corren aquí.
+The exit. You can walk out or drive out on the tug. A guard dozes at the checkpoint until the first prank.	Вихід. Можна вийти пішки або виїхати тягачем. На пункті контролю дрімає охоронець - до першої витівки.	Wyjście. Możesz wyjść pieszo albo wyjechać ciągnikiem. Ochroniarz drzemie przy kontroli do pierwszego psikusa.	La salida. Puedes salir a pie o en el tractor. Un guardia dormita en el control hasta la primera broma.
+The exit. You start at the loading dock, so you have to cross the whole warehouse to leave.	Вихід. Ти починаєш на рампі, тож, щоб вийти, треба перетнути весь склад.	Wyjście. Zaczynasz na rampie, więc aby wyjść, musisz przejść przez cały magazyn.	La salida. Empiezas en el muelle, así que tienes que cruzar todo el almacén para salir.
+The exit. You start in the prop store on the other side, and a guard wakes up here after your first prank.	Вихід. Ти починаєш на складі реквізиту з іншого боку, а тут після першої витівки прокинеться охоронець.	Wyjście. Zaczynasz w magazynie rekwizytów po drugiej stronie, a tutaj po pierwszym psikusie budzi się ochroniarz.	La salida. Empiezas en el almacén de atrezo, al otro lado, y aquí se despierta un guardia tras tu primera broma.
+The front door on the left. Walk out once the stock is below $90.	Вхідні двері ліворуч. Виходь, коли акції впадуть нижче $90.	Drzwi wejściowe po lewej. Wyjdź, gdy akcje spadną poniżej $90.	La puerta principal, a la izquierda. Sal cuando las acciones bajen de $90.
+The guard stands here until your first prank, then starts patrolling the open space.	Охоронець стоїть тут до твоєї першої витівки, а потім патрулює опенспейс.	Ochroniarz stoi tu do twojego pierwszego psikusa, a potem patroluje open space.	El guardia está aquí hasta tu primera broma y luego patrulla la sala abierta.
+The red button on the right wall. Everyone runs to the exit, but security comes to the button.	Червона кнопка на правій стіні. Усі побіжать до виходу, але охорона прийде до кнопки.	Czerwony przycisk na prawej ścianie. Wszyscy pobiegną do wyjścia, ale ochrona przyjdzie do przycisku.	El botón rojo de la pared derecha. Todos corren a la salida, pero seguridad va al botón.
+The secretary watches the lobby and stops anyone sneaking past the desk.	Секретарка стежить за холом і зупиняє кожного, хто крадеться повз стійку.	Sekretarka pilnuje holu i zatrzymuje każdego, kto przemyka obok lady.	La secretaria vigila el vestíbulo y detiene a quien intente colarse.
+There are three in the hall. Good cover on foot, and a good target on the tug.	Їх у залі три. Пішки - добра схованка, на тягачі - добра ціль.	W hali są trzy. Dobra kryjówka na piechotę i dobry cel dla ciągnika.	Hay tres en el vestíbulo. A pie son buen escondite; en el tractor, buen blanco.
+These fall into the forklift lane. The noise brings security.	Ці падають на шлях навантажувача. На шум прийде охорона.	Te spadają na trasę wózka. Hałas ściągnie ochronę.	Estas caen en el paso de la carretilla. El ruido atrae a seguridad.
+Works only while the studio is ON AIR. Tap it with no item selected and choose the news.	Працює, лише поки студія в ЕФІРІ. Торкнись без вибраного предмета й вибери новину.	Działa tylko, gdy studio jest NA ŻYWO. Dotknij bez wybranego przedmiotu i wybierz wiadomość.	Solo funciona cuando el estudio está EN DIRECTO. Tócalo sin ningún objeto elegido y elige la noticia.

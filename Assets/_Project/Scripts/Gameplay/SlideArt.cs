@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Gameplay
 {
-    /// <summary>Картинки для экрана переговорной: заставка, обычный слайд и мемы. Рисуются кодом, без файлов в проекте.</summary>
+    /// <summary>
+    /// Pictures for the meeting room screen: a title slide, a regular slide and memes. Drawn by code, without
+    /// files in the project.
+    /// </summary>
     public static class SlideArt
     {
         public const int Idle = 0;
@@ -32,7 +35,7 @@ namespace CorporateMeltdown.Gameplay
             return tex;
         }
 
-        /// <summary>Цвет точки слайда 192x108, начало координат внизу слева.</summary>
+        /// <summary>Colour of a point of a 192x108 slide, the origin is at the bottom left.</summary>
         public static Color Pixel(int slide, float x, float y)
         {
             switch (slide)
@@ -82,15 +85,15 @@ namespace CorporateMeltdown.Gameplay
             return new Color(0.96f, 0.97f, 0.98f);
         }
 
-        /// <summary>Недовольный кот на розовом фоне.</summary>
+        /// <summary>A grumpy cat on a pink background.</summary>
         private static Color CatPixel(float x, float y)
         {
-            float m = Mathf.Abs(x - 96f); // морда симметрична
+            float m = Mathf.Abs(x - 96f); // the face is symmetric
             Color fur = new Color(0.98f, 0.72f, 0.35f);
 
             if (Disc(m, y, 17f, 58f, 9f, 10f))
             {
-                if (y > 62f) return Ink; // тяжёлые веки
+                if (y > 62f) return Ink; // heavy eyelids
                 return Disc(m, y, 15f, 56f, 3.5f, 5f) ? Ink : new Color(0.75f, 0.95f, 0.5f);
             }
             if (Disc(m, y, 0f, 45f, 4.5f, 3.2f)) return new Color(0.9f, 0.4f, 0.45f);
@@ -102,7 +105,7 @@ namespace CorporateMeltdown.Gameplay
                 return fur;
             }
 
-            // Уши: треугольники от макушки.
+            // Ears: triangles from the crown.
             float ear = (y - 70f) / 32f;
             if (ear > 0f && ear < 1f && m > 14f + ear * 12f && m < 40f - ear * 8f)
                 return m > 20f + ear * 9f && m < 34f - ear * 5f && ear < 0.75f ? new Color(0.95f, 0.6f, 0.65f) : fur;
@@ -110,7 +113,7 @@ namespace CorporateMeltdown.Gameplay
             return ((int)(x / 12f) + (int)(y / 12f)) % 2 == 0 ? new Color(0.98f, 0.62f, 0.8f) : new Color(0.95f, 0.54f, 0.74f);
         }
 
-        /// <summary>График, который падает сквозь пол, и довольная рожица.</summary>
+        /// <summary>A chart that falls through the floor, and a happy face.</summary>
         private static Color CrashPixel(float x, float y)
         {
             bool line = Segment(x, y, 14f, 84f, 48f, 92f, 4f) || Segment(x, y, 48f, 92f, 74f, 62f, 4f) || Segment(x, y, 74f, 62f, 94f, 72f, 4f)
@@ -128,13 +131,13 @@ namespace CorporateMeltdown.Gameplay
             return new Color(0.07f, 0.12f, 0.22f);
         }
 
-        /// <summary>Портрет босса с клоунским носом и париком.</summary>
+        /// <summary>A portrait of the boss with a clown nose and a wig.</summary>
         private static Color ClownBossPixel(float x, float y)
         {
             float m = Mathf.Abs(x - 96f);
             if (Disc(m, y, 0f, 53f, 7f, 7f)) return Disc(x, y, 94f, 56f, 2f, 2f) ? Color.white : new Color(0.93f, 0.12f, 0.15f);
 
-            // Очки, усы, улыбка.
+            // Glasses, moustache, smile.
             bool rim = Disc(m, y, 13f, 65f, 9.5f, 8f);
             if (rim) return Disc(m, y, 13f, 65f, 7.5f, 6f) ? (Disc(m, y, 13f, 65f, 2.5f, 3f) ? Ink : Color.white) : Ink;
             if (m < 5f && y > 64f && y < 66.5f) return Ink;
@@ -143,7 +146,7 @@ namespace CorporateMeltdown.Gameplay
             if (Disc(m, y, 21f, 50f, 5f, 4f)) return new Color(0.98f, 0.5f, 0.5f);
             if (Disc(m, y, 0f, 55f, 29f, 33f)) return new Color(0.96f, 0.8f, 0.69f);
 
-            // Парик: три пушистых шара с каждой стороны.
+            // Wig: three fluffy balls on each side.
             if (Disc(m, y, 32f, 60f, 14f, 13f)) return new Color(0.25f, 0.75f, 0.95f);
             if (Disc(m, y, 28f, 78f, 14f, 13f)) return new Color(0.95f, 0.35f, 0.75f);
             if (Disc(m, y, 9f, 88f, 15f, 12f)) return new Color(0.4f, 0.85f, 0.4f);
@@ -151,7 +154,7 @@ namespace CorporateMeltdown.Gameplay
             if (Disc(m, y, 0f, 2f, 48f, 24f))
                 return m < 5f ? new Color(0.95f, 0.8f, 0.2f) : m < 13f ? Color.white : new Color(0.55f, 0.3f, 0.8f);
 
-            // Лучи на фоне.
+            // Rays in the background.
             float angle = Mathf.Atan2(y - 54f, x - 96f) * Mathf.Rad2Deg;
             return Mathf.Repeat(angle, 30f) < 15f ? new Color(1f, 0.86f, 0.3f) : new Color(1f, 0.72f, 0.2f);
         }

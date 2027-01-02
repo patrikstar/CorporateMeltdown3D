@@ -5,8 +5,8 @@ using UnityEngine;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Переключатели дебаг-панели. Живут только в редакторе и Development Build и запоминаются между запусками.
-    /// В релизной сборке всегда false, даже если на телефоне остались сохранённые значения.
+    /// Debug panel switches. They exist only in the editor and in a Development Build, and are remembered
+    /// between runs. In a release build they are always false, even if the phone still has saved values.
     /// </summary>
     public static class DebugOptions
     {
@@ -14,19 +14,19 @@ namespace CorporateMeltdown.Core
         private const string UnlockKey = "debug_unlock_levels";
         private const string NoCatchingKey = "debug_no_catching";
 
-        // PlayerPrefs не читаем каждый кадр для каждого NPC: значения лежат здесь.
+        // Cached here so that PlayerPrefs is not read every frame for every NPC.
         private static bool loaded;
         private static bool unlockLevels;
         private static bool noCatching;
 
-        /// <summary>Все уровни открыты. Сохранённый прогресс не меняется.</summary>
+        /// <summary>All levels are open. Saved progress does not change.</summary>
         public static bool UnlockLevels
         {
             get { Load(); return unlockLevels; }
             set { Load(); unlockLevels = value; Save(UnlockKey, value); }
         }
 
-        /// <summary>Охрана видит игрока, но не ловит.</summary>
+        /// <summary>Guards see the player but do not catch them.</summary>
         public static bool NoCatching
         {
             get { Load(); return noCatching; }

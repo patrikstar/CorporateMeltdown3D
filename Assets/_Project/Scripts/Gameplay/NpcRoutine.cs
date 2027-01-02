@@ -6,9 +6,9 @@ namespace CorporateMeltdown.Gameplay
     public enum NpcRoutineKind { None, Worker, Walker }
 
     /// <summary>
-    /// Бытовые дела NPC. Worker: сидит за столом, время от времени встаёт, идёт к кулеру, кофемашине или в туалет
-    /// и возвращается. Walker: ходит по маршруту и иногда присаживается на свободный стул или диван рядом.
-    /// Решения принимаются редко (раз в секунду), состояние движения ведёт NpcController.
+    /// Everyday errands of NPCs. Worker: sits at the desk, gets up from time to time, goes to the cooler, the
+    /// coffee machine or the toilet and returns. Walker: follows a route and sometimes sits down on a free
+    /// chair or sofa nearby. Decisions are rare (once a second), NpcController keeps the movement state.
     /// </summary>
     [RequireComponent(typeof(NpcController))]
     public class NpcRoutine : MonoBehaviour
@@ -52,7 +52,7 @@ namespace CorporateMeltdown.Gameplay
 
             if (GameManager_NotPlaying()) return;
 
-            // На событии, в эвакуации и во время реакции личные дела откладываются.
+            // Errands wait during an event, an evacuation or a reaction.
             if (npc.IsBusy)
             {
                 errand = null;
@@ -60,7 +60,7 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            // Реплика у кулера/кофемашины, когда дошёл.
+            // A line at the cooler or coffee machine on arrival.
             if (errand != null && npc.State == NpcState.Waiting)
             {
                 Vector3 d = errand.transform.position - transform.position;
@@ -101,7 +101,7 @@ namespace CorporateMeltdown.Gameplay
                 if (Time.time < p.BusyUntil) continue;
                 Vector3 d = p.transform.position - transform.position;
                 d.y = 0f;
-                // Предпочитаем ближние точки, но с шумом, чтобы не все ходили к одной.
+                // Prefer near points, but with noise, so that not everyone goes to the same one.
                 float score = d.magnitude + Random.value * 12f;
                 if (score < bestScore)
                 {

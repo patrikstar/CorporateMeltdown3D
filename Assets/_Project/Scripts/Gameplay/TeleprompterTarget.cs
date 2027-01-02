@@ -6,8 +6,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Суфлёр перед ведущими. Тап без предмета во время эфира: игрок выбирает текст, и ведущий читает его не задумываясь.
-    /// «Босс споёт» приводит босса в студию, «пицца» уводит сотрудников в лобби, «паника» сильнее всего роняет акции.
+    /// The anchors' teleprompter. A tap without an item during a broadcast: the player picks a text and the
+    /// anchor reads it without thinking. "The boss will sing" brings the boss to the studio, "pizza" takes the
+    /// staff to the lobby, "panic" lowers the stock the most.
     /// </summary>
     public class TeleprompterTarget : PrankTarget
     {
@@ -49,7 +50,7 @@ namespace CorporateMeltdown.Gameplay
 
             if (Time.time < nextUse)
             {
-                PlayerController.Notify("They are checking the teleprompter: " + Mathf.CeilToInt(nextUse - Time.time) + " s");
+                PlayerController.Notify(Loc.F("They are checking the teleprompter: {0} s", Mathf.CeilToInt(nextUse - Time.time)));
                 return false;
             }
             if (!CanRead(studio)) return false;
@@ -77,7 +78,7 @@ namespace CorporateMeltdown.Gameplay
         {
             BroadcastStudio studio = BroadcastStudio.Instance;
             if (choice < 0 || choice >= Titles.Length || studio == null) return;
-            if (!CanRead(studio)) return; // пока выбирали, эфир закончился
+            if (!CanRead(studio)) return; // the broadcast ended while the player was choosing
 
             nextUse = Time.time + cooldown;
             studio.HoldHeadlines(LineSeconds * 3f + 3f);
@@ -95,7 +96,7 @@ namespace CorporateMeltdown.Gameplay
         {
             foreach (string line in lines)
             {
-                // Ведущего могли уронить или увести: дальше читать некому.
+                // The anchor may have been knocked down or called away: nobody is left to read.
                 if (anchor == null || anchor.State != NpcState.Waiting) yield break;
                 anchor.Say(line, LineSeconds);
                 anchor.Gesture(line == lines[lines.Length - 1] ? NpcGesture.Facepalm : NpcGesture.Talk, LineSeconds - 0.3f);
@@ -118,7 +119,7 @@ namespace CorporateMeltdown.Gameplay
             EventVenue lobby = EventVenue.Find(VenueKind.Lobby);
             if (lobby == null) return;
 
-            // Ведущие остаются: они в эфире.
+            // The anchors stay: they are on air.
             BroadcastStudio studio = BroadcastStudio.Instance;
             var hungry = new List<NpcController>();
             foreach (NpcController n in NpcController.All)

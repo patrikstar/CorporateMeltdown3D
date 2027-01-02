@@ -4,8 +4,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Световой пульт студии. Тап без предмета: прожекторы вспыхивают на полную, и все в студии на blindSeconds секунд
-    /// перестают видеть игрока. Работает и на охрану, поэтому это ещё и путь к отступлению.
+    /// Studio light console. A tap without an item: the spotlights flash at full power, and everyone in the
+    /// studio stops seeing the player for blindSeconds seconds. It works on guards too, so it is also a way to
+    /// escape.
     /// </summary>
     public class StudioLightsTarget : PrankTarget
     {
@@ -42,7 +43,7 @@ namespace CorporateMeltdown.Gameplay
             if (studio == null) return false;
             if (Time.time < usedAt + cooldown)
             {
-                PlayerController.Notify("The lights are cooling down: " + Mathf.CeilToInt(usedAt + cooldown - Time.time) + " s");
+                PlayerController.Notify(Loc.F("The lights are cooling down: {0} s", Mathf.CeilToInt(usedAt + cooldown - Time.time)));
                 return false;
             }
             usedAt = Time.time;

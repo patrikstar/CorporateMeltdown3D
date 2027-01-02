@@ -4,10 +4,10 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Изометрическая камера: ортографическая, поворот 45 градусов, наклон вниз.
-    /// Следует за игроком. Перетаскивание сдвигает камеру в сторону, через пару секунд она плавно возвращается к игроку.
-    /// Щипок или колесо мыши меняют масштаб. Центр камеры ограничен границами уровня.
-    /// Иерархия: IsoCameraRig (позиция - точка, куда смотрим) -> Camera.
+    /// Isometric camera: orthographic, turned by 45 degrees and tilted down. It follows the player. A drag
+    /// moves it aside, and a couple of seconds later it smoothly returns to the player. A pinch or the mouse
+    /// wheel changes the zoom. The camera centre stays inside the level bounds. Hierarchy: IsoCameraRig (its
+    /// position is the point we look at) -> Camera.
     /// </summary>
     public class IsoCameraRig : MonoBehaviour
     {
@@ -50,7 +50,9 @@ namespace CorporateMeltdown.Gameplay
             }
         }
 
-        /// <summary>Выставляет поворот и положение камеры относительно рига. Вызывается и из редактора.</summary>
+        /// <summary>
+        /// Sets the camera rotation and position relative to the rig. Also called from the editor.
+        /// </summary>
         public void ApplyRig()
         {
             if (cam == null) return;
@@ -116,7 +118,7 @@ namespace CorporateMeltdown.Gameplay
             Vector3 right = Vector3.ProjectOnPlane(cam.transform.right, Vector3.up).normalized;
             Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
 
-            // Вертикальный сдвиг на экране растянут на земле из-за наклона камеры.
+            // The camera tilt stretches a vertical screen offset on the ground.
             float verticalScale = 1f / Mathf.Max(0.2f, Mathf.Sin(pitch * Mathf.Deg2Rad));
 
             Vector3 move = -(right * (deltaPixels.x * unitsPerPixel) + forward * (deltaPixels.y * unitsPerPixel * verticalScale));
@@ -138,7 +140,8 @@ namespace CorporateMeltdown.Gameplay
 
             if (followTarget != null)
             {
-                // После паузы без перетаскивания смещение плавно сходит на ноль, и камера снова над игроком.
+                // After a pause without dragging the offset smoothly goes to zero, and the camera is above the
+                // player again.
                 if (Time.unscaledTime - lastDragTime > recenterDelay)
                     offset = Vector3.Lerp(offset, Vector3.zero, 1f - Mathf.Exp(-recenterSpeed * Time.unscaledDeltaTime));
 
@@ -149,7 +152,7 @@ namespace CorporateMeltdown.Gameplay
             targetPosition.z = Mathf.Clamp(targetPosition.z, boundsMin.y, boundsMax.y);
             targetPosition.y = 0f;
 
-            // Если упёрлись в границу, смещение дальше не копим.
+            // At the bounds the offset does not grow any further.
             if (followTarget != null) offset = targetPosition - Flat(followTarget.position);
 
             float k = 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime);

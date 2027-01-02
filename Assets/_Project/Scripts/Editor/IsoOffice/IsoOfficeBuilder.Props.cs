@@ -10,10 +10,9 @@ using CorporateMeltdown.Gameplay;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Props.
     public static partial class IsoOfficeBuilder
     {
-        // ---------- мелкие детали: компьютеры, стулья, растения ----------
+        // ---------- small details: computers, chairs, plants ----------
 
         private static Transform Group(string name, Vector3 pos, float yaw)
         {
@@ -35,7 +34,7 @@ namespace CorporateMeltdown.EditorTools
             return go;
         }
 
-        /// <summary>Стул: сиденье, спинка и стойка. Человек сидит лицом по направлению yaw, спинка сзади. Без коллайдеров.</summary>
+        /// <summary>A chair: seat, back and post. The person faces yaw, the back is behind. No colliders.</summary>
         private static void Chair(Vector3 floorPos, float yaw)
         {
             AddSeat(floorPos, yaw, SeatKind.Chair, 0f);
@@ -45,7 +44,9 @@ namespace CorporateMeltdown.EditorTools
             Part(g, PrimitiveType.Cylinder, new Vector3(0f, 0.22f, 0f), new Vector3(0.08f, 0.22f, 0.08f), chairMat);
         }
 
-        /// <summary>Компьютер на столе: монитор, подставка, клавиатура и системник. Пользователь сидит со стороны yaw.</summary>
+        /// <summary>
+        /// A computer on a desk: monitor, stand, keyboard and system unit. The user sits on the yaw side.
+        /// </summary>
         private static void Computer(Vector3 deskTop, float yaw, bool hackable = false)
         {
             Transform g = Group("Computer", deskTop, yaw);
@@ -53,7 +54,8 @@ namespace CorporateMeltdown.EditorTools
 
             if (hackable)
             {
-                // Тап по монитору: триггер вокруг компьютера. Скрипт на группе, поэтому склейка статики её пропускает.
+                // A tap on the monitor: a trigger around the computer. The script is on the group, so static
+                // combining skips it.
                 var trigger = g.gameObject.AddComponent<BoxCollider>();
                 trigger.isTrigger = true;
                 trigger.center = new Vector3(0.1f, 0.3f, -0.05f);
@@ -67,8 +69,10 @@ namespace CorporateMeltdown.EditorTools
             Part(g, PrimitiveType.Cube, new Vector3(0.6f, 0.2f, -0.2f), new Vector3(0.18f, 0.4f, 0.3f), monitorMat);
         }
 
-        /// <summary>Место для сидения: объект с триггером под тап. yaw задаёт, куда смотрит сидящий.</summary>
-        /// <summary>Точка, куда сотрудники ходят по делам (кулер, кофе, туалет). Ставить на пол в проходимом месте.</summary>
+        /// <summary>
+        /// A point where the staff go on errands (cooler, coffee, toilet). Put it on the floor in a walkable
+        /// place.
+        /// </summary>
         private static void AddRoutinePoint(string name, Vector3 floorPos, RoutineKind kind, params string[] lines)
         {
             var go = new GameObject("Routine_" + name);
@@ -77,7 +81,9 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<RoutinePoint>().Configure(kind, kind == RoutineKind.Restroom ? 8f : 5f, kind == RoutineKind.Restroom ? 14f : 9f, lines);
         }
 
-        /// <summary>Место сбора на событие (переговорная, кухня, холл). Участники встают по кругу радиуса radius.</summary>
+        /// <summary>
+        /// Venue of an event (meeting room, kitchen, hall). Participants stand in a circle of the given radius.
+        /// </summary>
         private static void AddVenue(string name, Vector3 floorPos, VenueKind kind, float radius)
         {
             var go = new GameObject("Venue_" + name);
@@ -86,6 +92,7 @@ namespace CorporateMeltdown.EditorTools
             go.AddComponent<EventVenue>().Configure(kind, radius);
         }
 
+        /// <summary>A seat: an object with a tap trigger. yaw sets where the sitting person looks.</summary>
         private static void AddSeat(Vector3 floorPos, float yaw, SeatKind kind, float sitHeight)
         {
             var go = new GameObject(kind + " Seat");
@@ -113,12 +120,14 @@ namespace CorporateMeltdown.EditorTools
             Chair(floorPos, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
         }
 
-        // ---------- туалеты ----------
+        // ---------- toilets ----------
 
         private static Material Porcelain => ColorMat(new Color(0.95f, 0.95f, 0.97f));
         private static Material Chrome => ColorMat(new Color(0.75f, 0.78f, 0.82f));
 
-        /// <summary>Двери: мужской туалет синий, женский розовый, склад жёлто-оранжевый.</summary>
+        /// <summary>
+        /// Doors: the men's toilet is blue, the women's is pink, the storage room is yellow-orange.
+        /// </summary>
         private static void ColorRestroomDoors()
         {
             foreach (Transform door in root)
@@ -166,7 +175,7 @@ namespace CorporateMeltdown.EditorTools
             Part(g, PrimitiveType.Cube, new Vector3(0f, 0.62f, 0.1f), new Vector3(0.22f, 0.12f, 0.1f), ColorMat(new Color(0.8f, 0.8f, 0.85f)));
         }
 
-        /// <summary>Кабинки вдоль правой стены: перегородки, наполовину открытые двери и унитазы.</summary>
+        /// <summary>Stalls along the right wall: partitions, half-open doors and toilets.</summary>
         private static void Stalls(float wallInnerX, float[] boundariesZ, Material stallMat)
         {
             const float depth = 1.5f;
@@ -182,10 +191,11 @@ namespace CorporateMeltdown.EditorTools
                 float z1 = boundariesZ[i + 1];
                 float len = Mathf.Abs(z1 - z0);
 
-                // Дверь на петле у перегородки z0, приоткрыта на разный угол.
+                // A door on a hinge at the z0 partition, each opened at its own angle.
                 float openDeg = i % 2 == 0 ? 55f : 20f;
 
-                // Дверь на петле: pivot в петле у перегородки, створка уходит по локальной +Z к следующей перегородке.
+                // The pivot is in the hinge at the partition, the leaf goes along local +Z to the next
+                // partition.
                 var pivot = new GameObject("StallDoor");
                 pivot.transform.SetParent(root, false);
                 pivot.transform.position = new Vector3(doorX, 0f, z0);
@@ -193,20 +203,20 @@ namespace CorporateMeltdown.EditorTools
                 GameObject leaf = Part(pivot.transform, PrimitiveType.Cube, new Vector3(0f, 0.85f, len * 0.5f), new Vector3(0.04f, 1.4f, len - 0.08f), stallMat);
                 leaf.name = "Leaf";
 
-                // Закрытая дверь смотрит вдоль перегородок к z1; открытая отклонена наружу (в сторону -X).
+                // A closed door points along the partitions to z1, an open one is turned outwards (towards -X).
                 float closedYaw = z1 < z0 ? 180f : 0f;
                 float openYaw = closedYaw + (z1 < z0 ? openDeg : -openDeg);
                 pivot.AddComponent<StallDoor>().Configure(openYaw, closedYaw,
                     new Vector2(doorX + 0.15f, Mathf.Min(z0, z1) + 0.1f), new Vector2(wallInnerX, Mathf.Max(z0, z1) - 0.1f));
 
-                // Точка в кабинке для NPC: перед унитазом.
+                // The NPC's spot in the stall: in front of the toilet.
                 AddRoutinePoint("Stall", new Vector3(wallInnerX - 1.0f, 0f, (z0 + z1) * 0.5f), RoutineKind.Restroom);
 
                 Toilet(new Vector3(wallInnerX - 0.3f, 0f, (z0 + z1) * 0.5f), 270f);
             }
         }
 
-        /// <summary>Шахматная плитка: тёмные клетки 1x1 поверх коврика комнаты.</summary>
+        /// <summary>Checkerboard tiles: dark 1x1 cells over the room's rug.</summary>
         private static void Tiles(float minX, float minZ, int countX, int countZ, Color dark)
         {
             Material m = ColorMat(dark);
@@ -223,11 +233,11 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildRestrooms()
         {
-            // Плитка. Комнаты: мужская x -8..-4, женская x -4..0, по z -14..-8.
+            // Tiles. Rooms: men's x -8..-4, women's x -4..0, both z -14..-8.
             Tiles(-7.9f, -13.9f, 4, 6, new Color(0.42f, 0.6f, 0.67f));
             Tiles(-3.9f, -13.9f, 4, 6, new Color(0.82f, 0.62f, 0.7f));
 
-            // Мужской: две кабинки справа, два писсуара у задней стены, две раковины слева.
+            // Men's: two stalls on the right, two urinals by the back wall, two sinks on the left.
             Stalls(-4.1f, new[] { -9f, -10.3f, -11.6f }, ColorMat(new Color(0.45f, 0.62f, 0.7f)));
             Urinal(new Vector3(-7.0f, 0f, -13.76f));
             Urinal(new Vector3(-6.2f, 0f, -13.76f));
@@ -236,7 +246,7 @@ namespace CorporateMeltdown.EditorTools
             Box("HandDryer_M", new Vector3(-7.8f, 1.0f, -12.0f), new Vector3(0.2f, 0.3f, 0.4f), Chrome);
             Cylinder("Bin_M", new Vector3(-7.4f, 0f, -8.6f), 0.2f, 0.45f, ColorMat(new Color(0.35f, 0.38f, 0.42f)));
 
-            // Женский: три кабинки справа, две раковины слева.
+            // Women's: three stalls on the right, two sinks on the left.
             Stalls(-0.1f, new[] { -9f, -10.3f, -11.6f, -12.9f }, ColorMat(new Color(0.78f, 0.5f, 0.62f)));
             Sink(new Vector3(-3.65f, 0f, -9.7f), 90f);
             Sink(new Vector3(-3.65f, 0f, -10.8f), 90f);
@@ -244,7 +254,7 @@ namespace CorporateMeltdown.EditorTools
             Cylinder("Bin_W", new Vector3(-3.4f, 0f, -8.6f), 0.2f, 0.45f, ColorMat(new Color(0.35f, 0.38f, 0.42f)));
         }
 
-        // ---------- склад ----------
+        // ---------- warehouse ----------
 
         private static readonly Color[] CartonColors =
         {
@@ -257,7 +267,9 @@ namespace CorporateMeltdown.EditorTools
             return ColorMat(CartonColors[rng.Next(CartonColors.Length)]);
         }
 
-        /// <summary>Металлический стеллаж с четырьмя полками и коробками разного размера. Длинная сторона по локальной X.</summary>
+        /// <summary>
+        /// A metal rack with four shelves and boxes of different sizes. The long side is along local X.
+        /// </summary>
         private static void Rack(Vector3 floorPos, float yaw, float length, System.Random rng)
         {
             Transform g = Group("StorageRack", floorPos, yaw);
@@ -293,7 +305,7 @@ namespace CorporateMeltdown.EditorTools
             col.size = new Vector3(length, 2f, 0.5f);
         }
 
-        /// <summary>Деревянный поддон со стопкой картонных коробок.</summary>
+        /// <summary>A wooden pallet with a stack of cardboard boxes.</summary>
         private static void Pallet(Vector3 floorPos, float yaw, int layers, System.Random rng)
         {
             Transform g = Group("Pallet", floorPos, yaw);
@@ -317,7 +329,7 @@ namespace CorporateMeltdown.EditorTools
             col.size = new Vector3(1.2f, height, 1f);
         }
 
-        /// <summary>Платформенная тележка с ручкой, колёсами и двумя коробками.</summary>
+        /// <summary>A platform cart with a handle, wheels and two boxes.</summary>
         private static void Trolley(Vector3 floorPos, float yaw, System.Random rng)
         {
             Transform g = Group("Trolley", floorPos, yaw);
@@ -341,7 +353,7 @@ namespace CorporateMeltdown.EditorTools
             col.size = new Vector3(0.9f, 1.1f, 0.6f);
         }
 
-        /// <summary>Офисный копир: корпус, крышка, панель управления и лоток для бумаги.</summary>
+        /// <summary>An office copier: body, lid, control panel and paper tray.</summary>
         private static void Copier(Vector3 floorPos, float yaw)
         {
             Transform g = Group("Copier", floorPos, yaw);
@@ -355,7 +367,7 @@ namespace CorporateMeltdown.EditorTools
             col.size = new Vector3(1.1f, 1f, 0.67f);
         }
 
-        /// <summary>Жёлтые линии разметки на полу склада.</summary>
+        /// <summary>Yellow marking lines on the storage floor.</summary>
         private static void FloorLine(string name, float cx, float cz, float sx, float sz)
         {
             GameObject line = Box(name, new Vector3(cx, 0.013f, cz), new Vector3(sx, 0.026f, sz), ColorMat(new Color(0.95f, 0.8f, 0.1f)));
@@ -363,43 +375,43 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// Копир-комната с хранением: стеллажи с коробками у правой и задней стен, паллеты у левой,
-        /// тележка, копир у входа, принтер на столе, огнетушитель и жёлтая разметка прохода.
-        /// Проход по центру (x от 15.9 до 18.9) остаётся свободным.
+        /// Copy room with storage: racks with boxes by the right and back walls, pallets by the left one, a
+        /// cart, a copier at the entrance, a printer on a table, a fire extinguisher and yellow marking of the
+        /// passage. The passage in the middle (x from 15.9 to 18.9) stays free.
         /// </summary>
         private static void BuildStorageRoom()
         {
             var rng = new System.Random(7);
 
-            // Стеллажи вдоль правой стены (лицом к камере) и вдоль задней.
+            // Racks along the right wall (facing the camera) and along the back one.
             foreach (float z in new[] { 6f, 8.7f, 11.4f })
                 Rack(new Vector3(19.5f, 0f, z), 90f, 2.4f, rng);
             Rack(new Vector3(17f, 0f, 13.55f), 0f, 2.4f, rng);
 
-            // Паллеты у левой стены.
+            // Pallets by the left wall.
             Pallet(new Vector3(15f, 0f, 8.5f), 0f, 2, rng);
             Pallet(new Vector3(15f, 0f, 11f), 0f, 3, rng);
 
-            // Копир и тележка у входа.
+            // Copier and cart at the entrance.
             Copier(new Vector3(15f, 0f, 5.4f), 0f);
             Trolley(new Vector3(18.3f, 0f, 5.4f), 0f, rng);
 
-            // Принтер на столе у задней стены и пачки бумаги.
+            // Printer on a table by the back wall and packs of paper.
             Box("PrinterTable", new Vector3(14.95f, 0.375f, 13.5f), new Vector3(1.4f, 0.75f, 0.6f), deskMat);
             Box("Printer", new Vector3(14.95f, 0.9f, 13.5f), new Vector3(0.55f, 0.3f, 0.4f), ColorMat(new Color(0.82f, 0.83f, 0.85f)));
             Box("PaperReam_A", new Vector3(14.6f, 0.86f, 13.2f), new Vector3(0.22f, 0.22f, 0.3f), ColorMat(new Color(0.95f, 0.95f, 0.95f)));
 
-            // Огнетушитель на левой стене.
+            // Fire extinguisher on the left wall.
             Cylinder("FireExtinguisher", new Vector3(14.35f, 0f, 12.6f), 0.1f, 0.45f, ColorMat(new Color(0.85f, 0.15f, 0.12f)));
 
-            // Разметка прохода.
+            // Marking of the passage.
             FloorLine("LaneLine_L", 15.7f, 9f, 0.12f, 8.6f);
             FloorLine("LaneLine_R", 18.9f, 9f, 0.12f, 8.6f);
         }
 
         private static void BuildDetails()
         {
-            // Open space: на каждом столе компьютер, перед ним стул лицом к столу.
+            // Open space: a computer on every desk, a chair in front of it facing the desk.
             foreach (float rowOffset in new[] { 1.5f, -3.5f })
             {
                 foreach (float cx in new[] { -13f, 0f, 13f })
@@ -412,14 +424,14 @@ namespace CorporateMeltdown.EditorTools
                 }
             }
 
-            // Ресепшен.
+            // Reception.
             Computer(new Vector3(-12.8f, 1.1f, -12f), 0f);
 
-            // Кабинет босса.
+            // Boss's office.
             Computer(new Vector3(-14f, 0.8f, 9f), 0f, true);
             BuildBossChair(new Vector3(-14f, 0f, 10.3f), 180f);
 
-            // Переговорная: стулья вокруг стола.
+            // Meeting room: chairs around the table.
             foreach (float x in new[] { -4f, -2f, 0f })
             {
                 Chair(new Vector3(x, 0f, 7.2f), 0f);
@@ -428,7 +440,7 @@ namespace CorporateMeltdown.EditorTools
             Chair(new Vector3(-5.8f, 0f, 9f), 90f);
             Chair(new Vector3(1.8f, 0f, 9f), 270f);
 
-            // Кухня: по три стула вокруг каждого круглого стола.
+            // Kitchen: three chairs around every round table.
             foreach (Vector3 tableCenter in new[] { new Vector3(8f, 0f, 8f), new Vector3(11f, 0f, 8f) })
             {
                 for (int i = 0; i < 3; i++)
@@ -439,14 +451,14 @@ namespace CorporateMeltdown.EditorTools
             }
             Cylinder("WaterCooler", new Vector3(13.2f, 0f, 5.2f), 0.3f, 1.1f, coolerMat);
 
-            // Annex: компьютеры и стулья.
+            // Annex: computers and chairs.
             foreach (float x in new[] { 3.5f, 7f, 14f, 17.5f })
             {
                 Computer(new Vector3(x, 0.75f, -12.5f), 0f, true);
                 Chair(new Vector3(x, 0f, -11.7f), 180f);
             }
 
-            // Растения по углам и коридорам.
+            // Plants in corners and corridors.
             foreach (Vector3 p in new[]
             {
                 new Vector3(-19f, 0f, -13f), new Vector3(-9.2f, 0f, -13f),

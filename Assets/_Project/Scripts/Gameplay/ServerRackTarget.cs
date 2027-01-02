@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Серверная стойка. Тап без предмета: выдёргиваем кабель. Сотрудники жалуются,
-    /// акции падают, а босс идёт проверять, что случилось. Повторно через cooldown секунд.
+    /// Server rack. A tap without an item pulls out a cable. The staff complain, the stock falls, and the boss
+    /// goes to see what happened. Available again after cooldown seconds.
     /// </summary>
     public class ServerRackTarget : PrankTarget
     {

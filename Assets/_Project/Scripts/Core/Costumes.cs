@@ -3,19 +3,19 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Описание костюма: внешний вид и роль, которую он даёт (см. Disguise).</summary>
+    /// <summary>A costume: its look and the role it gives (see Disguise).</summary>
     public struct CostumeDef
     {
         public string id, title, hint;
         public Color shirt, pants, hair, accent;
         public bool cap, tie, glasses, wig;
-        public string company;         // id компании, где в нём свои: открывается вместе с её уровнем (или пусто)
-        public Standing standing;      // роль костюма без своей компании
-        public string unlockCompany;   // id компании, за прохождение которой открывается (или пусто)
-        public int unlockCount;        // либо число пройденных компаний
+        public string company;         // id of the company where it makes the player an insider: unlocks together with that level (or empty)
+        public Standing standing;      // role of a costume that has no company of its own
+        public string unlockCompany;   // id of the company that must be completed to unlock it (or empty)
+        public int unlockCount;        // or the number of completed companies
     }
 
-    /// <summary>Список костюмов, выбор игрока и условия открытия.</summary>
+    /// <summary>The list of costumes, the player's choice and the unlock rules.</summary>
     public static class Costumes
     {
         public static event Action Changed;
@@ -132,14 +132,14 @@ namespace CorporateMeltdown.Core
             if (!string.IsNullOrEmpty(d.company))
             {
                 CompanyDefinition c = FindCompany(d.company);
-                return c != null ? "Opens with " + c.displayName : "Opens with its company";
+                return c != null ? Loc.F("Opens with {0}", Loc.T(c.displayName)) : Loc.T("Opens with its company");
             }
             if (!string.IsNullOrEmpty(d.unlockCompany))
             {
                 CompanyDefinition c = FindCompany(d.unlockCompany);
-                return c != null ? "Beat " + c.displayName : "Beat a company";
+                return c != null ? Loc.F("Beat {0}", Loc.T(c.displayName)) : Loc.T("Beat a company");
             }
-            if (d.unlockCount > 0) return "Beat " + d.unlockCount + " companies";
+            if (d.unlockCount > 0) return Loc.F("Beat {0} companies", d.unlockCount);
             return "";
         }
 
@@ -152,7 +152,7 @@ namespace CorporateMeltdown.Core
             return null;
         }
 
-        /// <summary>Костюм, в котором в этой компании свои, или -1.</summary>
+        /// <summary>The costume that makes the player an insider in this company, or -1.</summary>
         public static int ForCompany(CompanyDefinition company)
         {
             if (company == null) return -1;
@@ -161,7 +161,7 @@ namespace CorporateMeltdown.Core
             return -1;
         }
 
-        /// <summary>Открыт, но игрок ещё не видел его в гардеробе.</summary>
+        /// <summary>Unlocked, but the player has not seen it in the wardrobe yet.</summary>
         public static bool IsNew(int index)
         {
             return index > 0 && IsUnlocked(index) && PlayerPrefs.GetInt("costume_seen_" + All[index].id, 0) == 0;

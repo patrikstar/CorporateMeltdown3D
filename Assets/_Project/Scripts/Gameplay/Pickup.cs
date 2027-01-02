@@ -4,9 +4,9 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Предмет, который можно подобрать тапом. Слегка вращается и покачивается, чтобы был заметен.
-    /// После подбора через несколько секунд появляется снова (запас бананов не заканчивается).
-    /// Тап ловит триггерный коллайдер, поэтому он может быть больше самой модели.
+    /// An item that can be picked up with a tap. It slowly spins and bobs so that it is noticeable. It appears
+    /// again a few seconds after a pickup (bananas never run out). A trigger collider catches the tap, so it
+    /// can be larger than the model.
     /// </summary>
     public class Pickup : MonoBehaviour
     {
@@ -38,7 +38,7 @@ namespace CorporateMeltdown.Gameplay
             if (visual != null) baseLocal = visual.localPosition;
         }
 
-        /// <summary>Игрок забрал предмет: прячем его и запускаем таймер появления.</summary>
+        /// <summary>The player took the item: hide it and start the respawn timer.</summary>
         public void Collect()
         {
             IsAvailable = false;

@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace CorporateMeltdown.EditorTools
 {
-    // Часть IsoOfficeBuilder: Body. Форма тела. Части описаны сечениями (кольцами) и эллипсоидами,
-    // а плавные стыки между ними делает IsoOfficeBuilder.BodySurface.cs.
+    // Body shape. Parts are described by sections (rings) and ellipsoids, IsoOfficeBuilder.BodySurface.cs makes
+    // the smooth joints between them.
     public static partial class IsoOfficeBuilder
     {
         private const float ShoulderY = 1.425f;
@@ -16,15 +16,15 @@ namespace CorporateMeltdown.EditorTools
         private const float ThighDrop = 0.47f;
         private const float AnkleDrop = 0.4f;
 
-        // Подробность мешей: 1 вблизи, меньше для дальней модели.
+        // Mesh detail: 1 up close, less for the distant model.
         private const float FarDetail = 0.5f;
         private static float bodyDetail = 1f;
         private static bool FarModel => bodyDetail < 1f;
 
-        // Голова чуть крупнее реальной: с изометрической камеры лицо должно читаться.
+        // The head is slightly larger than in real life: the face must be readable from the isometric camera.
         private const float HeadScale = 1.14f;
 
-        /// <summary>Сечение тела: полуширина по X и отдельные радиусы вперёд (+Z) и назад (-Z).</summary>
+        /// <summary>A body section: half-width along X and separate radii forward (+Z) and back (-Z).</summary>
         private struct BodyRing
         {
             public float x, y, z, width, front, back;
@@ -40,11 +40,11 @@ namespace CorporateMeltdown.EditorTools
             }
         }
 
-        // ---------- построение мешей ----------
+        // ---------- mesh building ----------
 
         /// <summary>
-        /// Натягивает гладкую поверхность на сечения и закрывает торцы. Сечения идут снизу вверх или сверху вниз.
-        /// power: 2 = эллипс, больше = ближе к прямоугольнику.
+        /// Stretches a smooth surface over the sections and closes the ends. Sections go from bottom to top or
+        /// from top to bottom. power: 2 is an ellipse, a larger value is closer to a rectangle.
         /// </summary>
         private static Mesh Loft(IList<BodyRing> rings, int segments, float power = 2f)
         {
@@ -108,14 +108,16 @@ namespace CorporateMeltdown.EditorTools
             triangles.Add(up ? c : b);
         }
 
-        /// <summary>Эллипсоид с радиусами r. Намного легче стандартной сферы Unity (515 вершин).</summary>
+        /// <summary>
+        /// An ellipsoid with radii r. Much lighter than the standard Unity sphere (515 vertices).
+        /// </summary>
         private static Mesh Ellipsoid(Vector3 center, Vector3 r, int segments = 10, int rows = 6)
         {
             rows = Mathf.Max(3, Mathf.RoundToInt(rows * bodyDetail));
             var rings = new BodyRing[rows + 1];
             for (int i = 0; i <= rows; i++)
             {
-                // Полюса чуть не доходят до края: торец закрывает Loft.
+                // The poles stop just short of the edge: Loft closes the end.
                 float a = Mathf.Lerp(-0.47f, 0.47f, i / (float)rows) * Mathf.PI;
                 float k = Mathf.Cos(a);
                 rings[i] = new BodyRing(center.y + Mathf.Sin(a) * r.y, r.x * k, r.z * k, r.z * k, center.x, center.z);
@@ -123,7 +125,7 @@ namespace CorporateMeltdown.EditorTools
             return Loft(rings, segments);
         }
 
-        /// <summary>Параллелепипед с острыми гранями.</summary>
+        /// <summary>A box with sharp edges.</summary>
         private static Mesh Box(Vector3 center, Vector3 size)
         {
             var vertices = new List<Vector3>();
@@ -154,9 +156,12 @@ namespace CorporateMeltdown.EditorTools
             return go.transform;
         }
 
-        // ---------- корпус ----------
+        // ---------- torso ----------
 
-        /// <summary>Рубашка от пояса до ворота. У мужчин шире плечи, у женщин уже талия и плечи, шире бёдра.</summary>
+        /// <summary>
+        /// The shirt from the belt to the collar. Men have wider shoulders; women have a narrower waist and
+        /// shoulders and wider hips.
+        /// </summary>
         private static BodyRing[] TorsoRings(float build, float belly, bool female)
         {
             var rings = new[]
@@ -181,7 +186,7 @@ namespace CorporateMeltdown.EditorTools
             float depth = 0.65f + 0.35f * build;
             for (int i = 0; i < rings.Length; i++)
             {
-                // Ворот почти не зависит от комплекции: шея у всех близкой толщины.
+                // The collar hardly depends on the build: everyone's neck is about equally thick.
                 float neck = Mathf.InverseLerp(1.44f, 1.5f, rings[i].y);
                 rings[i].width *= Mathf.Lerp(build, 1f, neck) * (female ? femaleWidth[i] : 1f);
                 rings[i].front *= Mathf.Lerp(depth, 1f, neck) * (female ? femaleFront[i] : 1f);
@@ -206,7 +211,7 @@ namespace CorporateMeltdown.EditorTools
             };
         }
 
-        /// <summary>Пиджак: корпус продолжен ниже пояса и свободно прикрывает бёдра.</summary>
+        /// <summary>A jacket: the torso goes on below the belt and loosely covers the hips.</summary>
         private static BodyRing[] JacketRings(BodyRing[] torso)
         {
             BodyRing w = torso[0];
@@ -248,7 +253,7 @@ namespace CorporateMeltdown.EditorTools
             };
         }
 
-        /// <summary>Плавный холмик: 1 в точке center, 0 дальше radius.</summary>
+        /// <summary>A smooth bump: 1 at center, 0 further than radius.</summary>
         private static float Bump(float v, float center, float radius)
         {
             float t = Mathf.Clamp01(1f - Mathf.Abs(v - center) / radius);
@@ -277,10 +282,10 @@ namespace CorporateMeltdown.EditorTools
                 new[] { 0.004f, 0.028f, 0.042f, 0.052f, 0.060f, 0.064f, 0.062f, 0.056f, 0.030f }, 0.005f);
         }
 
-        // ---------- голова ----------
+        // ---------- head ----------
 
-        // Координаты головы записаны в росте человека (подбородок 1.51, макушка 1.80).
-        // HeadPart переносит их в узел Head и увеличивает в HeadScale раз.
+        // Head coordinates are written at a person's height (chin 1.51, crown 1.80). HeadPart moves them into
+        // the Head node and scales them by HeadScale.
         private static void HeadPart(BodyRig rig, Transform group, Mesh mesh, Color mat, BodyBone bone = BodyBone.Head)
         {
             ShapeHead(mesh);
@@ -291,7 +296,7 @@ namespace CorporateMeltdown.EditorTools
                 return;
             }
 
-            // Съёмный аксессуар игрока: отдельный узел, его включает PlayerCostume.
+            // The player's removable accessory: a separate node, PlayerCostume turns it on.
             Transform t = BodyMesh(group, mesh, mat);
             t.localPosition = new Vector3(0f, -HeadPivotY * HeadScale, 0f);
             t.localScale = Vector3.one * HeadScale;
@@ -302,7 +307,9 @@ namespace CorporateMeltdown.EditorTools
             return Ellipsoid(new Vector3(x, y, z), new Vector3(rx, ry, rz));
         }
 
-        /// <summary>Веко: часть эллипсоида выше (или ниже, если top = false) доли cut от его высоты.</summary>
+        /// <summary>
+        /// Eyelid: the part of the ellipsoid above (or below, if top = false) the fraction cut of its height.
+        /// </summary>
         private static Mesh Eyelid(Vector3 center, Vector3 r, float cut, bool top)
         {
             const int rows = 4;
@@ -318,21 +325,26 @@ namespace CorporateMeltdown.EditorTools
             return Loft(rings, 14);
         }
 
-        /// <summary>Тип лица. Задаёт форму головы и крупные черты, мелкие отличия добавляет номер look.face.</summary>
+        /// <summary>
+        /// Face type. Sets the head shape and the main features, look.face adds small differences.
+        /// </summary>
         private enum HeadType { Oval, Round, Long, Square, Heart, Gaunt, Broad, Heavy }
 
-        /// <summary>Форма головы и черты лица. Почти все числа: множители, 1 = обычное лицо.</summary>
+        /// <summary>
+        /// Head shape and facial features. Almost all numbers are multipliers, 1 is an ordinary face.
+        /// </summary>
         private struct FaceShape
         {
-            // Голова: ширина челюсти, скул и лба, длина нижней части лица, высота макушки, вынос подбородка вперёд (м).
+            // Head: width of the jaw, cheekbones and forehead, length of the lower face, crown height, how far
+            // the chin sticks out (m).
             public float jaw, cheeks, forehead, length, crown, chinOut, chin;
-            // Нос: ширина, длина и вынос кончика (м), горбинка (м), крылья.
+            // Nose: width, length, how far the tip sticks out (m), hump (m), wings.
             public float nose, noseLength, noseOut, hump, nostrils;
-            // Глаза, брови (толщина и сдвиги концов в метрах), рот.
+            // Eyes, eyebrows (thickness and end offsets in metres), mouth.
             public float eye, eyeGap, brow, browInner, browOuter, mouth, lips, smile, ears;
         }
 
-        // Форма головы персонажа, которого строим сейчас. По ней HeadPart деформирует все детали головы.
+        // Head shape of the character being built now. HeadPart deforms all head parts with it.
         private static FaceShape headShape;
 
         private static FaceShape HeadShape(HeadType type)
@@ -399,8 +411,8 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// Растягивает обычную голову под нужный тип лица. Волосы, очки и кепка проходят через ту же функцию,
-        /// поэтому садятся на любую голову. Линия глаз остаётся на месте.
+        /// Stretches an ordinary head to the face type. Hair, glasses and the cap go through the same function,
+        /// so they fit any head. The eye line stays in place.
         /// </summary>
         private static Vector3 ShapeHead(Vector3 p)
         {
@@ -408,7 +420,7 @@ namespace CorporateMeltdown.EditorTools
             float low = 1f - BodyRig.Smooth(1.535f, 1.625f, p.y);
             float high = BodyRig.Smooth(1.640f, 1.745f, p.y);
             float width = f.cheeks + (f.jaw - f.cheeks) * low + (f.forehead - f.cheeks) * high;
-            // Глаза, нос и рот растягиваются слабее, чем контур лица.
+            // Eyes, nose and mouth stretch less than the outline of the face.
             float side = Mathf.Lerp(0.3f, 1f, BodyRig.Smooth(0.025f, 0.080f, Mathf.Abs(p.x)));
             float x = p.x * (1f + (width - 1f) * side);
 
@@ -427,7 +439,7 @@ namespace CorporateMeltdown.EditorTools
             Vector3[] normals = mesh.normals;
             for (int i = 0; i < vertices.Length; i++)
             {
-                // Нормаль: деформируем две касательные и берём перпендикуляр к ним.
+                // Normal: deform two tangents and take the perpendicular to them.
                 Vector3 n = normals[i];
                 Vector3 a = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
                 Vector3 b = Vector3.Cross(n, a);
@@ -443,8 +455,9 @@ namespace CorporateMeltdown.EditorTools
         }
 
         /// <summary>
-        /// Накладка на поверхность тела спереди: губы, брови, карман, планка. map переводит u, v из 0..1 в точку (x, y),
-        /// глубину берём у самой поверхности. Края утоплены, середина приподнята на lift.
+        /// A patch on the front of the body: lips, eyebrows, pocket, placket. map turns u, v from 0..1 into a
+        /// point (x, y), the depth is taken from the surface itself. The edges are sunk, the middle is raised
+        /// by lift.
         /// </summary>
         private static Mesh Patch(Func<Vector3, float> distance, Func<float, float, Vector2> map, int nu, int nv, float lift, float edge = -0.0012f)
         {
@@ -460,7 +473,7 @@ namespace CorporateMeltdown.EditorTools
                     if (i == 0 || j == 0) continue;
                     int b = vertices.Count - 1;
                     int a = b - nu - 2;
-                    // Лицевая сторона смотрит вперёд (+Z) при любом направлении u.
+                    // The front side faces forward (+Z) for any direction of u.
                     bool forward = map(1f, 0.5f).x < map(0f, 0.5f).x;
                     AddTriangle(triangles, a, a + 1, b, forward);
                     AddTriangle(triangles, a, b, b - 1, forward);
@@ -469,7 +482,7 @@ namespace CorporateMeltdown.EditorTools
             return MakeMesh(vertices, triangles);
         }
 
-        /// <summary>Z передней поверхности в точке (x, y).</summary>
+        /// <summary>Z of the front surface at the point (x, y).</summary>
         private static float FrontZ(Func<Vector3, float> distance, float x, float y)
         {
             const float step = 0.006f;
@@ -486,7 +499,10 @@ namespace CorporateMeltdown.EditorTools
             return inside;
         }
 
-        /// <summary>Обычный череп: подбородок, скулы, лоб и вытянутый назад затылок. Под тип лица его меняет ShapeHead.</summary>
+        /// <summary>
+        /// An ordinary skull: chin, cheekbones, forehead and a back of the head that extends backwards.
+        /// ShapeHead changes it for the face type.
+        /// </summary>
         private static BodyRing[] SkullRings()
         {
             return new[]
@@ -514,31 +530,33 @@ namespace CorporateMeltdown.EditorTools
 
             float Face(Vector3 p)
             {
-                // Лицо симметрично, поэтому считаем только правую половину.
+                // The face is symmetric, so only the right half is computed.
                 var q = new Vector3(Mathf.Abs(p.x), p.y, p.z);
                 float d = RingDistance(skull, p);
-                // Скулы высоко под глазами и едва заметны, ниже лицо ровно сужается к подбородку.
+                // Cheekbones are high under the eyes and barely visible, below them the face narrows evenly to
+                // the chin.
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0.050f, 1.634f, 0.044f), new Vector3(0.030f, 0.026f, 0.030f)), 0.045f);
-                // Подбородок и мягкая выпуклость вокруг рта, на ней лежат губы.
+                // The chin and a soft bulge around the mouth that the lips lie on.
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0f, 1.526f, 0.076f), new Vector3((0.020f + 0.008f * man) * shape.chin, 0.015f, 0.019f)), 0.024f);
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0f, 1.576f, 0.064f), new Vector3(0.034f, 0.026f, 0.034f)), 0.040f);
-                // Надбровье и неглубокие глазницы.
+                // Brow ridge and shallow eye sockets.
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0.030f, 1.694f, 0.082f), new Vector3(0.032f, 0.010f, 0.016f + 0.004f * man)), 0.020f);
                 d = Carve(d, EllipsoidDistance(q, new Vector3(0.036f, 1.663f, 0.112f), new Vector3(0.020f, 0.012f, 0.012f)), 0.020f);
-                // Нос: спинка, кончик, крылья. Плавно переходит в лицо.
+                // Nose: bridge, tip, wings. Blends smoothly into the face.
                 float nose = shape.nose;
                 float tip = 1.622f - shape.noseLength;
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0f, 1.652f, 0.094f + shape.hump), new Vector3(0.010f * nose, 0.032f, 0.016f)), 0.016f);
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0f, tip, 0.105f + shape.noseOut), new Vector3(0.0125f * nose, 0.0115f, 0.0165f)), 0.014f);
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0.012f * nose, tip - 0.004f, 0.099f + shape.noseOut * 0.6f), new Vector3(0.0085f * shape.nostrils, 0.0075f, 0.010f)), 0.010f);
-                // Уши.
+                // Ears.
                 d = Blend(d, EllipsoidDistance(q, new Vector3(0.095f, 1.642f, -0.006f), new Vector3(0.010f, 0.030f, 0.018f) * shape.ears), 0.008f);
                 return d;
             }
 
             HeadPart(rig, null, Surface(Face, new Vector3(0.115f, 1.49f, -0.13f), new Vector3(0.120f, 1.81f, 0.15f), 0.0105f), skin);
 
-            // Губы: верхняя тоньше и с ямкой посередине, нижняя полнее. Уголки приподняты.
+            // Lips: the upper one is thinner with a dip in the middle, the lower one is fuller. The corners are
+            // raised.
             Color lips = Color.Lerp(look.skin, new Color(0.62f, 0.18f, 0.2f), look.female ? 0.50f : 0.26f);
             Color mouth = Color.Lerp(look.skin, new Color(0.25f, 0.06f, 0.06f), 0.7f);
             float full = shape.lips;
@@ -560,7 +578,7 @@ namespace CorporateMeltdown.EditorTools
             Color iris = look.eyes.a > 0f ? look.eyes : new Color(0.30f, 0.18f, 0.10f);
             foreach (float side in new[] { -1f, 1f })
             {
-                // Глаз: белок, радужка, зрачок и блик. Они моргают вместе с узлом Eyes.
+                // Eye: white, iris, pupil and highlight. They blink together with the Eyes node.
                 float x = side * 0.0355f * shape.eyeGap;
                 var eye = new Vector3(x, 1.662f, 0.0845f);
                 HeadPart(rig, null, Ellipsoid(eye, new Vector3(0.0190f, 0.0150f, 0.0150f) * shape.eye, 14, 8), white, BodyBone.Eyes);
@@ -568,12 +586,12 @@ namespace CorporateMeltdown.EditorTools
                 HeadPart(rig, null, HeadBall(x, 1.6615f, eye.z + 0.0140f * shape.eye, 0.0058f * shape.eye, 0.0064f * shape.eye, 0.0036f * shape.eye), dark, BodyBone.Eyes);
                 if (!FarModel) HeadPart(rig, null, Ellipsoid(new Vector3(x + 0.0035f, 1.6655f, eye.z + 0.0165f * shape.eye), Vector3.one * 0.0024f, 6, 4), white, BodyBone.Eyes);
 
-                // Веки обнимают глаз сверху и снизу.
+                // Eyelids wrap the eye from above and below.
                 var lid = new Vector3(0.0208f, 0.0168f, 0.0168f) * shape.eye;
                 HeadPart(rig, null, Eyelid(eye, lid, 0.42f, true), skin);
                 HeadPart(rig, null, Eyelid(eye, lid, -0.62f, false), skin);
 
-                // Бровь дугой: толще у переносицы, к виску сходит на нет.
+                // An arched eyebrow: thicker at the nose, fading towards the temple.
                 HeadPart(rig, null, Patch(Face, (u, v) =>
                 {
                     float arch = Mathf.Sin(u * 2.7f) * 0.0040f - u * 0.0022f + Mathf.Lerp(shape.browInner, shape.browOuter, u);
@@ -584,7 +602,7 @@ namespace CorporateMeltdown.EditorTools
 
             if (look.beard)
             {
-                // Борода: тонкий слой по челюсти с вырезом вокруг рта.
+                // Beard: a thin layer along the jaw with a cutout around the mouth.
                 float Beard(Vector3 p)
                 {
                     var q = new Vector3(Mathf.Abs(p.x), p.y, p.z);
@@ -597,7 +615,9 @@ namespace CorporateMeltdown.EditorTools
             }
         }
 
-        /// <summary>Волосы: слой поверх черепа с вырезом под лицо и уши, плюс объём причёски.</summary>
+        /// <summary>
+        /// Hair: a layer over the skull with a cutout for the face and ears, plus the volume of the hairstyle.
+        /// </summary>
         private static void BuildHair(BodyRig rig, HumanoidLook look, Color hair)
         {
             BodyRing[] skull = SkullRings();
@@ -607,7 +627,7 @@ namespace CorporateMeltdown.EditorTools
             bool longHair = look.female && !bun && !bald;
             bool bob = longHair && look.hairStyle == 4;
             bool buzz = !look.female && look.hairStyle == 4;
-            // Под кепкой волосы плоские, иначе они её протыкают.
+            // Hair under a cap is flat, otherwise it pokes through.
             bool flat = look.cap;
 
             var tail = new[]
@@ -627,18 +647,18 @@ namespace CorporateMeltdown.EditorTools
                 if (!bald && !buzz && !flat && !curly)
                     d = Blend(d, EllipsoidDistance(p, new Vector3(0f, 1.755f, -0.010f), new Vector3(0.088f, 0.062f, 0.112f)), 0.03f);
 
-                // Лицо: овал, у мужчин лоб открыт выше. Пробор чуть сдвинут набок.
+                // Face: an oval, men have a higher open forehead. The parting is slightly to the side.
                 float brow = look.female ? 1.632f : 1.640f;
                 d = Carve(d, EllipsoidDistance(p, new Vector3(0.010f, brow, 0.120f), new Vector3(0.090f, 0.098f, 0.108f)), 0.026f);
                 if (!longHair) d = Carve(d, EllipsoidDistance(q, new Vector3(0.105f, 1.628f, 0.004f), new Vector3(0.030f, 0.040f, 0.028f)), 0.010f);
-                // Перед ушами волос нет: остаются только короткие виски.
+                // No hair in front of the ears, only short sideburns.
                 d = Carve(d, Mathf.Max((longHair ? 0.034f : 0.014f) - p.z, p.y - 1.695f), 0.022f);
                 d = SmoothMax(d, 1.572f - p.y + (longHair ? -1f : 0f), 0.014f);
 
                 if (bald) return SmoothMax(d, p.y - 1.705f, 0.012f);
                 if (longHair)
                 {
-                    // Пряди закрывают уши.
+                    // Strands cover the ears.
                     d = Blend(d, EllipsoidDistance(q, new Vector3(0.094f, 1.640f, -0.010f), new Vector3(0.021f, 0.046f, 0.032f)), 0.02f);
                     d = Blend(d, RingDistance(tail, p), 0.02f);
                     if (bob) d = SmoothMax(d, 1.510f - p.y, 0.020f);
@@ -650,7 +670,7 @@ namespace CorporateMeltdown.EditorTools
 
             HeadPart(rig, null, Surface(Hair, new Vector3(0.14f, 1.38f, -0.17f), new Vector3(0.14f, 1.88f, 0.15f), curly ? 0.0145f : 0.0165f), hair);
 
-            // Игрок: чёлка видна только без кепки и парика, её прячет PlayerCostume.
+            // Player: the fringe is visible only without a cap or a wig, PlayerCostume hides it.
             if (look.customizable)
             {
                 Mesh quiff = Surface(QuiffDistance, new Vector3(0.12f, 1.72f, -0.06f), new Vector3(0.12f, 1.86f, 0.15f), 0.012f);
@@ -658,7 +678,7 @@ namespace CorporateMeltdown.EditorTools
             }
         }
 
-        /// <summary>Чёлка, зачёсанная набок.</summary>
+        /// <summary>A fringe combed to the side.</summary>
         private static float QuiffDistance(Vector3 p)
         {
             float d = EllipsoidDistance(p, new Vector3(0.022f, 1.775f, 0.060f), new Vector3(0.062f, 0.026f, 0.046f));
@@ -667,7 +687,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildWig(BodyRig rig, Transform wig, Color mat)
         {
-            // Кудри: шарики на поверхности головы, кроме лица. Точки расставлены по спирали Фибоначчи.
+            // Curls: balls on the surface of the head except the face, placed along a Fibonacci spiral.
             const int count = 34;
             const float radius = 0.128f;
             for (int i = 0; i < count; i++)
@@ -684,7 +704,7 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildGlasses(BodyRig rig, Transform group, Color dark)
         {
-            // Оправа из тонких брусков: две рамки, переносица и дужки к ушам.
+            // Frame of thin bars: two rims, a bridge and temples to the ears.
             foreach (float side in new[] { -1f, 1f })
             {
                 float x = side * 0.039f;
@@ -716,7 +736,7 @@ namespace CorporateMeltdown.EditorTools
             }, 20), mat);
             HeadPart(rig, group, Ellipsoid(new Vector3(0f, 1.821f, -0.004f), new Vector3(0.010f, 0.006f, 0.010f), 8, 4), mat);
 
-            // Козырёк.
+            // Visor.
             HeadPart(rig, group, Loft(new[]
             {
                 new BodyRing(1.708f, 0.092f, 0.112f, 0.020f, 0f, 0.092f),
@@ -725,7 +745,7 @@ namespace CorporateMeltdown.EditorTools
             }, 18, 2.4f), mat);
         }
 
-        // ---------- корпус и одежда ----------
+        // ---------- torso and clothes ----------
 
         private static void BuildTorso(BodyRig rig, HumanoidLook look, BodyRing[] torso, float thick, Color shirt, Color skin, Color pants, Color white, Color dark, Color accent)
         {
@@ -734,24 +754,25 @@ namespace CorporateMeltdown.EditorTools
             float shoulder = look.female ? 0.035f : 0.045f;
             float broad = torso[6].width / 0.186f;
             float man = look.female ? 0f : 1f;
-            // Издалека складки мельче клетки сетки, там они не нужны.
+            // From afar the folds are smaller than a grid cell, they are not needed there.
             float fold = FarModel ? 0f : 1f;
 
             float Sleeve(BodyBone arm, Vector3 p)
             {
                 Vector3 l = rig.ToBone(arm, p);
                 float d = RingDistance(sleeve, l);
-                // Дельтовидная мышца округляет плечо.
+                // The deltoid rounds the shoulder.
                 d = Blend(d, EllipsoidDistance(l, new Vector3(0f, -0.055f, 0f), new Vector3(0.056f, 0.074f, 0.059f) * thick), 0.03f);
                 if (d > 0.04f || fold <= 0f) return d;
                 float along = -l.y;
                 float turn = Mathf.Atan2(l.z, l.x);
-                // Складки: косые на сгибе локтя, мягкие на манжете.
+                // Folds: slanted at the elbow bend, soft at the cuff.
                 float crease = look.longSleeves ? Bump(along, 0.275f, 0.09f) * 0.0026f + Bump(along, 0.47f, 0.05f) * 0.0026f : Bump(along, 0.15f, 0.06f) * 0.0022f;
                 return d - crease * Mathf.Sin(along * 115f + Mathf.Sin(turn + 0.6f) * 2.8f);
             }
 
-            // Корпус собран из частей: грудная клетка, трапеции, грудь, лопатки и плечи. Ткань сглаживает стыки.
+            // The torso is built from parts: rib cage, trapezius, chest, shoulder blades and shoulders. The
+            // fabric smooths the joints.
             float Shirt(Vector3 p)
             {
                 var q = new Vector3(Mathf.Abs(p.x), p.y, p.z);
@@ -763,7 +784,7 @@ namespace CorporateMeltdown.EditorTools
                 d = Blend(d, Sleeve(BodyBone.ArmR, p), shoulder);
                 if (d > 0.04f || fold <= 0f) return d;
 
-                // Ткань: напуск над поясом и косые складки по бокам.
+                // Fabric: an overhang above the belt and slanted folds on the sides.
                 float turn = Mathf.Atan2(p.z, p.x);
                 float waist = Bump(p.y, look.suit ? 1.12f : 1.055f, 0.075f);
                 d -= waist * 0.0032f * Mathf.Sin(turn * 9f + Mathf.Sin(turn * 4f + 1f) * 1.6f + p.y * 22f);
@@ -778,12 +799,12 @@ namespace CorporateMeltdown.EditorTools
 
             if (!look.suit && !look.skirt)
             {
-                // Пряжка ремня.
+                // Belt buckle.
                 float z = torso[0].front + 0.012f;
                 rig.Add(Box(new Vector3(0f, 1.004f, z), new Vector3(0.042f, 0.030f, 0.010f)), Matrix4x4.identity, new Color(0.72f, 0.70f, 0.64f), BodyRig.Rigid(BodyBone.Hips));
             }
 
-            // Рубашка: планка с пуговицами и нагрудный карман.
+            // Shirt: a placket with buttons and a chest pocket.
             if (look.collar && !look.suit && !FarModel && (!look.tie || look.customizable))
             {
                 Color trim = rig.Shade(shirt, 0.9f);
@@ -796,7 +817,7 @@ namespace CorporateMeltdown.EditorTools
 
             if (!look.collar)
             {
-                // Свитер: резинка у шеи.
+                // Sweater: ribbing at the neck.
                 BodyRing n = torso[10];
                 rig.Add(Loft(new[]
                 {
@@ -845,7 +866,7 @@ namespace CorporateMeltdown.EditorTools
             return rings;
         }
 
-        /// <summary>Отложной воротник: полоса вокруг шеи с разрезом и уголками спереди.</summary>
+        /// <summary>Turn-down collar: a band around the neck with a slit and corners in front.</summary>
         private static Mesh Collar(float k)
         {
             const int steps = 18;
@@ -879,9 +900,10 @@ namespace CorporateMeltdown.EditorTools
             return MakeMesh(vertices, triangles);
         }
 
-        // ---------- руки и ноги ----------
+        // ---------- arms and legs ----------
 
-        // Сечения рук и ног записаны в узле сустава: рука и нога висят вдоль -Y целиком, без разрыва в локте и колене.
+        // Sections of arms and legs are written in the joint node: the arm and the leg hang along -Y as one
+        // piece, without a gap at the elbow and the knee.
 
         private static BodyRing[] SleeveRings(float k, bool longSleeves)
         {
@@ -906,7 +928,10 @@ namespace CorporateMeltdown.EditorTools
                 };
         }
 
-        /// <summary>Кожа руки от рукава до кончиков пальцев. Большой палец смотрит вперёд, ладонь к телу.</summary>
+        /// <summary>
+        /// Skin of the arm from the sleeve to the fingertips. The thumb points forward, the palm faces the
+        /// body.
+        /// </summary>
         private static void BuildArm(BodyRig rig, BodyBone arm, float side, float k, bool longSleeves, Color skin)
         {
             Matrix4x4 at = rig.ToModel(arm);
@@ -931,7 +956,7 @@ namespace CorporateMeltdown.EditorTools
 
             if (FarModel)
             {
-                // Издалека пальцы не видны: хватает варежки.
+                // Fingers are not visible from afar: a mitten is enough.
                 rig.Add(Loft(new[]
                 {
                     new BodyRing(-e - 0.320f, 0.014f, 0.037f, 0.036f),
@@ -962,7 +987,10 @@ namespace CorporateMeltdown.EditorTools
             }, 8), at, skin, rig.ArmWeights(arm));
         }
 
-        /// <summary>Брюки одним телом: таз и обе ноги. Юбка: таз и общий подол, голые ноги под ним.</summary>
+        /// <summary>
+        /// Trousers as one body: the pelvis and both legs. Skirt: the pelvis and a shared hem, bare legs under
+        /// it.
+        /// </summary>
         private static void BuildLegs(BodyRig rig, HumanoidLook look, BodyRing[] torso, Color pants, Color skin)
         {
             float bd = look.build > 0f ? look.build : 1f;
@@ -974,7 +1002,7 @@ namespace CorporateMeltdown.EditorTools
                 float w = pelvis[3].width;
                 var skirt = new[]
                 {
-                    // Ноги в позе привязки расставлены, поэтому подол здесь шире, чем в игре.
+                    // The legs are apart in the bind pose, so the hem is wider here than in the game.
                     new BodyRing(0.560f, w * 1.06f + 0.036f, 0.104f, 0.108f),
                     new BodyRing(0.700f, w * 1.10f + 0.030f, 0.108f, 0.114f),
                     new BodyRing(0.850f, w * 1.06f, 0.104f, 0.120f),
@@ -1022,10 +1050,10 @@ namespace CorporateMeltdown.EditorTools
                 if (d > 0.04f || FarModel) return d;
                 float along = -l.y;
                 float turn = Mathf.Atan2(l.z, l.x);
-                // Складки под коленом и гармошка над ботинком.
+                // Folds under the knee and bunched fabric above the shoe.
                 float crease = Bump(along, 0.50f, 0.10f) * 0.0026f * (0.35f + 0.65f * Mathf.Clamp01(-l.z * 25f)) + Bump(along, 0.845f, 0.075f) * 0.0048f + Bump(along, 0.07f, 0.07f) * 0.0024f;
                 d -= crease * Mathf.Sin(along * 108f + Mathf.Sin(turn - 0.5f) * 2.8f + (hip == BodyBone.HipL ? 0f : 1.1f));
-                // Стрелка спереди.
+                // Front crease.
                 return d - 0.0028f * Bump(turn, Mathf.PI * 0.5f, 0.45f) * Bump(along, 0.45f, 0.38f);
             }
 
@@ -1034,7 +1062,7 @@ namespace CorporateMeltdown.EditorTools
                 var q = new Vector3(Mathf.Abs(p.x), p.y, p.z);
                 float legs = Blend(Leg(BodyBone.HipL, p), Leg(BodyBone.HipR, p), 0.012f);
                 float d = Blend(RingDistance(pelvis, p), legs, 0.03f);
-                // Ягодицы.
+                // Buttocks.
                 return Blend(d, EllipsoidDistance(q, new Vector3(0.066f, 0.905f, -0.066f), new Vector3(0.066f, 0.066f, 0.058f)), 0.03f);
             }
             rig.Add(Surface(Pants, new Vector3(0.36f, 0.02f, -0.17f), new Vector3(0.36f, 1.06f, 0.22f), 0.0190f), Matrix4x4.identity, pants, rig.PantsWeights);
@@ -1042,7 +1070,8 @@ namespace CorporateMeltdown.EditorTools
 
         private static void BuildShoe(BodyRig rig, BodyBone foot, float side, bool female, Color shoe)
         {
-            // Сечения вдоль стопы от пятки к носку. После поворота на 90° front это низ (подошва), back это верх.
+            // Sections along the foot from heel to toe. After the 90° turn front is the bottom (sole) and back
+            // is the top.
             const float sole = 0.03f;
             float f = female ? 0.86f : 1f;
             Mesh mesh = Loft(new[]
@@ -1060,7 +1089,7 @@ namespace CorporateMeltdown.EditorTools
             Matrix4x4 place = Matrix4x4.TRS(new Vector3(0f, sole - drop, 0f), Quaternion.Euler(90f, side * 7f, 0f), Vector3.one);
             rig.Add(mesh, rig.ToModel(foot) * place, shoe, BodyRig.Rigid(foot));
 
-            // Подошва светлее верха и чуть шире, сверху шнурки.
+            // The sole is lighter and slightly wider than the top, with laces above.
             Matrix4x4 flat = rig.ToModel(foot) * Matrix4x4.TRS(new Vector3(0f, -drop, 0f), Quaternion.Euler(0f, side * 7f, 0f), Vector3.one);
             rig.Add(Loft(new[]
             {

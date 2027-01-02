@@ -6,7 +6,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Багажная тележка. Стоит, едет за тягачом или катится сама после расцепки и сбивает всех на пути.
+    /// A baggage cart. It stands, follows the tug, or rolls on its own after unhooking and knocks down everyone
+    /// in its way.
     /// </summary>
     public class BaggageCart : MonoBehaviour
     {
@@ -15,13 +16,13 @@ namespace CorporateMeltdown.Gameplay
         public static readonly List<BaggageCart> All = new List<BaggageCart>();
         public static readonly Vector2 HalfSize = new Vector2(0.5f, 0.85f);
 
-        private const float HookReach = 1.15f;     // от центра тележки до крюка на любом конце
-        private const float AxleBack = 0.5f;       // ось, вокруг которой тележка доворачивает за крюком
-        private const float MaxFold = 80f;         // дальше состав не складывается
+        private const float HookReach = 1.15f;     // from the centre of the cart to the hook at either end
+        private const float AxleBack = 0.5f;       // the axle around which the cart turns after the hook
+        private const float MaxFold = 80f;         // the train does not fold further than this
         private const float RollFriction = 1.2f;
         private const float SlackSpeed = 4f;
         private const float RehookPause = 2f;
-        private const float GhostSeconds = 1f;     // сразу после расцепки тележка не цепляется за тягач
+        private const float GhostSeconds = 1f;     // right after unhooking the cart does not hook on again
 
         [SerializeField] private NavMeshObstacle obstacle;
         [SerializeField] private Transform cargo;
@@ -32,7 +33,7 @@ namespace CorporateMeltdown.Gameplay
         private float rollSpeed;
         private float releasedAt = -100f;
         private float bumpedAt = -100f;
-        private Vector3 slack; // на сколько дышло ещё не дотянуло до крюка
+        private Vector3 slack; // how far the drawbar still is from the hook
         private Vector3 cargoHome;
 
         public bool CanHook => state == State.Parked && Time.time > releasedAt + RehookPause;
@@ -71,7 +72,7 @@ namespace CorporateMeltdown.Gameplay
             transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y + 180f, 0f);
         }
 
-        /// <summary>Прицепить передним концом к крюку. Тележка подтягивается плавно, а не прыгает.</summary>
+        /// <summary>Hooks the front end on. The cart is pulled up smoothly instead of jumping.</summary>
         public void Hook(Vector3 hook)
         {
             slack = FrontHook - hook;
@@ -81,7 +82,7 @@ namespace CorporateMeltdown.Gameplay
             SetObstacle(false);
         }
 
-        /// <summary>Отпустить. Со скоростью тележка катится вперёд, без скорости остаётся на месте.</summary>
+        /// <summary>Lets go. With speed the cart rolls forward, without speed it stays in place.</summary>
         public void Release(float speed)
         {
             releasedAt = Time.time;
@@ -89,13 +90,13 @@ namespace CorporateMeltdown.Gameplay
             else Roll(speed);
         }
 
-        /// <summary>Тягач толкнул тележку носом: она укатывается в сторону удара.</summary>
+        /// <summary>The tug pushed the cart with its nose: it rolls away in the direction of the hit.</summary>
         public void Push(Vector3 velocity)
         {
             velocity.y = 0f;
             if (state == State.Hooked || velocity.magnitude < 0.5f) return;
 
-            // Тележка катится только вдоль себя, поэтому от удара разворачивается по ходу.
+            // A cart rolls only along itself, so a hit turns it in the direction of movement.
             transform.rotation = Quaternion.LookRotation(velocity.normalized, Vector3.up);
             releasedAt = Time.time;
             bumpedAt = Time.time;
@@ -116,7 +117,7 @@ namespace CorporateMeltdown.Gameplay
             SetObstacle(true);
         }
 
-        /// <summary>Едет за крюком. leader: направление того, кто впереди. false, если упёрлась в стену.</summary>
+        /// <summary>Follows the hook. leader: direction of the one in front. false if it hit a wall.</summary>
         public bool Follow(Vector3 hook, Vector3 leader, Vector3 velocity)
         {
             slack = Vector3.MoveTowards(slack, Vector3.zero, SlackSpeed * Time.deltaTime);
@@ -133,7 +134,7 @@ namespace CorporateMeltdown.Gameplay
             p.y = transform.position.y;
             Quaternion r = Quaternion.LookRotation(dir, Vector3.up);
 
-            // Угол можно немного срезать, застревает только середина тележки.
+            // A corner may be cut slightly, only the middle of the cart gets stuck.
             if (Blocked(p, r, 0.55f, velocity)) return false;
             transform.SetPositionAndRotation(p, r);
             return true;
@@ -184,7 +185,7 @@ namespace CorporateMeltdown.Gameplay
             return false;
         }
 
-        /// <summary>Чемоданы подпрыгивают при сцепке и ударе.</summary>
+        /// <summary>Suitcases bounce on hooking and on a hit.</summary>
         private void BounceCargo()
         {
             if (cargo == null) return;

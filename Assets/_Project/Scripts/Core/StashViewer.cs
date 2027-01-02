@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// Окно шкафа со снаряжением в квартире: выбор предметов, которые игрок возьмёт на уровень.
-    /// В сумке ограниченное число слотов (Loadout.Slots). Тап по карточке кладёт предмет в сумку или достаёт.
+    /// The gear closet window in the apartment: picking the items for the level. The bag has a limited number
+    /// of slots (Loadout.Slots). A tap on a card puts the item into the bag or takes it out.
     /// </summary>
     public class StashViewer : MonoBehaviour
     {
@@ -73,7 +73,7 @@ namespace CorporateMeltdown.Core
             return null;
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private static Rect Card
         {
@@ -103,7 +103,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
@@ -131,7 +131,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private void OnGUI()
         {
@@ -144,24 +144,24 @@ namespace CorporateMeltdown.Core
             Color accent = new Color(1f, 0.7f, 0.4f);
             UiKit.PanelOutlined(card, new Color(0.08f, 0.09f, 0.13f, 0.98f), new Color(accent.r, accent.g, accent.b, 0.55f), 3f, H * 0.03f);
 
-            UiKit.Text(new Rect(card.x, card.y + H * 0.02f, card.width, H * 0.08f), "GEAR CLOSET", Mathf.RoundToInt(H * 0.055f), accent);
+            UiKit.Text(new Rect(card.x, card.y + H * 0.02f, card.width, H * 0.08f), Loc.T("GEAR CLOSET"), Mathf.RoundToInt(H * 0.055f), accent);
             UiKit.Text(new Rect(card.x, card.y + H * 0.1f, card.width, H * 0.06f),
-                "Pick what to take to work: " + Loadout.Items.Count + " / " + Loadout.Slots + " slots used",
+                Loc.F("Pick what to take to work: {0} / {1} slots used", Loadout.Items.Count, Loadout.Slots),
                 Mathf.RoundToInt(H * 0.03f), new Color(0.8f, 0.83f, 0.9f), TextAnchor.MiddleCenter, false);
 
             int n = Loadout.Available.Length;
             for (int i = 0; i < n; i++) DrawItemCard(ItemCard(i, n), Loadout.Available[i]);
 
-            // Сообщение, например «сумка полна».
+            // A message, for example "the bag is full".
             if (!string.IsNullOrEmpty(message) && Time.unscaledTime < messageUntil)
             {
-                UiKit.Text(new Rect(card.x, card.y + H * 0.64f, card.width, H * 0.06f), message,
+                UiKit.Text(new Rect(card.x, card.y + H * 0.64f, card.width, H * 0.06f), Loc.T(message),
                     Mathf.RoundToInt(H * 0.03f), new Color(1f, 0.6f, 0.45f));
             }
 
             Rect done = DoneRect;
             UiKit.PanelOutlined(done, new Color(0.2f, 0.65f, 0.35f), new Color(1f, 1f, 1f, 0.25f), 2f, done.height * 0.35f);
-            UiKit.Text(done, "DONE", Mathf.RoundToInt(H * 0.04f), Color.white);
+            UiKit.Text(done, Loc.T("DONE"), Mathf.RoundToInt(H * 0.04f), Color.white);
         }
 
         private void DrawItemCard(Rect r, ItemKind kind)
@@ -188,7 +188,7 @@ namespace CorporateMeltdown.Core
             var status = new Rect(r.x + r.width * 0.12f, r.yMax - r.height * 0.14f, r.width * 0.76f, r.height * 0.1f);
             UiKit.PanelOutlined(status, packed ? new Color(0.2f, 0.6f, 0.35f) : new Color(0.2f, 0.22f, 0.3f),
                 new Color(1f, 1f, 1f, 0.2f), 2f, status.height * 0.4f);
-            UiKit.Text(status, packed ? "IN BAG" : "TAKE", Mathf.RoundToInt(H * 0.026f), Color.white);
+            UiKit.Text(status, Loc.T(packed ? "IN BAG" : "TAKE"), Mathf.RoundToInt(H * 0.026f), Color.white);
         }
     }
 }

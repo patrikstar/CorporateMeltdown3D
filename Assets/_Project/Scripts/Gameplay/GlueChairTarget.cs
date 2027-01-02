@@ -4,8 +4,8 @@ using CorporateMeltdown.Core;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Кресло босса. Заходя в кабинет, босс ненадолго садится за стол. Если сиденье намазано клеем,
-    /// он встаёт вместе с креслом и какое-то время ходит с ним медленно.
+    /// The boss's chair. On entering the office the boss sits down at the desk for a while. If the seat has
+    /// glue on it, the boss gets up together with the chair and walks slowly with it for some time.
     /// </summary>
     public class GlueChairTarget : PrankTarget
     {
@@ -13,7 +13,7 @@ namespace CorporateMeltdown.Gameplay
         private const float SitSeconds = 7f;
         private const float SitCooldown = 30f;
 
-        // Кресло прилипло сзади: приподнято и наклонено вперёд, спинка остаётся за спиной.
+        // The chair is stuck behind: raised and tilted forward, its back stays behind the boss.
         private static readonly Vector3 StuckPosition = new Vector3(0f, 0.37f, -0.5f);
         private static readonly Quaternion StuckRotation = Quaternion.Euler(25f, 0f, 0f);
 
@@ -105,7 +105,7 @@ namespace CorporateMeltdown.Gameplay
             }
             else if (seat.Reservation != sitter)
             {
-                sitter = null; // отвлекли по дороге к креслу
+                sitter = null; // distracted on the way to the chair
             }
         }
 
@@ -115,7 +115,7 @@ namespace CorporateMeltdown.Gameplay
             stuck = npc;
             stuckUntil = Time.time + stuckSeconds;
             nextLine = Time.time + 8f;
-            seat.Reservation = npc; // кресла на месте нет, садиться некуда
+            seat.Reservation = npc; // the chair is not there, nowhere to sit
 
             chair.SetParent(npc.Visual, false);
             chair.localPosition = StuckPosition;

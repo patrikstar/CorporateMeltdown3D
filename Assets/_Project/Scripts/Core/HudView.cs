@@ -4,21 +4,20 @@ using UnityEngine.UIElements;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// HUD на UI Toolkit: сердечки жизней, панель акций со стрелкой и прогрессом,
-    /// всплывающие подписи и экран конца раунда. Не интерактивен (не перехватывает ввод).
-    /// Добавляется GameManager'ом.
+    /// HUD on UI Toolkit: life hearts, the stock panel with an arrow and progress, pop-up captions and the end
+    /// screen. It is not interactive and does not take input. Added by GameManager.
     /// </summary>
     public class HudView : MonoBehaviour
     {
         private const float PW = 475f, PH = 162f;
         private const float StockRight = 16f, StockTop = 12f;
 
-        /// <summary>Панель акций в координатах OnGUI: по ней выравниваются часы и новости.</summary>
+        /// <summary>The stock panel in OnGUI coordinates: the clock and the news are aligned to it.</summary>
         public static Rect StockRect
         {
             get
             {
-                float s = Screen.height / 1080f; // HUD масштабируется по высоте экрана, см. Ui
+                float s = Screen.height / 1080f; // the HUD scales with the screen height, see Ui
                 return new Rect(Screen.width - (StockRight + PW) * s, StockTop * s, PW * s, PH * s);
             }
         }
@@ -30,6 +29,7 @@ namespace CorporateMeltdown.Core
         private Label endTitle, endSubtitle;
         private int livesShown = -1;
         private GameState stateShown = (GameState)(-1);
+        private Language languageShown;
 
         private void Start()
         {
@@ -42,10 +42,10 @@ namespace CorporateMeltdown.Core
 
         private void OnDestroy()
         {
-            // Корень принадлежит UIDocument сцены и уничтожается вместе с ней.
+            // The root belongs to the scene's UIDocument and is destroyed with it.
         }
 
-        // ---------- построение ----------
+        // ---------- building ----------
 
         private void BuildLives(VisualElement root)
         {
@@ -130,7 +130,6 @@ namespace CorporateMeltdown.Core
             labelBox = MakePill(root, out labelPill);
             securityBox = MakePill(root, out securityPill);
             securityPill.style.fontSize = 42;
-            securityPill.text = "Security is now on patrol!";
         }
 
         private void BuildEnd(VisualElement root)
@@ -167,7 +166,7 @@ namespace CorporateMeltdown.Core
             endSubtitle.style.marginTop = 14f;
         }
 
-        // ---------- обновление ----------
+        // ---------- update ----------
 
         private void Update()
         {
@@ -220,7 +219,6 @@ namespace CorporateMeltdown.Core
             barFill.style.backgroundColor = Color.Lerp(new Color(1f, 0.75f, 0.2f), new Color(0.35f, 0.9f, 0.45f), f);
             goal.text = "$" + s.TargetPrice.ToString("0");
 
-            // Подпись пранка.
             float age = Time.unscaledTime - s.LastLabelTime;
             if (age < 2.5f && !string.IsNullOrEmpty(s.LastLabel))
             {
@@ -234,7 +232,7 @@ namespace CorporateMeltdown.Core
             if (Time.unscaledTime < s.SecurityMsgUntil)
             {
                 float a = Mathf.Clamp01((s.SecurityMsgUntil - Time.unscaledTime) / 0.6f);
-                ShowPill(securityBox, securityPill, securityPill.text, 400f, new Color(1f, 0.42f, 0.38f), a);
+                ShowPill(securityBox, securityPill, Loc.T("Security is now on patrol!"), 400f, new Color(1f, 0.42f, 0.38f), a);
             }
             else securityBox.style.display = DisplayStyle.None;
         }
@@ -253,8 +251,9 @@ namespace CorporateMeltdown.Core
         private void UpdateEnd()
         {
             var gm = GameManager.Instance;
-            if (gm == null || gm.State == stateShown) return;
+            if (gm == null || (gm.State == stateShown && Loc.Current == languageShown)) return;
             stateShown = gm.State;
+            languageShown = Loc.Current;
 
             string title = null, subtitle = null;
             Color color = Color.white;
@@ -269,9 +268,9 @@ namespace CorporateMeltdown.Core
 
             endOverlay.style.display = title == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (title == null) return;
-            endTitle.text = title;
+            endTitle.text = Loc.T(title);
             endTitle.style.color = color;
-            endSubtitle.text = subtitle;
+            endSubtitle.text = Loc.T(subtitle);
             Ui.Border(endCard, Ui.WithAlpha(color, 0.6f), 3f);
         }
     }

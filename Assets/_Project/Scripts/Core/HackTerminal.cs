@@ -6,12 +6,11 @@ using UnityEngine.InputSystem;
 namespace CorporateMeltdown.Core
 {
     /// <summary>
-    /// «Хакерский терминал»: панель внизу экрана с тремя режимами.
-    /// Memory: повтори последовательность цветных кнопок (мини-игра для крафта флешки дома и копирования данных в офисе).
-    /// Progress: шкала загрузки (вирус с флешки заливается в компьютер).
-    /// Choice: до трёх карточек на выбор (какое письмо разослать). Результат: номер карточки.
-    /// Панель не закрывает персонажа и не ставит игру на паузу. Результат приходит в колбэк:
-    /// число ошибок (0 и больше) при успехе, -1 при провале или отмене.
+    /// The "hacking terminal": a panel at the bottom of the screen with three modes. Memory: repeat a sequence
+    /// of coloured buttons (crafting a flash drive at home, copying data in the office). Progress: a loading
+    /// bar (the virus is uploaded to a computer). Choice: up to three cards to pick from (which email to send),
+    /// the result is the card index. The panel does not cover the character and does not pause the game. The
+    /// callback gets the number of mistakes (0 or more) on success, -1 on failure or cancel.
     /// </summary>
     public class HackTerminal : MonoBehaviour
     {
@@ -51,7 +50,6 @@ namespace CorporateMeltdown.Core
         private string prompt;
         private string[] options, notes;
 
-        // Результат.
         private int resultValue;
         private string resultText;
         private float resultUntil;
@@ -72,7 +70,7 @@ namespace CorporateMeltdown.Core
             return active;
         }
 
-        /// <summary>Мини-игра на память. Колбэк: число ошибок при успехе или -1.</summary>
+        /// <summary>Memory mini-game. Callback: number of mistakes on success, or -1.</summary>
         public static void OpenMemory(string title, int rounds, int startLength, int maxMistakes, Action<int> onDone)
         {
             HackTerminal t = Ensure();
@@ -87,7 +85,9 @@ namespace CorporateMeltdown.Core
             t.phaseUntil = Time.time + 0.9f;
         }
 
-        /// <summary>Шкала загрузки на заданное число секунд. Колбэк: 0 при успехе или -1 при отмене.</summary>
+        /// <summary>
+        /// A loading bar for the given number of seconds. Callback: 0 on success, or -1 on cancel.
+        /// </summary>
         public static void OpenProgress(string title, float seconds, Action<int> onDone, string doneText = "VIRUS UPLOADED")
         {
             HackTerminal t = Ensure();
@@ -99,7 +99,9 @@ namespace CorporateMeltdown.Core
             t.phase = Phase.Input;
         }
 
-        /// <summary>Выбор из карточек: заголовок и пояснение к каждой. Колбэк: номер карточки или -1 при отмене.</summary>
+        /// <summary>
+        /// A choice of cards with a title and a note on each. Callback: card index, or -1 on cancel.
+        /// </summary>
         public static void OpenChoice(string title, string prompt, string[] options, string[] notes, Action<int> onDone)
         {
             HackTerminal t = Ensure();
@@ -133,7 +135,7 @@ namespace CorporateMeltdown.Core
             if (active == this) active = null;
         }
 
-        // ---------- логика ----------
+        // ---------- logic ----------
 
         private void Close(int result)
         {
@@ -166,7 +168,7 @@ namespace CorporateMeltdown.Core
         {
             if (!open) return;
 
-            // Игра закончилась (поймали) или игрок отменил.
+            // The game ended (caught) or the player cancelled.
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying)
             {
                 Close(-1);
@@ -224,7 +226,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- раскладка ----------
+        // ---------- layout ----------
 
         private static Rect Panel
         {
@@ -265,7 +267,7 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- ввод ----------
+        // ---------- input ----------
 
         private void OnTapped(Vector2 screenPosition)
         {
@@ -328,20 +330,20 @@ namespace CorporateMeltdown.Core
             }
         }
 
-        // ---------- рисование ----------
+        // ---------- drawing ----------
 
         private string StatusText()
         {
-            if (phase == Phase.Result) return resultText;
-            if (mode == Mode.Choice) return prompt;
-            if (mode == Mode.Progress) return "Uploading... " + Mathf.RoundToInt(progress * 100f) + "%";
+            if (phase == Phase.Result) return Loc.T(resultText);
+            if (mode == Mode.Choice) return Loc.T(prompt);
+            if (mode == Mode.Progress) return Loc.F("Uploading... {0}%", Mathf.RoundToInt(progress * 100f));
 
             switch (phase)
             {
-                case Phase.Intro: return "Get ready...";
-                case Phase.Showing: return "Watch the sequence";
-                case Phase.Input: return "Repeat it: " + inputIndex + " / " + sequence.Count;
-                case Phase.Between: return mistakes > 0 && inputIndex < sequence.Count ? "Wrong! Watch again" : "Good! Next round";
+                case Phase.Intro: return Loc.T("Get ready...");
+                case Phase.Showing: return Loc.T("Watch the sequence");
+                case Phase.Input: return Loc.F("Repeat it: {0} / {1}", inputIndex, sequence.Count);
+                case Phase.Between: return Loc.T(mistakes > 0 && inputIndex < sequence.Count ? "Wrong! Watch again" : "Good! Next round");
                 default: return "";
             }
         }
@@ -354,13 +356,13 @@ namespace CorporateMeltdown.Core
             Rect p = Panel;
             Color accent = new Color(0.4f, 1f, 0.55f);
             UiKit.PanelOutlined(p, new Color(0.04f, 0.07f, 0.06f, 0.96f), new Color(accent.r, accent.g, accent.b, 0.6f), 3f, H * 0.025f);
-            UiKit.Text(new Rect(p.x + H * 0.03f, p.y + H * 0.012f, p.width * 0.6f, H * 0.05f), title, Mathf.RoundToInt(H * 0.036f), accent, TextAnchor.MiddleLeft);
+            UiKit.Text(new Rect(p.x + H * 0.03f, p.y + H * 0.012f, p.width * 0.6f, H * 0.05f), Loc.T(title), Mathf.RoundToInt(H * 0.036f), accent, TextAnchor.MiddleLeft);
 
             if (phase != Phase.Result)
             {
                 Rect close = CloseRect;
                 UiKit.PanelOutlined(close, new Color(0.35f, 0.12f, 0.12f), new Color(1f, 1f, 1f, 0.25f), 2f, close.height * 0.35f);
-                UiKit.Text(close, "CANCEL", Mathf.RoundToInt(H * 0.024f), Color.white);
+                UiKit.Text(close, Loc.T("CANCEL"), Mathf.RoundToInt(H * 0.024f), Color.white);
             }
 
             bool fail = phase == Phase.Result && resultValue < 0;
@@ -373,9 +375,9 @@ namespace CorporateMeltdown.Core
                 {
                     Rect r = OptionCard(i, options.Length);
                     UiKit.PanelOutlined(r, new Color(0.09f, 0.16f, 0.13f), new Color(accent.r, accent.g, accent.b, 0.45f), 2f, H * 0.02f);
-                    UiKit.Text(new Rect(r.x + H * 0.015f, r.y + H * 0.015f, r.width - H * 0.03f, H * 0.09f), options[i],
+                    UiKit.Text(new Rect(r.x + H * 0.015f, r.y + H * 0.015f, r.width - H * 0.03f, H * 0.09f), Loc.T(options[i]),
                         Mathf.RoundToInt(H * 0.03f), Color.white, TextAnchor.MiddleCenter, true, true);
-                    UiKit.Text(new Rect(r.x + H * 0.015f, r.y + H * 0.115f, r.width - H * 0.03f, H * 0.125f), notes[i],
+                    UiKit.Text(new Rect(r.x + H * 0.015f, r.y + H * 0.115f, r.width - H * 0.03f, H * 0.125f), Loc.T(notes[i]),
                         Mathf.RoundToInt(H * 0.024f), new Color(0.75f, 0.88f, 0.8f), TextAnchor.UpperCenter, false, true, false);
                 }
             }
@@ -395,7 +397,7 @@ namespace CorporateMeltdown.Core
                 }
 
                 UiKit.Text(new Rect(p.x + H * 0.03f, p.yMax - H * 0.06f, p.width * 0.6f, H * 0.045f),
-                    "Mistakes left: " + Mathf.Max(0, maxMistakes - mistakes), Mathf.RoundToInt(H * 0.026f), new Color(0.75f, 0.85f, 0.8f), TextAnchor.MiddleLeft, false);
+                    Loc.F("Mistakes left: {0}", Mathf.Max(0, maxMistakes - mistakes)), Mathf.RoundToInt(H * 0.026f), new Color(0.75f, 0.85f, 0.8f), TextAnchor.MiddleLeft, false);
             }
             else
             {

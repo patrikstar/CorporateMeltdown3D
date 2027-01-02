@@ -4,10 +4,10 @@ using UnityEngine;
 namespace CorporateMeltdown.Gameplay
 {
     /// <summary>
-    /// Печёт NavMesh при старте сцены по коллайдерам (стены, мебель, пол).
-    /// Запекание идёт в Start с самым ранним порядком: к этому моменту у всех объектов уже выполнился OnEnable.
-    /// Агенты в сцене выключены и включаются в своём Start, уже после этого запекания.
-    /// На время запекания коллайдеры дверных створок выключаются: через двери всегда можно пройти.
+    /// Bakes the NavMesh from colliders (walls, furniture, floor) when the scene starts. It runs in Start with
+    /// the earliest order: by then OnEnable has run on every object. Agents in the scene are disabled and turn
+    /// on in their own Start, after the bake. Door leaf colliders are disabled while baking: doors can always
+    /// be walked through.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
     public class NavMeshBootstrap : MonoBehaviour

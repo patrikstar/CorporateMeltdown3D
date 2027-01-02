@@ -7,9 +7,9 @@ namespace CorporateMeltdown.Gameplay
     public enum SeatKind { Chair, Sofa, Bed }
 
     /// <summary>
-    /// Место, где можно сидеть: стул, диван, кровать. Тап по месту: игрок подходит и садится.
-    /// Переиспользует механику PrankTarget (тап по триггеру, подход, действие).
-    /// Стоит в точке сидения на полу. Направление взгляда сидящего равно повороту объекта по Y.
+    /// A place to sit: chair, sofa, bed. A tap on it: the player walks up and sits down. Reuses PrankTarget
+    /// (tap on the trigger, approach, action). It is on the floor at the sitting point. The sitting person
+    /// faces the Y rotation of the object.
     /// </summary>
     public class Seat : PrankTarget
     {
@@ -25,7 +25,9 @@ namespace CorporateMeltdown.Gameplay
         public Vector3 SitPosition => transform.position + Vector3.up * sitHeight;
         public float Yaw => transform.eulerAngles.y;
 
-        /// <summary>Куда встаёт человек: за стулем (стол впереди) или перед диваном/кроватью.</summary>
+        /// <summary>
+        /// Where the person stands: behind the chair (the desk is in front) or in front of the sofa or bed.
+        /// </summary>
         public Vector3 StandPosition
         {
             get
@@ -67,7 +69,7 @@ namespace CorporateMeltdown.Gameplay
             All.Remove(this);
         }
 
-        /// <summary>Под любое место, кроме кровати, можно спрятать воздушный рожок.</summary>
+        /// <summary>An air horn can be hidden under any seat except a bed.</summary>
         public override bool Accepts(ItemKind item)
         {
             return item == ItemKind.AirHorn && kind != SeatKind.Bed;
