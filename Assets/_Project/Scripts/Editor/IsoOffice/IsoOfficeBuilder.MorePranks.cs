@@ -17,8 +17,8 @@ namespace CorporateMeltdown.EditorTools
         private static readonly Vector3 GarageHorn = new Vector3(10.2f, 1.8f, -7.4f);
         private static readonly Vector3 WhGlue = new Vector3(-2.2f, 2f, 13.6f);
         private static readonly Vector3 WhHorn = new Vector3(-1f, 2f, 13.6f);
-        private static readonly Vector3 WhIntercom = new Vector3(-13.6f, 0f, -10f);
-        private static readonly Vector3 WhLabelDesk = new Vector3(13.2f, 0f, -2.05f);
+        private static readonly Vector3 WhIntercom = new Vector3(-13.6f, 0f, -12.4f);
+        private static readonly Vector3 WhLabelDesk = new Vector3(13.2f, 0f, -2.95f);
 
         /// <summary>Кресло босса: на него можно сесть, его можно намазать клеем. Модель отдельная, чтобы она могла уйти вместе с боссом.</summary>
         private static void BuildBossChair(Vector3 floorPos, float yaw)

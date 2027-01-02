@@ -476,7 +476,7 @@ namespace CorporateMeltdown.EditorTools
             var pranks = new List<PrankDefinition>
             {
                 Prank(PrankIds.Tug, "Road Rage",
-                    "With no item selected, tap the baggage tug to get in. Drag a finger to drive and hit people at speed: three in a row is a strike. Guards can hear the engine and will catch you if they see you.",
+                    "With no item selected, tap the baggage tug to get in. Drag a finger to drive and hit people at speed: three in a row is a strike. After your first prank guards hear the engine and catch you if they see you.",
                     new Color(1f, 0.65f, 0.2f)),
                 Prank(PrankIds.Carts, "Runaway Carts",
                     "Back the tug up to a baggage cart, or drive close past its tow bar, and it hooks on, up to three. Speed up towards a crowd, press UNHOOK and turn away: the carts keep rolling.",
@@ -540,7 +540,7 @@ namespace CorporateMeltdown.EditorTools
                 PMark(PlanMarkerKind.Exit, "Main entrance", AirExit.x, AirExit.z,
                     "The exit. You can walk out or drive out on the tug. A guard dozes at the checkpoint until the first prank."),
                 PMark(PlanMarkerKind.Target, "Baggage tug", AirTug.x, AirTug.z,
-                    "Next to your starting point. Tap it to drive. Guards nearby hear the engine and come to check."),
+                    "Next to your starting point. Tap it to drive. After your first prank guards nearby hear the engine and come to check."),
                 PMark(PlanMarkerKind.Target, "Baggage carts", AirCarts[1].x, AirCarts[1].z,
                     "One is right behind the tug, one is here and one is in the baggage claim. Back the tug up to a cart or pass close to its tow bar to hook it on. Unhook at speed and the carts roll on by themselves."),
                 PMark(PlanMarkerKind.Target, "Baggage belt", 22.2f, AirBeltZ,
