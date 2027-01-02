@@ -623,7 +623,7 @@ namespace CorporateMeltdown.Gameplay
             agent.isStopped = true;
             scoldUntil = Time.time + scoldDuration;
             nextScoldTime = Time.time + scoldCooldown;
-            dialogue.SayScold(scoldDuration);
+            dialogue.SayScold(role, scoldDuration);
         }
 
         private void BeginWait(float seconds)
@@ -708,7 +708,7 @@ namespace CorporateMeltdown.Gameplay
                 return;
             }
 
-            dialogue.TryChatter(target, free && !IsBusy);
+            dialogue.TryChatter(role, target, free && !IsBusy);
 
             if (canSeePlayer && Time.time >= blindUntil && !dormant && free && CanSeeTarget())
             {
@@ -836,7 +836,7 @@ namespace CorporateMeltdown.Gameplay
             Vector3 flat = target.position - transform.position;
             flat.y = 0f;
 
-            if (flat.magnitude > viewDistance) return false;
+            if (flat.magnitude > viewDistance * Disguise.SightFactor) return false;
             if (Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
 
             // Сидящего игрока не замечают те, кто смотрит ему в спину.
