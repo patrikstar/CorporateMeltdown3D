@@ -86,7 +86,8 @@ namespace CorporateMeltdown.Core
                 id = "inspection", title = "Safety inspection", venue = VenueKind.LoadingDock, attendees = AttendeeRule.BossAndSome, maxAttendees = 4,
                 description = "The boss shows an inspector how safe the loading dock is.",
                 leadMinutes = 45f, durationMinutes = 45f, multMin = 2f, multMax = 3f,
-                boosted = new[] { PrankIds.FallingBoxes, PrankIds.Conveyor, PrankIds.LabelSwap, PrankIds.WetFloor }, boostedHint = "Falling boxes or a broken conveyor look terrible",
+                boosted = new[] { PrankIds.FallingBoxes, PrankIds.Conveyor, PrankIds.LabelSwap, PrankIds.WetFloor, PrankIds.Forklift, PrankIds.Cargo },
+                boostedHint = "Falling boxes, flying pallets or a stolen forklift look terrible",
                 leadLines = new[] { "Zero accidents this week. So far.", "That dent was always there.", "Every box is perfectly stable.", "Safety is our middle name." },
                 staffLines = new[] { "Where's my hard hat?", "Nobody touch anything!", "Is the inspector writing that down?", "Those boxes look wobbly." },
                 prankLines = new[] { "Don't write that down!", "That never happens here!" }

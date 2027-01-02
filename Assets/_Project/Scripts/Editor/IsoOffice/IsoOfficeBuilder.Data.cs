@@ -314,7 +314,7 @@ namespace CorporateMeltdown.EditorTools
 
             CompanyDefinition warehouse = Company("warehouse", "Big Box Logistics",
                 "Handle with care",
-                "A busy warehouse with long racks, a conveyor and a forklift that never slows down. One guard is on patrol from the first minute, so use the aisles to stay out of sight.",
+                "A busy warehouse with long racks, a conveyor and a forklift that never slows down. Another one is charging, and nobody is watching it. One guard is on patrol from the first minute, so use the aisles to stay out of sight.",
                 4, new Color(0.95f, 0.78f, 0.25f), SceneNames.Warehouse);
 
             CompanyDefinition tvStudio = Company("tvstudio", "Newsflash TV",
