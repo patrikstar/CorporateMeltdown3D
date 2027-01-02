@@ -12,12 +12,6 @@ namespace CorporateMeltdown.Core
 
         public List<CompanyDefinition> companies = new List<CompanyDefinition>();
 
-        /// <summary>
-        /// ВРЕМЕННО, для тестов: открыть все уровни сразу. Сохранённый прогресс и костюмы не трогает.
-        /// Перед релизом вернуть false, и уровни снова открываются по порядку.
-        /// </summary>
-        private static readonly bool UnlockAllForTesting = true;
-
         private static CompanyDatabase instance;
 
         public static CompanyDatabase Instance
@@ -52,7 +46,7 @@ namespace CorporateMeltdown.Core
         {
             int i = IndexOf(company);
             if (i < 0) return false;
-            if (i == 0 || UnlockAllForTesting) return true;
+            if (i == 0 || DebugOptions.UnlockLevels) return true;
             return Progress.IsCompanyDone(companies[i - 1].id);
         }
 

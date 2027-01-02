@@ -106,6 +106,7 @@ namespace CorporateMeltdown.EditorTools
             saved.Clear();
             failed.Clear();
             current = null;
+            DebugPanel.Hidden = true;
             Directory.CreateDirectory(OutputFolder);
             Directory.CreateDirectory(TempFolder);
 

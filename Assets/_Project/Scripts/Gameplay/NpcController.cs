@@ -710,7 +710,7 @@ namespace CorporateMeltdown.Gameplay
 
             dialogue.TryChatter(target, free && !IsBusy);
 
-            if (canSeePlayer && Time.time >= blindUntil && !dormant && free && CanSeeTarget())
+            if (canSeePlayer && (scoldsInsteadOfCatching || !DebugOptions.NoCatching) && Time.time >= blindUntil && !dormant && free && CanSeeTarget())
             {
                 if (scoldsInsteadOfCatching)
                 {
