@@ -25,6 +25,8 @@ namespace CorporateMeltdown.Core
 
         public static void RaisePrankScored(float stockDelta, string label)
         {
+            label = Loc.T(label);
+
             // Множитель события (встреча, презентация...) применяется здесь, до того как цена акций изменится.
             if (NewsDirector.Instance != null) NewsDirector.Instance.Modify(ref stockDelta, ref label);
             PrankScored?.Invoke(stockDelta, label);

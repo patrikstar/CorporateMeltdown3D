@@ -132,14 +132,14 @@ namespace CorporateMeltdown.Core
             if (!string.IsNullOrEmpty(d.company))
             {
                 CompanyDefinition c = FindCompany(d.company);
-                return c != null ? "Opens with " + c.displayName : "Opens with its company";
+                return c != null ? Loc.F("Opens with {0}", Loc.T(c.displayName)) : Loc.T("Opens with its company");
             }
             if (!string.IsNullOrEmpty(d.unlockCompany))
             {
                 CompanyDefinition c = FindCompany(d.unlockCompany);
-                return c != null ? "Beat " + c.displayName : "Beat a company";
+                return c != null ? Loc.F("Beat {0}", Loc.T(c.displayName)) : Loc.T("Beat a company");
             }
-            if (d.unlockCount > 0) return "Beat " + d.unlockCount + " companies";
+            if (d.unlockCount > 0) return Loc.F("Beat {0} companies", d.unlockCount);
             return "";
         }
 

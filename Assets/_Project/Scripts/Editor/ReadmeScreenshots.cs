@@ -107,6 +107,7 @@ namespace CorporateMeltdown.EditorTools
             failed.Clear();
             current = null;
             DebugPanel.Hidden = true;
+            Loc.UseForThisRun(Language.English); // README на английском, даже если в редакторе выбран другой язык
             Directory.CreateDirectory(OutputFolder);
             Directory.CreateDirectory(TempFolder);
 

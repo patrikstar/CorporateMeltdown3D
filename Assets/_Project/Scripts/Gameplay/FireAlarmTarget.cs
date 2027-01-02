@@ -67,7 +67,7 @@ namespace CorporateMeltdown.Gameplay
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = previous;
 
-            UiKit.Text(new Rect(0f, Screen.height * 0.12f, Screen.width, Screen.height * 0.07f), "FIRE ALARM!",
+            UiKit.Text(new Rect(0f, Screen.height * 0.12f, Screen.width, Screen.height * 0.07f), Loc.T("FIRE ALARM!"),
                 Mathf.RoundToInt(Screen.height * 0.05f), new Color(1f, 0.3f, 0.25f, 0.6f + 0.4f * pulse));
         }
     }

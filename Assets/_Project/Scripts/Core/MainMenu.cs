@@ -54,6 +54,15 @@ namespace CorporateMeltdown.Core
             backRect = new Rect(16f, 16f, H * 0.2f, H * 0.07f);
         }
 
+        /// <summary>Кнопки языков столбиком в правом верхнем углу, сбоку от названия игры.</summary>
+        private static Rect LanguageRect(int i)
+        {
+            float H = Screen.height;
+            float w = H * 0.2f;
+            float h = H * 0.06f;
+            return new Rect(Screen.safeArea.xMax - w - 16f, 16f + i * (h + H * 0.012f), w, h);
+        }
+
         private Rect CardRect(int i, int count)
         {
             float H = Screen.height;
@@ -114,6 +123,11 @@ namespace CorporateMeltdown.Core
                 if (playRect.Contains(gui)) Play();
                 else if (companiesRect.Contains(gui)) screen = Screen_.Companies;
                 else if (tutorialRect.Contains(gui)) SceneManager.LoadScene(SceneNames.Tutorial);
+                else
+                {
+                    for (int i = 0; i < Loc.All.Length; i++)
+                        if (LanguageRect(i).Contains(gui)) Loc.Current = Loc.All[i];
+                }
                 return;
             }
 
@@ -175,18 +189,30 @@ namespace CorporateMeltdown.Core
                 new Color(0.97f, 0.82f, 0.25f), TextAnchor.MiddleCenter, true, false, true);
 
             UiKit.Text(new Rect(Screen.width * 0.1f, H * 0.36f, Screen.width * 0.8f, H * 0.08f),
-                "Prank the office. Crash the stock. Don't get caught.", Mathf.RoundToInt(H * 0.035f),
+                Loc.T("Prank the office. Crash the stock. Don't get caught."), Mathf.RoundToInt(H * 0.035f),
                 new Color(0.8f, 0.82f, 0.88f), TextAnchor.MiddleCenter, false, true);
 
-            DrawButton(playRect, "PLAY", new Color(0.2f, 0.65f, 0.35f), 0.055f);
-            DrawButton(companiesRect, "COMPANIES", new Color(0.8f, 0.5f, 0.25f), 0.045f);
-            DrawButton(tutorialRect, "TUTORIAL", new Color(0.3f, 0.4f, 0.6f), 0.045f);
+            DrawButton(playRect, Loc.T("PLAY"), new Color(0.2f, 0.65f, 0.35f), 0.055f);
+            DrawButton(companiesRect, Loc.T("COMPANIES"), new Color(0.8f, 0.5f, 0.25f), 0.045f);
+            DrawButton(tutorialRect, Loc.T("TUTORIAL"), new Color(0.3f, 0.4f, 0.6f), 0.045f);
+
+            DrawLanguages();
 
             if (!Progress.TutorialSeen)
             {
                 UiKit.Text(new Rect(0f, tutorialRect.yMax + 8f, Screen.width, H * 0.06f),
-                    "First time? Play starts with a short tutorial.", Mathf.RoundToInt(H * 0.03f),
+                    Loc.T("First time? Play starts with a short tutorial."), Mathf.RoundToInt(H * 0.03f),
                     new Color(0.7f, 0.72f, 0.8f), TextAnchor.MiddleCenter, false);
+            }
+        }
+
+        private static void DrawLanguages()
+        {
+            for (int i = 0; i < Loc.All.Length; i++)
+            {
+                Language language = Loc.All[i];
+                bool on = language == Loc.Current;
+                DrawButtonRect(LanguageRect(i), Loc.NameOf(language), on ? new Color(0.2f, 0.65f, 0.35f) : new Color(0.2f, 0.22f, 0.3f), 0.026f);
             }
         }
 
@@ -194,8 +220,8 @@ namespace CorporateMeltdown.Core
         {
             float H = Screen.height;
 
-            DrawButton(backRect, "< BACK", new Color(0.3f, 0.34f, 0.45f), 0.032f);
-            UiKit.Text(new Rect(0f, H * 0.04f, Screen.width, H * 0.12f), "COMPANIES", Mathf.RoundToInt(H * 0.075f),
+            DrawButton(backRect, Loc.T("< BACK"), new Color(0.3f, 0.34f, 0.45f), 0.032f);
+            UiKit.Text(new Rect(0f, H * 0.04f, Screen.width, H * 0.12f), Loc.T("COMPANIES"), Mathf.RoundToInt(H * 0.075f),
                 new Color(0.97f, 0.82f, 0.25f), TextAnchor.MiddleCenter, true, false, true);
 
             IReadOnlyList<CompanyDefinition> list = Companies();
@@ -226,20 +252,22 @@ namespace CorporateMeltdown.Core
                 new Color(accent.r, accent.g, accent.b, dim), card.height * 0.006f);
 
             // Статус.
-            string status = !unlocked ? "LOCKED" : done ? "DONE" : "NEW";
+            string status = Loc.T(!unlocked ? "LOCKED" : done ? "DONE" : "NEW");
             Color statusColor = !unlocked ? new Color(0.6f, 0.63f, 0.7f) : done ? new Color(0.45f, 1f, 0.55f) : new Color(1f, 0.85f, 0.3f);
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.075f, card.width * 0.84f, card.height * 0.06f),
                 status, Mathf.RoundToInt(H * 0.026f), statusColor, TextAnchor.MiddleRight);
 
             // Название и слоган.
+            string displayName = Loc.T(c.displayName);
+            string tagline = Loc.T(c.tagline);
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.1f, card.width * 0.84f, card.height * 0.11f),
-                c.displayName, FitSize(c.displayName, H * 0.048f, card.width * 0.84f, true), new Color(1f, 1f, 1f, dim), TextAnchor.MiddleLeft);
+                displayName, FitSize(displayName, H * 0.048f, card.width * 0.84f, true), new Color(1f, 1f, 1f, dim), TextAnchor.MiddleLeft);
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.205f, card.width * 0.84f, card.height * 0.06f),
-                c.tagline, FitSize(c.tagline, H * 0.028f, card.width * 0.84f, false), new Color(accent.r, accent.g, accent.b, dim), TextAnchor.MiddleLeft, false);
+                tagline, FitSize(tagline, H * 0.028f, card.width * 0.84f, false), new Color(accent.r, accent.g, accent.b, dim), TextAnchor.MiddleLeft, false);
 
             // Сложность: пять делений.
             float py = card.y + card.height * 0.29f;
-            UiKit.Text(new Rect(card.x + card.width * 0.08f, py, card.width * 0.4f, card.height * 0.05f), "DIFFICULTY",
+            UiKit.Text(new Rect(card.x + card.width * 0.08f, py, card.width * 0.4f, card.height * 0.05f), Loc.T("DIFFICULTY"),
                 Mathf.RoundToInt(H * 0.021f), new Color(0.7f, 0.74f, 0.82f, dim), TextAnchor.MiddleLeft);
             float pip = card.height * 0.035f;
             for (int i = 0; i < 5; i++)
@@ -250,22 +278,24 @@ namespace CorporateMeltdown.Core
 
             // Описание.
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.42f, card.width * 0.84f, card.height * 0.36f),
-                c.description, Mathf.RoundToInt(H * 0.0265f * Mathf.Min(1f, card.width / (H * 0.5f))), new Color(0.82f, 0.85f, 0.92f, dim), TextAnchor.UpperLeft, false, true, false);
+                Loc.T(c.description), Mathf.RoundToInt(H * 0.0265f * Mathf.Min(1f, card.width / (H * 0.5f))), new Color(0.82f, 0.85f, 0.92f, dim), TextAnchor.UpperLeft, false, true, false);
 
             // Кнопка.
             Rect b = CardButton(card);
             if (unlocked)
             {
-                DrawButtonRect(b, done ? "PLAY AGAIN" : "PLAY", done ? new Color(0.3f, 0.45f, 0.6f) : new Color(0.2f, 0.65f, 0.35f), 0.038f);
+                DrawButtonRect(b, Loc.T(done ? "PLAY AGAIN" : "PLAY"), done ? new Color(0.3f, 0.45f, 0.6f) : new Color(0.2f, 0.65f, 0.35f), 0.038f);
             }
             else
             {
-                DrawButtonRect(b, "LOCKED", new Color(0.25f, 0.27f, 0.33f), 0.034f);
+                DrawButtonRect(b, Loc.T("LOCKED"), new Color(0.25f, 0.27f, 0.33f), 0.034f);
                 if (previous != null)
+                {
+                    string condition = Loc.F("Complete {0} first", Loc.T(previous.displayName));
                     UiKit.Text(new Rect(card.x + card.width * 0.06f, b.y - card.height * 0.075f, card.width * 0.88f, card.height * 0.06f),
-                        "Complete " + previous.displayName + " first",
-                        FitSize("Complete " + previous.displayName + " first", H * 0.0235f, card.width * 0.88f, false),
+                        condition, FitSize(condition, H * 0.0235f, card.width * 0.88f, false),
                         new Color(0.9f, 0.7f, 0.4f), TextAnchor.MiddleCenter, false);
+                }
             }
         }
 

@@ -46,7 +46,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (Time.time < nextUse)
             {
-                PlayerController.Notify("The board is rebooting: " + Mathf.CeilToInt(nextUse - Time.time) + " s");
+                PlayerController.Notify(Loc.F("The board is rebooting: {0} s", Mathf.CeilToInt(nextUse - Time.time)));
                 return false;
             }
             HackTerminal.OpenChoice("DEPARTURES", "All flights now leave from...", gates, notes, OnChosen);
@@ -57,7 +57,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (choice < 0 || choice >= places.Length) return;
             nextUse = Time.time + cooldown;
-            banner = "All flights now depart from " + gates[choice] + "!";
+            banner = Loc.F("All flights now depart from {0}!", Loc.T(gates[choice]));
             bannerUntil = Time.time + 4f;
 
             int ran = 0;

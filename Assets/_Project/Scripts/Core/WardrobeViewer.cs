@@ -123,11 +123,11 @@ namespace CorporateMeltdown.Core
             Rect p = Panel;
             Color accent = new Color(0.9f, 0.6f, 1f);
             UiKit.PanelOutlined(p, new Color(0.08f, 0.09f, 0.13f, 0.96f), new Color(accent.r, accent.g, accent.b, 0.55f), 3f, H * 0.025f);
-            UiKit.Text(new Rect(p.x + H * 0.03f, p.y + H * 0.012f, H * 0.25f, H * 0.055f), "WARDROBE", Mathf.RoundToInt(H * 0.04f), accent, TextAnchor.MiddleLeft);
+            UiKit.Text(new Rect(p.x + H * 0.03f, p.y + H * 0.012f, H * 0.25f, H * 0.055f), Loc.T("WARDROBE"), Mathf.RoundToInt(H * 0.04f), accent, TextAnchor.MiddleLeft);
 
             Rect done = DoneRect;
             UiKit.PanelOutlined(done, new Color(0.2f, 0.65f, 0.35f), new Color(1f, 1f, 1f, 0.25f), 2f, done.height * 0.35f);
-            UiKit.Text(done, "DONE", Mathf.RoundToInt(H * 0.03f), Color.white);
+            UiKit.Text(done, Loc.T("DONE"), Mathf.RoundToInt(H * 0.03f), Color.white);
 
             int selected = Costumes.Selected;
             CompanyDefinition job = ApartmentFlow.Target;
@@ -142,8 +142,8 @@ namespace CorporateMeltdown.Core
             {
                 Rect card = CostumeCard(i);
                 DrawCard(card, i, i == selected);
-                if (i == fits) DrawBadge(card, "FOR THIS JOB", FitColor);
-                else if (isNew[i]) DrawBadge(card, "NEW", new Color(1f, 0.85f, 0.3f));
+                if (i == fits) DrawBadge(card, Loc.T("FOR THIS JOB"), FitColor);
+                else if (isNew[i]) DrawBadge(card, Loc.T("NEW"), new Color(1f, 0.85f, 0.3f));
             }
         }
 
@@ -177,20 +177,20 @@ namespace CorporateMeltdown.Core
             UiKit.Panel(new Rect(r.x + r.width * 0.12f + sw * 1.15f, sy, sw, sw), new Color(d.pants.r, d.pants.g, d.pants.b, a), sw * 0.3f);
             UiKit.Panel(new Rect(r.x + r.width * 0.12f + sw * 2.3f, sy, sw, sw), new Color(d.accent.r, d.accent.g, d.accent.b, a), sw * 0.3f);
 
-            UiKit.Text(new Rect(r.x, r.y + r.height * 0.36f, r.width, r.height * 0.18f), d.title, Mathf.RoundToInt(H * 0.028f),
+            UiKit.Text(new Rect(r.x, r.y + r.height * 0.36f, r.width, r.height * 0.18f), Loc.T(d.title), Mathf.RoundToInt(H * 0.028f),
                 unlocked ? Color.white : new Color(1f, 1f, 1f, 0.45f));
 
             var status = new Rect(r.x + r.width * 0.08f, r.yMax - r.height * 0.34f, r.width * 0.84f, r.height * 0.26f);
             if (unlocked)
             {
                 UiKit.PanelOutlined(status, selected ? new Color(0.2f, 0.6f, 0.35f) : new Color(0.2f, 0.22f, 0.3f), new Color(1f, 1f, 1f, 0.2f), 2f, status.height * 0.4f);
-                UiKit.Text(status, selected ? "WEARING" : "WEAR", Mathf.RoundToInt(H * 0.022f), Color.white);
-                UiKit.Text(new Rect(r.x + r.width * 0.05f, r.y + r.height * 0.5f, r.width * 0.9f, r.height * 0.18f), d.hint,
+                UiKit.Text(status, Loc.T(selected ? "WEARING" : "WEAR"), Mathf.RoundToInt(H * 0.022f), Color.white);
+                UiKit.Text(new Rect(r.x + r.width * 0.05f, r.y + r.height * 0.5f, r.width * 0.9f, r.height * 0.18f), Loc.T(d.hint),
                     Mathf.RoundToInt(H * 0.016f), new Color(0.78f, 0.81f, 0.88f), TextAnchor.UpperCenter, false, true, false);
             }
             else
             {
-                UiKit.Text(new Rect(r.x + r.width * 0.05f, r.y + r.height * 0.5f, r.width * 0.9f, r.height * 0.18f), "LOCKED",
+                UiKit.Text(new Rect(r.x + r.width * 0.05f, r.y + r.height * 0.5f, r.width * 0.9f, r.height * 0.18f), Loc.T("LOCKED"),
                     Mathf.RoundToInt(H * 0.02f), new Color(1f, 0.6f, 0.45f));
                 UiKit.Text(status, Costumes.UnlockText(i), Mathf.RoundToInt(H * 0.0175f), new Color(0.8f, 0.83f, 0.9f), TextAnchor.MiddleCenter, false, true, false);
             }

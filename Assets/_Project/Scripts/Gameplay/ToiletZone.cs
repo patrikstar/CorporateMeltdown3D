@@ -107,8 +107,8 @@ namespace CorporateMeltdown.Gameplay
             if (!countdown && !alarm) return;
 
             string text = countdown
-                ? "GET OUT!  " + Mathf.Max(0f, warnSeconds - timer).ToString("0.0")
-                : "ALARM! Security is coming!";
+                ? Loc.F("GET OUT!  {0}", Mathf.Max(0f, warnSeconds - timer).ToString("0.0"))
+                : Loc.T("ALARM! Security is coming!");
 
             int size = Mathf.RoundToInt(Screen.height * 0.06f);
             Vector2 m = UiKit.Measure(text, size);

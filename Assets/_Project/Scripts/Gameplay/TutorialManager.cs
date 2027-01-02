@@ -190,14 +190,14 @@ namespace CorporateMeltdown.Gameplay
         {
             switch (step)
             {
-                case Step.Walk: return "Welcome, intern! Tap the floor to walk to the glowing ring.";
-                case Step.Camera: return "Drag to look around, pinch (mouse wheel) to zoom.";
-                case Step.PickUp: return "Tap the banana peel on the desk to pick it up.";
-                case Step.Select: return "Tap the banana in your inventory to select it.";
-                case Step.Place: return "Tap the floor on the boss's path (the long rug) to place it.";
-                case Step.Wait: return "Wait for the purple boss to step on it...";
-                case Step.Sneak: return "Security woke up! Stay out of the guard's sight and reach the green exit.";
-                default: return "You are ready!";
+                case Step.Walk: return Loc.T("Welcome, intern! Tap the floor to walk to the glowing ring.");
+                case Step.Camera: return Loc.T("Drag to look around, pinch (mouse wheel) to zoom.");
+                case Step.PickUp: return Loc.T("Tap the banana peel on the desk to pick it up.");
+                case Step.Select: return Loc.T("Tap the banana in your inventory to select it.");
+                case Step.Place: return Loc.T("Tap the floor on the boss's path (the long rug) to place it.");
+                case Step.Wait: return Loc.T("Wait for the purple boss to step on it...");
+                case Step.Sneak: return Loc.T("Security woke up! Stay out of the guard's sight and reach the green exit.");
+                default: return Loc.T("You are ready!");
             }
         }
 
@@ -214,13 +214,13 @@ namespace CorporateMeltdown.Gameplay
             {
                 var card = new Rect(W * 0.5f - H * 0.55f, H * 0.14f, H * 1.1f, H * 0.52f);
                 UiKit.PanelOutlined(card, panel, new Color(0.45f, 1f, 0.55f, 0.6f), 3f, H * 0.04f);
-                UiKit.Text(new Rect(card.x, card.y + card.height * 0.05f, card.width, card.height * 0.2f), "You are ready!",
+                UiKit.Text(new Rect(card.x, card.y + card.height * 0.05f, card.width, card.height * 0.2f), Loc.T("You are ready!"),
                     Mathf.RoundToInt(H * 0.07f), new Color(0.45f, 1f, 0.55f));
                 UiKit.Text(new Rect(card.x + card.width * 0.06f, card.y + card.height * 0.28f, card.width * 0.88f, card.height * 0.34f),
-                    "Drop the stock below $90, then escape.\nMore pranks wait in the office: wet floor, salty coffee, the server rack and the fire alarm.",
+                    Loc.T("Drop the stock below $90, then escape.\nMore pranks wait in the office: wet floor, salty coffee, the server rack and the fire alarm."),
                     Mathf.RoundToInt(H * 0.03f), new Color(0.85f, 0.87f, 0.93f), TextAnchor.MiddleCenter, false, true);
-                DrawButton(PlayRect, "PLAY", new Color(0.2f, 0.65f, 0.35f));
-                DrawButton(ReplayRect, "REPLAY", new Color(0.3f, 0.4f, 0.6f));
+                DrawButton(PlayRect, Loc.T("PLAY"), new Color(0.2f, 0.65f, 0.35f));
+                DrawButton(ReplayRect, Loc.T("REPLAY"), new Color(0.3f, 0.4f, 0.6f));
                 return;
             }
 
@@ -228,18 +228,18 @@ namespace CorporateMeltdown.Gameplay
             var hint = new Rect(W * 0.08f, H * 0.02f, W * 0.64f, H * 0.17f);
             UiKit.PanelOutlined(hint, panel, rim, 2f, H * 0.035f);
             UiKit.Text(new Rect(hint.x, hint.y + H * 0.008f, hint.width, H * 0.04f),
-                "TUTORIAL  " + ((int)step + 1) + "/" + StepCount, Mathf.RoundToInt(H * 0.026f), new Color(1f, 0.85f, 0.3f));
+                Loc.T("TUTORIAL") + "  " + ((int)step + 1) + "/" + StepCount, Mathf.RoundToInt(H * 0.026f), new Color(1f, 0.85f, 0.3f));
             UiKit.Text(new Rect(hint.x + hint.width * 0.04f, hint.y + H * 0.05f, hint.width * 0.92f, H * 0.115f),
                 StepText(), Mathf.RoundToInt(H * 0.04f), Color.white, TextAnchor.MiddleCenter, true, true);
 
-            DrawButton(SkipRect, "SKIP >>", new Color(0.35f, 0.37f, 0.45f));
+            DrawButton(SkipRect, Loc.T("SKIP >>"), new Color(0.35f, 0.37f, 0.45f));
 
             if (caught)
             {
                 var c = new Rect(W * 0.5f - H * 0.45f, H * 0.4f, H * 0.9f, H * 0.2f);
                 UiKit.PanelOutlined(c, new Color(0.15f, 0.05f, 0.05f, 0.92f), new Color(1f, 0.4f, 0.35f, 0.7f), 3f, H * 0.04f);
-                UiKit.Text(new Rect(c.x, c.y, c.width, c.height * 0.55f), "CAUGHT!", Mathf.RoundToInt(H * 0.07f), new Color(1f, 0.45f, 0.4f));
-                UiKit.Text(new Rect(c.x, c.y + c.height * 0.55f, c.width, c.height * 0.35f), "Stay out of the guard's sight. Retrying...",
+                UiKit.Text(new Rect(c.x, c.y, c.width, c.height * 0.55f), Loc.T("CAUGHT!"), Mathf.RoundToInt(H * 0.07f), new Color(1f, 0.45f, 0.4f));
+                UiKit.Text(new Rect(c.x, c.y + c.height * 0.55f, c.width, c.height * 0.35f), Loc.T("Stay out of the guard's sight. Retrying..."),
                     Mathf.RoundToInt(H * 0.03f), new Color(0.9f, 0.85f, 0.85f), TextAnchor.MiddleCenter, false);
             }
         }

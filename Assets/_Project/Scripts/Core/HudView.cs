@@ -30,6 +30,7 @@ namespace CorporateMeltdown.Core
         private Label endTitle, endSubtitle;
         private int livesShown = -1;
         private GameState stateShown = (GameState)(-1);
+        private Language languageShown;
 
         private void Start()
         {
@@ -130,7 +131,6 @@ namespace CorporateMeltdown.Core
             labelBox = MakePill(root, out labelPill);
             securityBox = MakePill(root, out securityPill);
             securityPill.style.fontSize = 42;
-            securityPill.text = "Security is now on patrol!";
         }
 
         private void BuildEnd(VisualElement root)
@@ -234,7 +234,7 @@ namespace CorporateMeltdown.Core
             if (Time.unscaledTime < s.SecurityMsgUntil)
             {
                 float a = Mathf.Clamp01((s.SecurityMsgUntil - Time.unscaledTime) / 0.6f);
-                ShowPill(securityBox, securityPill, securityPill.text, 400f, new Color(1f, 0.42f, 0.38f), a);
+                ShowPill(securityBox, securityPill, Loc.T("Security is now on patrol!"), 400f, new Color(1f, 0.42f, 0.38f), a);
             }
             else securityBox.style.display = DisplayStyle.None;
         }
@@ -253,8 +253,9 @@ namespace CorporateMeltdown.Core
         private void UpdateEnd()
         {
             var gm = GameManager.Instance;
-            if (gm == null || gm.State == stateShown) return;
+            if (gm == null || (gm.State == stateShown && Loc.Current == languageShown)) return;
             stateShown = gm.State;
+            languageShown = Loc.Current;
 
             string title = null, subtitle = null;
             Color color = Color.white;
@@ -269,9 +270,9 @@ namespace CorporateMeltdown.Core
 
             endOverlay.style.display = title == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (title == null) return;
-            endTitle.text = title;
+            endTitle.text = Loc.T(title);
             endTitle.style.color = color;
-            endSubtitle.text = subtitle;
+            endSubtitle.text = Loc.T(subtitle);
             Ui.Border(endCard, Ui.WithAlpha(color, 0.6f), 3f);
         }
     }

@@ -49,7 +49,7 @@ namespace CorporateMeltdown.Gameplay
 
             if (Time.time < nextUse)
             {
-                PlayerController.Notify("They are checking the teleprompter: " + Mathf.CeilToInt(nextUse - Time.time) + " s");
+                PlayerController.Notify(Loc.F("They are checking the teleprompter: {0} s", Mathf.CeilToInt(nextUse - Time.time)));
                 return false;
             }
             if (!CanRead(studio)) return false;

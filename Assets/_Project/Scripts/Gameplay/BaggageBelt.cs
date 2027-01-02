@@ -115,7 +115,7 @@ namespace CorporateMeltdown.Gameplay
             if (rider == null || Event.current.type != EventType.Repaint || HackTerminal.IsOpen) return;
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
-            const string text = "Hidden among the bags. Tap to jump off.";
+            string text = Loc.T("Hidden among the bags. Tap to jump off.");
             float H = Screen.height;
             int size = Mathf.RoundToInt(H * 0.03f);
             float w = UiKit.Measure(text, size).x + size * 1.4f;

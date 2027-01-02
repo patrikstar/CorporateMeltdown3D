@@ -16,7 +16,7 @@ namespace CorporateMeltdown.Gameplay
 
         public void Say(string line, float seconds)
         {
-            text = line;
+            text = Loc.T(line);
             until = Time.time + seconds;
         }
 

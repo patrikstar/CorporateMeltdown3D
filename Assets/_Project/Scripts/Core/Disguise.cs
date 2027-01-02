@@ -74,13 +74,14 @@ namespace CorporateMeltdown.Core
         /// <summary>Что костюм даёт в этой компании: одна строка для гардероба и начала уровня.</summary>
         public static string Describe(CostumeDef d, CompanyDefinition company)
         {
+            string title = Loc.T(d.title);
             switch (For(d, company))
             {
-                case Standing.Trusted: return d.title + ": one of their own. Guards see you only up close.";
-                case Standing.Invisible: return d.title + ": people look past you. Guards see a bit less far.";
-                case Standing.OutOfPlace: return d.title + ": out of place here. Guards spot you from farther away.";
-                case Standing.Spectacle: return d.title + ": impossible to miss. Guards spot you from very far.";
-                default: return d.title + ": nobody special. Guards see you as usual.";
+                case Standing.Trusted: return Loc.F("{0}: one of their own. Guards see you only up close.", title);
+                case Standing.Invisible: return Loc.F("{0}: people look past you. Guards see a bit less far.", title);
+                case Standing.OutOfPlace: return Loc.F("{0}: out of place here. Guards spot you from farther away.", title);
+                case Standing.Spectacle: return Loc.F("{0}: impossible to miss. Guards spot you from very far.", title);
+                default: return Loc.F("{0}: nobody special. Guards see you as usual.", title);
             }
         }
 
@@ -98,7 +99,7 @@ namespace CorporateMeltdown.Core
             bool hasSpecial = special != null && special.Length > 0;
             string line = hasSpecial && Random.value < chance ? null : PickUsual(usual);
             if (line == null && hasSpecial) line = special[Random.Range(0, special.Length)];
-            return line;
+            return line != null && line.Contains("{0}") ? Loc.F(line, Loc.T(costume.title)) : line;
         }
 
         /// <summary>Обычная фраза. Стажёром называют только того, кто одет стажёром.</summary>
@@ -122,7 +123,7 @@ namespace CorporateMeltdown.Core
                 case Standing.Trusted: return TrustedLines.TryGetValue(costumeId, out Lines own) ? own : null;
                 case Standing.Invisible: return InvisibleLines;
                 case Standing.Spectacle: return SpectacleLines;
-                case Standing.OutOfPlace: return OutOfPlaceLines(costume.title);
+                case Standing.OutOfPlace: return OutOfPlaceLines;
                 default: return null;
             }
         }
@@ -182,15 +183,13 @@ namespace CorporateMeltdown.Core
             reception = new[] { "The party is NOT here!", "Do you have an appointment... to juggle?" }
         };
 
-        private static Lines OutOfPlaceLines(string title)
+        // {0}: название костюма.
+        private static readonly Lines OutOfPlaceLines = new Lines
         {
-            return new Lines
-            {
-                staff = new[] { title + "? Here?", "Are you lost?", "Wrong building?", "Who are you again?" },
-                guard = new[] { title + "? I'll remember that face.", "You don't work here, do you?" },
-                boss = new[] { title + "?! Who let you in?!", "You're not one of mine!", "What is this costume?!" },
-                reception = new[] { title + "? You're not on my list.", "Nobody called for you!", "Wrong address, I think." }
-            };
-        }
+            staff = new[] { "{0}? Here?", "Are you lost?", "Wrong building?", "Who are you again?" },
+            guard = new[] { "{0}? I'll remember that face.", "You don't work here, do you?" },
+            boss = new[] { "{0}?! Who let you in?!", "You're not one of mine!", "What is this costume?!" },
+            reception = new[] { "{0}? You're not on my list.", "Nobody called for you!", "Wrong address, I think." }
+        };
     }
 }

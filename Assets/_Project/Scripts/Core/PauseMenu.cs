@@ -183,16 +183,16 @@ namespace CorporateMeltdown.Core
 
             Rect card = CardRect;
             UiKit.PanelOutlined(card, new Color(0.08f, 0.09f, 0.13f, 0.97f), new Color(1f, 1f, 1f, 0.2f), 3f, H * 0.04f);
-            UiKit.Text(new Rect(card.x, card.y + card.height * 0.08f, card.width, card.height * 0.26f), SceneManager.GetActiveScene().name == SceneNames.Apartment ? "Back to the menu?" : "Leave the level?",
+            UiKit.Text(new Rect(card.x, card.y + card.height * 0.08f, card.width, card.height * 0.26f), Loc.T(SceneManager.GetActiveScene().name == SceneNames.Apartment ? "Back to the menu?" : "Leave the level?"),
                 Mathf.RoundToInt(H * 0.06f), Color.white);
             UiKit.Text(new Rect(card.x + card.width * 0.08f, card.y + card.height * 0.34f, card.width * 0.84f, card.height * 0.26f),
-                SceneManager.GetActiveScene().name == SceneNames.Apartment
+                Loc.T(SceneManager.GetActiveScene().name == SceneNames.Apartment
                     ? "You will go back to the main menu."
-                    : "You will go back to the main menu. Progress in this level will be lost.",
+                    : "You will go back to the main menu. Progress in this level will be lost."),
                 Mathf.RoundToInt(H * 0.03f), new Color(0.78f, 0.81f, 0.88f), TextAnchor.UpperCenter, false, true, false);
 
-            DrawButton(StayRect, "STAY", new Color(0.25f, 0.6f, 0.4f));
-            DrawButton(LeaveRect, "LEAVE", new Color(0.78f, 0.3f, 0.3f));
+            DrawButton(StayRect, Loc.T("STAY"), new Color(0.25f, 0.6f, 0.4f));
+            DrawButton(LeaveRect, Loc.T("LEAVE"), new Color(0.78f, 0.3f, 0.3f));
         }
 
         private static void DrawButton(Rect r, string label, Color color)

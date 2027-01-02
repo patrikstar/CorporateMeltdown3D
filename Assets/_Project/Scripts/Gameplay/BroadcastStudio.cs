@@ -180,7 +180,7 @@ namespace CorporateMeltdown.Gameplay
             if (sp.z <= 0f) return;
 
             int seconds = Mathf.CeilToInt(SecondsLeft);
-            string text = (live ? "ON AIR  0:" : "Live in 0:") + seconds.ToString("00");
+            string text = Loc.F(live ? "ON AIR  0:{0}" : "Live in 0:{0}", seconds.ToString("00"));
             int size = Mathf.RoundToInt(Screen.height * 0.022f);
             float w = UiKit.Measure(text, size).x + size * 1.6f;
             float h = size * 1.8f;

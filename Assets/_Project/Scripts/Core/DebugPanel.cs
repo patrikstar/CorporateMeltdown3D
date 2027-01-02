@@ -18,6 +18,7 @@ namespace CorporateMeltdown.Core
             public Func<bool> get;        // null у разовых действий
             public Action<bool> set;
             public Action run;
+            public Func<string> value;    // что показать на кнопке действия вместо RUN
             public Func<bool> available;  // null: доступно всегда
             public bool Available => available == null || available();
         }
@@ -59,6 +60,7 @@ namespace CorporateMeltdown.Core
             Toggle("Guards can't catch me", () => DebugOptions.NoCatching, v => DebugOptions.NoCatching = v);
             Action("Drop stock to the goal", DropStock, () => StockTicker.Instance != null && !StockTicker.Instance.GoalReached
                 && (GameManager.Instance == null || GameManager.Instance.IsPlaying));
+            Action("Language", NextLanguage, null, () => Loc.CodeOf(Loc.Current).ToUpperInvariant());
         }
 
         private void OnEnable()
@@ -76,9 +78,14 @@ namespace CorporateMeltdown.Core
             rows.Add(new Row { label = label, get = get, set = set });
         }
 
-        private void Action(string label, Action run, Func<bool> available = null)
+        private void Action(string label, Action run, Func<bool> available = null, Func<string> value = null)
         {
-            rows.Add(new Row { label = label, run = run, available = available });
+            rows.Add(new Row { label = label, run = run, available = available, value = value });
+        }
+
+        private static void NextLanguage()
+        {
+            Loc.Current = Loc.All[((int)Loc.Current + 1) % Loc.All.Length];
         }
 
         private static void DropStock()
@@ -274,7 +281,7 @@ namespace CorporateMeltdown.Core
             bool on = isToggle && row.get();
             Color fill = !isToggle ? new Color(0.3f, 0.45f, 0.6f, alpha) : on ? new Color(0.2f, 0.65f, 0.35f) : new Color(0.3f, 0.32f, 0.38f);
             UiKit.Panel(button, fill, button.height * 0.5f);
-            UiKit.Text(button, !isToggle ? "RUN" : on ? "ON" : "OFF", Mathf.RoundToInt(u * 0.032f), new Color(1f, 1f, 1f, alpha));
+            UiKit.Text(button, row.value != null ? row.value() : !isToggle ? "RUN" : on ? "ON" : "OFF", Mathf.RoundToInt(u * 0.032f), new Color(1f, 1f, 1f, alpha));
         }
     }
 }

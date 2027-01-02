@@ -13,6 +13,13 @@ namespace CorporateMeltdown.Core
         private static Texture2D upTex;
         private static Texture2D downTex;
         private static GUIStyle textStyle;
+        private static Font gameFont;
+
+        /// <summary>Шрифт всего интерфейса. Лежит в проекте, чтобы кириллица и польские буквы были на любом телефоне.</summary>
+        public static Font GameFont
+        {
+            get { if (gameFont == null) gameFont = Resources.Load<Font>("LiberationSans-Regular"); return gameFont; }
+        }
 
         /// <summary>Линия между двумя точками экрана (координаты OnGUI).</summary>
         public static void Line(Vector2 a, Vector2 b, float thickness, Color color)
@@ -64,6 +71,7 @@ namespace CorporateMeltdown.Core
         private static GUIStyle Style(int fontSize, TextAnchor anchor, bool bold, bool wrap)
         {
             if (textStyle == null) textStyle = new GUIStyle(GUI.skin.label);
+            textStyle.font = GameFont;
             textStyle.fontSize = fontSize;
             textStyle.alignment = anchor;
             textStyle.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
@@ -101,10 +109,41 @@ namespace CorporateMeltdown.Core
             return h;
         }
 
+        private const float MinFit = 0.6f; // мельче этой доли исходного размера текст не печатаем
+
+        private static readonly System.Collections.Generic.Dictionary<(string, int, bool, bool, int, int), int> fitCache =
+            new System.Collections.Generic.Dictionary<(string, int, bool, bool, int, int), int>();
+
+        /// <summary>
+        /// Размер шрифта, при котором перевод помещается в рамку. Раскладка подобрана под английский текст,
+        /// поэтому его не трогаем, а более длинные переводы печатаем мельче.
+        /// </summary>
+        private static int FitTranslation(string text, int fontSize, Rect r, bool bold, bool wrap)
+        {
+            if (Loc.Current == Language.English || string.IsNullOrEmpty(text)) return fontSize;
+
+            var key = (text, fontSize, bold, wrap, Mathf.RoundToInt(r.width), Mathf.RoundToInt(r.height));
+            if (fitCache.TryGetValue(key, out int cached)) return cached;
+
+            int min = Mathf.Max(8, Mathf.CeilToInt(fontSize * MinFit));
+            int size = fontSize;
+            while (size > min && !Fits(text, size, r, bold, wrap)) size--;
+
+            if (fitCache.Count > 512) fitCache.Clear();
+            fitCache[key] = size;
+            return size;
+        }
+
+        private static bool Fits(string text, int size, Rect r, bool bold, bool wrap)
+        {
+            return wrap ? MeasureHeight(text, size, r.width, bold) <= r.height + 1f : Measure(text, size, bold).x <= r.width + 1f;
+        }
+
         /// <summary>Текст с мягкой тенью. color задаёт цвет и прозрачность.</summary>
         public static void Text(Rect r, string text, int fontSize, Color color, TextAnchor anchor = TextAnchor.MiddleCenter,
             bool bold = true, bool wrap = false, bool shadow = true)
         {
+            fontSize = FitTranslation(text, fontSize, r, bold, wrap);
             GUIStyle st = Style(fontSize, anchor, bold, wrap);
             Color previous = GUI.color;
 

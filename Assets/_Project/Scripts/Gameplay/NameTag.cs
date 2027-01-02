@@ -53,13 +53,14 @@ namespace CorporateMeltdown.Gameplay
             if (sp.z <= 0f) return;
 
             int fontSize = Mathf.Max(8, Mathf.RoundToInt(Screen.height * 0.0125f));
-            Vector2 size = UiKit.Measure(label, fontSize, false);
+            string text = Loc.T(label);
+            Vector2 size = UiKit.Measure(text, fontSize, false);
             float w = size.x + fontSize * 1.1f;
             float h = fontSize * 1.6f;
             var rect = new Rect(sp.x - w * 0.5f, Screen.height - sp.y - h, w, h);
 
             UiKit.Panel(rect, new Color(0.06f, 0.07f, 0.1f, 0.6f * alpha), h * 0.5f);
-            UiKit.Text(rect, label, fontSize, new Color(1f, 1f, 1f, alpha), TextAnchor.MiddleCenter, false, false, false);
+            UiKit.Text(rect, text, fontSize, new Color(1f, 1f, 1f, alpha), TextAnchor.MiddleCenter, false, false, false);
         }
     }
 }

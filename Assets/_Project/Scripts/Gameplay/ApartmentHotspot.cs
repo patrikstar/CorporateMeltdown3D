@@ -48,7 +48,7 @@ namespace CorporateMeltdown.Gameplay
         {
             if (Progress.FlashDrives >= Progress.MaxFlashDrives)
             {
-                ApartmentHud.Toast("The drive case is full (" + Progress.MaxFlashDrives + "). Use one at work first.");
+                ApartmentHud.Toast(Loc.F("The drive case is full ({0}). Use one at work first.", Progress.MaxFlashDrives));
                 return;
             }
 

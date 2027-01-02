@@ -161,12 +161,12 @@ namespace CorporateMeltdown.Core
             Rect cr = ClockRect;
             Color accent = night ? new Color(0.6f, 0.7f, 1f) : new Color(1f, 0.85f, 0.4f);
             UiKit.PanelOutlined(cr, new Color(0.07f, 0.08f, 0.12f, 0.9f), new Color(accent.r, accent.g, accent.b, 0.7f), 2f, cr.height * 0.4f);
-            UiKit.Text(cr, "Day " + clock.Day + "   " + GameClock.Format(clock.MinuteOfDay) + (night ? "   NIGHT" : ""), Mathf.RoundToInt(H * 0.034f), accent);
+            UiKit.Text(cr, Loc.F("Day {0}", clock.Day) + "   " + GameClock.Format(clock.MinuteOfDay) + (night ? "   " + Loc.T("NIGHT") : ""), Mathf.RoundToInt(H * 0.034f), accent);
 
             // Кнопка NEWS с бейджем.
             Rect tr = ToggleRect;
             UiKit.PanelOutlined(tr, new Color(0.12f, 0.14f, 0.2f, 0.92f), new Color(1f, 1f, 1f, 0.25f), 2f, tr.height * 0.4f);
-            UiKit.Text(tr, open ? "NEWS  ▲" : "NEWS  ▼", Mathf.RoundToInt(H * 0.03f), Color.white);
+            UiKit.Text(tr, Loc.T("NEWS") + (open ? "  ▲" : "  ▼"), Mathf.RoundToInt(H * 0.03f), Color.white);
             if (!open && unread > 0)
             {
                 float b = tr.height * 0.7f;
@@ -180,7 +180,7 @@ namespace CorporateMeltdown.Core
             {
                 Rect sr = SkipRect;
                 UiKit.PanelOutlined(sr, new Color(0.18f, 0.25f, 0.5f, 0.95f), new Color(0.7f, 0.8f, 1f, 0.6f), 2f, sr.height * 0.4f);
-                UiKit.Text(sr, "SKIP TO MORNING", Mathf.RoundToInt(H * 0.026f), Color.white);
+                UiKit.Text(sr, Loc.T("SKIP TO MORNING"), Mathf.RoundToInt(H * 0.026f), Color.white);
             }
 
             if (open) DrawPanel(director, clock);
@@ -228,7 +228,7 @@ namespace CorporateMeltdown.Core
                 Color c = live ? new Color(1f, 0.7f, 0.35f) : new Color(0.7f, 0.85f, 1f);
                 UiKit.PanelOutlined(card, new Color(0.12f, 0.12f, 0.18f, 0.95f), new Color(c.r, c.g, c.b, 0.7f), 2f, fs * 0.5f);
 
-                string head = live ? "NOW: " + ev.Title + "  x" + ev.multiplier.ToString("0.#") : "NEXT " + GameClock.Format(ev.start) + ": " + ev.Title;
+                string head = live ? Loc.F("NOW: {0}  x{1}", ev.Title, ev.multiplier.ToString("0.#")) : Loc.F("NEXT {0}: {1}", GameClock.Format(ev.start), ev.Title);
                 UiKit.Text(new Rect(card.x + pad * 0.6f, card.y + fs * 0.2f, card.width - pad * 1.2f, fs * 1.5f), head, fs, c, TextAnchor.MiddleLeft);
 
                 // Полоска: идёт событие (до конца) или обратный отсчёт до начала.
@@ -237,7 +237,8 @@ namespace CorporateMeltdown.Core
                 UiKit.Panel(bar, new Color(1f, 1f, 1f, 0.12f), bar.height * 0.5f);
                 UiKit.Panel(new Rect(bar.x, bar.y, bar.width * frac, bar.height), c, bar.height * 0.5f);
 
-                string sub = live ? "Ends " + GameClock.Format(ev.end) : (clock.Absolute >= ev.prepStart && ev.template.leadMinutes > 0f ? "Prep window open: x" + ev.multiplier.ToString("0.#") + " for key pranks" : "Bonus x" + ev.multiplier.ToString("0.#"));
+                string sub = live ? Loc.F("Ends {0}", GameClock.Format(ev.end))
+                    : Loc.F(clock.Absolute >= ev.prepStart && ev.template.leadMinutes > 0f ? "Prep window open: x{0} for key pranks" : "Bonus x{0}", ev.multiplier.ToString("0.#"));
                 UiKit.Text(new Rect(card.x + pad * 0.6f, card.y + fs * 2.6f, card.width - pad * 1.2f, fs * 1f), sub, Mathf.RoundToInt(fs * 0.85f), new Color(0.8f, 0.83f, 0.9f), TextAnchor.MiddleLeft, false);
                 y += h + pad * 0.7f;
             }
@@ -247,7 +248,7 @@ namespace CorporateMeltdown.Core
             for (int i = 0; i < feed.Count; i++)
             {
                 NewsDirector.FeedItem item = feed[i];
-                string head = "D" + item.day + " " + GameClock.Format(item.minuteOfDay) + "  ";
+                string head = Loc.F("D{0}", item.day) + " " + GameClock.Format(item.minuteOfDay) + "  ";
                 string text = head + item.text;
                 float th = UiKit.MeasureHeight(text, fs, w, false);
                 if (y + th > p.yMax - pad) break;

@@ -134,7 +134,7 @@ namespace CorporateMeltdown.Core
             int fontSize = Mathf.RoundToInt(H * 0.026f);
 
             UiKit.PanelOutlined(f, new Color(0.34f, 0.2f, 0.16f, 0.92f), new Color(1f, 1f, 1f, 0.18f), 2f, f.height * 0.4f);
-            UiKit.Text(new Rect(f.x + f.height * 0.45f, f.y, f.width - f.height, f.height), "PRANKS", fontSize, Color.white, TextAnchor.MiddleLeft);
+            UiKit.Text(new Rect(f.x + f.height * 0.45f, f.y, f.width - f.height, f.height), Loc.T("PRANKS"), fontSize, Color.white, TextAnchor.MiddleLeft);
             UiKit.Arrow(new Rect(f.xMax - f.height * 0.85f, f.y + f.height * 0.25f, f.height * 0.5f, f.height * 0.5f), !open, new Color(1f, 1f, 1f, 0.8f));
 
             if (!open) return;
@@ -151,7 +151,7 @@ namespace CorporateMeltdown.Core
                 UiKit.PanelOutlined(r, isShown ? new Color(0.2f, 0.22f, 0.32f, 0.96f) : new Color(0.09f, 0.1f, 0.15f, 0.93f),
                     isShown ? new Color(accent.r, accent.g, accent.b, 0.8f) : new Color(1f, 1f, 1f, 0.1f), 2f, r.height * 0.35f);
                 UiKit.Panel(new Rect(r.x + r.height * 0.28f, r.y + r.height * 0.25f, r.height * 0.12f, r.height * 0.5f), accent, r.height * 0.06f);
-                UiKit.Text(new Rect(r.x + r.height * 0.6f, r.y, r.width - r.height * 1.8f, r.height), pranks[i].title,
+                UiKit.Text(new Rect(r.x + r.height * 0.6f, r.y, r.width - r.height * 1.8f, r.height), Loc.T(pranks[i].title),
                     fontSize, Color.white, TextAnchor.MiddleLeft);
                 DrawCheckBox(new Rect(r.xMax - r.height * 0.85f, r.y + r.height * 0.22f, r.height * 0.56f, r.height * 0.56f),
                     Progress.IsPrankDone(pranks[i].id));
@@ -159,7 +159,7 @@ namespace CorporateMeltdown.Core
 
             Rect hint = HintRect;
             UiKit.PanelOutlined(hint, new Color(0.07f, 0.08f, 0.12f, 0.95f), new Color(1f, 1f, 1f, 0.12f), 2f, H * 0.02f);
-            string text = shown >= 0 ? pranks[shown].hint : "Tap a prank (or hover it) to see how to pull it off.";
+            string text = Loc.T(shown >= 0 ? pranks[shown].hint : "Tap a prank (or hover it) to see how to pull it off.");
             Color tc = shown >= 0 ? new Color(1f, 0.92f, 0.6f) : new Color(0.65f, 0.68f, 0.75f);
             UiKit.Text(new Rect(hint.x + 12f, hint.y + 8f, hint.width - 24f, hint.height - 16f), text,
                 Mathf.RoundToInt(H * 0.0235f), tc, TextAnchor.UpperLeft, false, true, false);

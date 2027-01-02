@@ -200,12 +200,12 @@ namespace CorporateMeltdown.Core
 
             Rect card = Card;
             UiKit.PanelOutlined(card, new Color(0.08f, 0.1f, 0.14f, 0.98f), new Color(0.5f, 0.8f, 1f, 0.5f), 3f, H * 0.03f);
-            UiKit.Text(new Rect(card.x + H * 0.03f, card.y + H * 0.015f, card.width * 0.7f, H * 0.08f), "OFFICE PLAN: " + title.ToUpperInvariant(),
+            UiKit.Text(new Rect(card.x + H * 0.03f, card.y + H * 0.015f, card.width * 0.7f, H * 0.08f), Loc.F("OFFICE PLAN: {0}", Loc.T(title).ToUpperInvariant()),
                 Mathf.RoundToInt(H * 0.045f), new Color(0.6f, 0.85f, 1f), TextAnchor.MiddleLeft);
 
             Rect close = CloseRect;
             UiKit.PanelOutlined(close, new Color(0.3f, 0.34f, 0.45f), new Color(1f, 1f, 1f, 0.25f), 2f, close.height * 0.3f);
-            UiKit.Text(close, "CLOSE", Mathf.RoundToInt(H * 0.03f), Color.white);
+            UiKit.Text(close, Loc.T("CLOSE"), Mathf.RoundToInt(H * 0.03f), Color.white);
 
             DrawMap();
             DrawSide();
@@ -251,10 +251,11 @@ namespace CorporateMeltdown.Core
                 Vector2 a = t.ToScreen(new Vector2(r.center.x - r.size.x * 0.5f, r.center.y + r.size.y * 0.5f));
                 Vector2 b = t.ToScreen(new Vector2(r.center.x + r.size.x * 0.5f, r.center.y - r.size.y * 0.5f));
                 int fs = Mathf.Clamp(Mathf.RoundToInt(Mathf.Min((b.x - a.x) * 0.11f, H * 0.026f)), 12, 40);
-                float w = UiKit.Measure(r.name, fs).x;
+                string name = Loc.T(r.name);
+                float w = UiKit.Measure(name, fs).x;
                 var label = new Rect((a.x + b.x - w) * 0.5f, a.y + 4f, w, fs * 1.6f);
                 if (CoveredByMarker(label, t, size)) label.y = b.y - label.height - 4f;
-                UiKit.Text(label, r.name, fs, new Color(1f, 1f, 1f, 0.85f));
+                UiKit.Text(label, name, fs, new Color(1f, 1f, 1f, 0.85f));
             }
 
             // Значки.
@@ -299,9 +300,10 @@ namespace CorporateMeltdown.Core
 
                 // Длинная подпись в узкой колонке печатается мельче, чтобы не залезть на соседнюю.
                 float room = r.width - r.height * 1.1f;
-                float width = UiKit.Measure(m.label, fs).x;
+                string label = Loc.T(m.label);
+                float width = UiKit.Measure(label, fs).x;
                 int labelSize = width > room ? Mathf.FloorToInt(fs * room / width) : fs;
-                UiKit.Text(new Rect(r.x + r.height * 1.05f, r.y, room, r.height), m.label, labelSize, Color.white, TextAnchor.MiddleLeft);
+                UiKit.Text(new Rect(r.x + r.height * 1.05f, r.y, room, r.height), label, labelSize, Color.white, TextAnchor.MiddleLeft);
             }
 
             float y = RowRect(Mathf.Max(0, plan.markers.Count - 1)).yMax + H * 0.015f;
@@ -313,7 +315,7 @@ namespace CorporateMeltdown.Core
             float noteSpace = side.yMax - plan.routes.Count * legendRow - legendGap - y;
             var note = new Rect(side.x, y, side.width, Mathf.Min(H * 0.2f, noteSpace));
             UiKit.PanelOutlined(note, new Color(0.07f, 0.08f, 0.12f, 0.95f), new Color(1f, 1f, 1f, 0.12f), 2f, H * 0.02f);
-            string text = selected >= 0 ? plan.markers[selected].note : "Tap an item on the plan or in the list to read about it.";
+            string text = Loc.T(selected >= 0 ? plan.markers[selected].note : "Tap an item on the plan or in the list to read about it.");
             Color tc = selected >= 0 ? new Color(1f, 0.92f, 0.6f) : new Color(0.65f, 0.68f, 0.75f);
             UiKit.Text(new Rect(note.x + 12f, note.y + 8f, note.width - 24f, note.height - 16f), text, Mathf.RoundToInt(H * 0.0235f),
                 tc, TextAnchor.UpperLeft, false, true, false);
@@ -323,7 +325,7 @@ namespace CorporateMeltdown.Core
             foreach (PlanRoute route in plan.routes)
             {
                 UiKit.Panel(new Rect(side.x, ly + H * 0.012f, H * 0.05f, 4f), route.color, 2f);
-                UiKit.Text(new Rect(side.x + H * 0.065f, ly - H * 0.005f, side.width - H * 0.065f, H * 0.04f), route.label,
+                UiKit.Text(new Rect(side.x + H * 0.065f, ly - H * 0.005f, side.width - H * 0.065f, H * 0.04f), Loc.T(route.label),
                     Mathf.RoundToInt(H * 0.022f), new Color(0.82f, 0.85f, 0.92f), TextAnchor.MiddleLeft, false);
                 ly += legendRow;
             }

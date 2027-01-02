@@ -64,7 +64,7 @@ namespace CorporateMeltdown.Gameplay
             }
             if (Time.time < nextUse)
             {
-                PlayerController.Notify("Too soon for another email: " + Mathf.CeilToInt(nextUse - Time.time) + " s");
+                PlayerController.Notify(Loc.F("Too soon for another email: {0} s", Mathf.CeilToInt(nextUse - Time.time)));
                 return false;
             }
             return true;
@@ -127,7 +127,7 @@ namespace CorporateMeltdown.Gameplay
         private static void Post(string text)
         {
             if (NewsDirector.Instance != null)
-                NewsDirector.Instance.Post("New email from the boss: " + text, new Color(0.65f, 0.95f, 1f), true);
+                NewsDirector.Instance.Post(Loc.F("New email from the boss: {0}", Loc.T(text)), new Color(0.65f, 0.95f, 1f), true);
         }
 
         private static void Score(float delta, string label)

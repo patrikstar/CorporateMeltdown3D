@@ -145,7 +145,7 @@ namespace CorporateMeltdown.Gameplay
         /// <summary>Короткое сообщение игроку посреди экрана (например, «Кто-то сидит за этим компьютером»).</summary>
         public static void Notify(string text)
         {
-            notice = text;
+            notice = Loc.T(text);
             noticeUntil = Time.unscaledTime + 2.4f;
         }
 
@@ -171,9 +171,9 @@ namespace CorporateMeltdown.Gameplay
 
             float H = Screen.height;
             int fs = Mathf.RoundToInt(H * 0.03f);
-            string text = NpcController.All.Count > 0
+            string text = Loc.T(NpcController.All.Count > 0
                 ? "Sitting: hidden from anyone behind you. Tap the floor to stand up."
-                : "Tap the floor to stand up.";
+                : "Tap the floor to stand up.");
             Vector2 size = UiKit.Measure(text, fs);
             float w = size.x + fs * 1.4f;
             float h = fs * 1.7f;

@@ -21,7 +21,7 @@ namespace CorporateMeltdown.Gameplay
         private DriveableVehicle vehicle;
 
         public int Count => carts.Count;
-        public string ButtonText => carts.Count == 0 ? null : "UNHOOK x" + carts.Count;
+        public string ButtonText => carts.Count == 0 ? null : Loc.F("UNHOOK x{0}", carts.Count);
         public float SpeedFactor => 1f - CartDrag * carts.Count;
         public Vector2 Front => Vector2.zero;
 

@@ -91,7 +91,7 @@ namespace CorporateMeltdown.Core
 
             if (clock == null) return;
             GenerateDay();
-            Add("Welcome to work! Check the news for today's schedule.", new Color(0.8f, 0.85f, 0.95f), false);
+            Add(Loc.T("Welcome to work! Check the news for today's schedule."), new Color(0.8f, 0.85f, 0.95f), false);
             nextFlavor = clock.Absolute + UnityEngine.Random.Range(30f, 60f);
         }
 
@@ -138,7 +138,7 @@ namespace CorporateMeltdown.Core
 
             delta *= best;
             label = (string.IsNullOrEmpty(label) ? "" : label + " ") + "x" + best.ToString("0.#");
-            Add((bestBoosted ? "Perfect timing! " : "") + "Prank during \"" + bestEvent.Title + "\": stock damage x" + best.ToString("0.#") + "!",
+            Add((bestBoosted ? Loc.T("Perfect timing!") + " " : "") + Loc.F("Prank during \"{0}\": stock damage x{1}!", bestEvent.Title, best.ToString("0.#")),
                 new Color(0.5f, 1f, 0.6f), true);
         }
 
@@ -220,15 +220,15 @@ namespace CorporateMeltdown.Core
                 if (!ev.announced && t >= ev.announceAt)
                 {
                     ev.announced = true;
-                    string text = at + " - " + ev.Title + ". " + ev.template.description;
-                    if (ev.template.boosted.Length > 0) text += " Stock damage x" + ev.multiplier.ToString("0.#") + ". Hint: " + ev.template.boostedHint + ".";
+                    string text = at + " - " + ev.Title + ". " + Loc.T(ev.template.description);
+                    if (ev.template.boosted.Length > 0) text += " " + Loc.F("Stock damage x{0}. Hint: {1}.", ev.multiplier.ToString("0.#"), Loc.T(ev.template.boostedHint));
                     Add(text, new Color(1f, 0.85f, 0.4f), ev.Important);
                 }
 
                 if (ev.template.leadMinutes > 0f && !ev.prepAnnounced && t >= ev.prepStart && t < ev.start)
                 {
                     ev.prepAnnounced = true;
-                    Add("Prep window for \"" + ev.Title + "\" is open: " + ev.template.boostedHint + " for x" + ev.multiplier.ToString("0.#") + ".",
+                    Add(Loc.F("Prep window for \"{0}\" is open: {1} for x{2}.", ev.Title, Loc.T(ev.template.boostedHint), ev.multiplier.ToString("0.#")),
                         new Color(0.7f, 0.9f, 1f), false);
                 }
 
@@ -241,13 +241,13 @@ namespace CorporateMeltdown.Core
                 if (!ev.reminded && t >= ev.start - 10f && t < ev.start)
                 {
                     ev.reminded = true;
-                    Add(ev.Title + " starts in 10 minutes.", new Color(0.85f, 0.9f, 1f), false);
+                    Add(Loc.F("{0} starts in 10 minutes.", ev.Title), new Color(0.85f, 0.9f, 1f), false);
                 }
 
                 if (!ev.started && t >= ev.start)
                 {
                     ev.started = true;
-                    Add(ev.Title + " is on! Stock damage x" + ev.multiplier.ToString("0.#") + " until " + GameClock.Format(ev.end) + ".",
+                    Add(Loc.F("{0} is on! Stock damage x{1} until {2}.", ev.Title, ev.multiplier.ToString("0.#"), GameClock.Format(ev.end)),
                         new Color(1f, 0.7f, 0.35f), true);
                 }
 
@@ -255,7 +255,7 @@ namespace CorporateMeltdown.Core
                 {
                     ev.ended = true;
                     EndGathering();
-                    Add(ev.Title + " is over.", new Color(0.75f, 0.78f, 0.85f), false);
+                    Add(Loc.F("{0} is over.", ev.Title), new Color(0.75f, 0.78f, 0.85f), false);
                 }
             }
 
@@ -264,7 +264,7 @@ namespace CorporateMeltdown.Core
             if (t >= nextFlavor)
             {
                 nextFlavor = t + UnityEngine.Random.Range(50f, 90f);
-                Add(NewsLibrary.Flavor[UnityEngine.Random.Range(0, NewsLibrary.Flavor.Length)], new Color(0.78f, 0.82f, 0.9f), false);
+                Add(Loc.T(NewsLibrary.Flavor[UnityEngine.Random.Range(0, NewsLibrary.Flavor.Length)]), new Color(0.78f, 0.82f, 0.9f), false);
             }
         }
 
@@ -356,7 +356,7 @@ namespace CorporateMeltdown.Core
 
         private void OnNightFell()
         {
-            Add("Working day is over. Staff go home, and security starts its night patrol.", new Color(0.6f, 0.7f, 1f), true);
+            Add(Loc.T("Working day is over. Staff go home, and security starts its night patrol."), new Color(0.6f, 0.7f, 1f), true);
             foreach (NewsEvent ev in today) ev.ended = true;
             EndGathering();
 
@@ -377,7 +377,7 @@ namespace CorporateMeltdown.Core
         private void OnMorning()
         {
             GenerateDay();
-            Add("Good morning! Day " + clock.Day + " begins. " + today.Count + " event(s) planned today.", new Color(1f, 0.9f, 0.55f), true);
+            Add(Loc.F("Good morning! Day {0} begins. {1} event(s) planned today.", clock.Day, today.Count), new Color(1f, 0.9f, 0.55f), true);
             nextFlavor = clock.Absolute + UnityEngine.Random.Range(30f, 60f);
 
             foreach (NpcController n in Roster())

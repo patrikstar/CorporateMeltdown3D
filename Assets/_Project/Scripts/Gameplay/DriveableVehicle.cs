@@ -395,9 +395,9 @@ namespace CorporateMeltdown.Gameplay
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
             float H = Screen.height;
-            DrawButton(ButtonRect(0), "GET OFF", new Color(0.72f, 0.3f, 0.25f, 0.92f));
+            DrawButton(ButtonRect(0), Loc.T("GET OFF"), new Color(0.72f, 0.3f, 0.25f, 0.92f));
             IVehicleTool tool = ActiveTool();
-            if (tool != null) DrawButton(ButtonRect(1), tool.ButtonText, new Color(0.85f, 0.55f, 0.15f, 0.92f));
+            if (tool != null) DrawButton(ButtonRect(1), Loc.T(tool.ButtonText), new Color(0.85f, 0.55f, 0.15f, 0.92f));
 
             if (GameInput.StickHeld)
             {
@@ -410,7 +410,7 @@ namespace CorporateMeltdown.Gameplay
             }
             else if (Time.time < mountedAt + 6f)
             {
-                const string hint = "Drag anywhere to drive. Drag straight back to reverse.";
+                string hint = Loc.T("Drag anywhere to drive. Drag straight back to reverse.");
                 int size = Mathf.RoundToInt(H * 0.03f);
                 float w = UiKit.Measure(hint, size).x + size * 1.4f;
                 var pill = new Rect((Screen.width - w) * 0.5f, H * 0.74f, w, size * 1.7f);

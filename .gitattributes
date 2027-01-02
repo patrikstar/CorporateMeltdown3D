@@ -151,6 +151,8 @@ Packages/packages-lock.json linguist-generated
 # Fonts
 *.otf                   lfs
 *.ttf                   lfs
+# Small enough for plain git
+Assets/_Project/Resources/LiberationSans-Regular.ttf -filter -diff -merge -text
 
 # Executable/Installer
 *.apk                   lfs

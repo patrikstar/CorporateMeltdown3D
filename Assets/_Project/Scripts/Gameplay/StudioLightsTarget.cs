@@ -42,7 +42,7 @@ namespace CorporateMeltdown.Gameplay
             if (studio == null) return false;
             if (Time.time < usedAt + cooldown)
             {
-                PlayerController.Notify("The lights are cooling down: " + Mathf.CeilToInt(usedAt + cooldown - Time.time) + " s");
+                PlayerController.Notify(Loc.F("The lights are cooling down: {0} s", Mathf.CeilToInt(usedAt + cooldown - Time.time)));
                 return false;
             }
             usedAt = Time.time;

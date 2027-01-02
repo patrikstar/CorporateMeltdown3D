@@ -32,7 +32,8 @@ namespace CorporateMeltdown.Core
         public float multiplier;
         public bool announced, prepAnnounced, reminded, started, ended, gathered;
 
-        public string Title => template.title;
+        /// <summary>Название на текущем языке.</summary>
+        public string Title => Loc.T(template.title);
         public bool Important => multiplier >= 3f;
     }
 

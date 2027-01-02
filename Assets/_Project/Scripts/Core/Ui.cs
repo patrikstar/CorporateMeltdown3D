@@ -78,6 +78,7 @@ namespace CorporateMeltdown.Core
         {
             var l = new Label { pickingMode = PickingMode.Ignore };
             Place(l, x, y, w, h);
+            l.style.unityFontDefinition = FontDefinition.FromFont(UiKit.GameFont);
             l.style.fontSize = size;
             l.style.color = color;
             l.style.unityTextAlign = anchor;
