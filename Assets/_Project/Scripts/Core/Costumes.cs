@@ -3,12 +3,14 @@ using UnityEngine;
 
 namespace CorporateMeltdown.Core
 {
-    /// <summary>Описание костюма. Только внешний вид: цвета одежды и аксессуары.</summary>
+    /// <summary>Описание костюма: внешний вид и роль, которую он даёт (см. Disguise).</summary>
     public struct CostumeDef
     {
         public string id, title, hint;
         public Color shirt, pants, hair, accent;
         public bool cap, tie, glasses, wig;
+        public string company;         // id компании, где в нём свои: открывается вместе с её уровнем (или пусто)
+        public Standing standing;      // роль костюма без своей компании
         public string unlockCompany;   // id компании, за прохождение которой открывается (или пусто)
         public int unlockCount;        // либо число пройденных компаний
     }
@@ -28,52 +30,52 @@ namespace CorporateMeltdown.Core
             },
             new CostumeDef
             {
-                id = "janitor", title = "Janitor", hint = "Nobody looks at the cleaner.",
+                id = "janitor", title = "Janitor", hint = "Nobody looks at the cleaner. Anywhere.",
                 shirt = new Color(0.32f, 0.5f, 0.62f), pants = new Color(0.28f, 0.42f, 0.54f),
                 hair = new Color(0.12f, 0.10f, 0.09f), accent = new Color(0.95f, 0.78f, 0.2f), cap = true,
-                unlockCompany = "garage"
+                standing = Standing.Invisible, unlockCompany = "garage"
             },
             new CostumeDef
             {
                 id = "hacker", title = "IT Guy", hint = "Hoodie, glasses, zero social skills.",
                 shirt = new Color(0.16f, 0.16f, 0.2f), pants = new Color(0.2f, 0.22f, 0.3f),
                 hair = new Color(0.85f, 0.70f, 0.30f), accent = new Color(0.2f, 0.9f, 0.4f), glasses = true,
-                unlockCompany = "acme"
+                company = "garage"
             },
             new CostumeDef
             {
                 id = "loader", title = "Loader", hint = "Hi-vis shirt and a hard hat.",
                 shirt = new Color(1f, 0.55f, 0.1f), pants = new Color(0.24f, 0.28f, 0.36f),
                 hair = new Color(0.30f, 0.20f, 0.12f), accent = new Color(1f, 0.85f, 0.15f), cap = true,
-                unlockCompany = "warehouse"
+                company = "warehouse"
             },
             new CostumeDef
             {
                 id = "anchor", title = "TV Anchor", hint = "Navy suit, perfect hair, zero facts.",
                 shirt = new Color(0.13f, 0.2f, 0.42f), pants = new Color(0.1f, 0.14f, 0.28f),
                 hair = new Color(0.55f, 0.25f, 0.12f), accent = new Color(1f, 0.45f, 0.15f), tie = true,
-                unlockCompany = "tvstudio"
+                company = "tvstudio"
             },
             new CostumeDef
             {
-                id = "pilot", title = "Pilot", hint = "White shirt, captain's cap. Everyone trusts the cap.",
+                id = "pilot", title = "Pilot", hint = "Everyone trusts the captain's cap.",
                 shirt = new Color(0.95f, 0.96f, 0.98f), pants = new Color(0.1f, 0.13f, 0.26f),
                 hair = new Color(0.30f, 0.20f, 0.12f), accent = new Color(0.12f, 0.16f, 0.34f), cap = true, tie = true,
-                unlockCompany = "airport"
+                company = "airport"
             },
             new CostumeDef
             {
-                id = "executive", title = "Executive", hint = "White shirt, red tie. Looks like he belongs here.",
+                id = "executive", title = "Executive", hint = "Red tie. Must be from head office.",
                 shirt = new Color(0.93f, 0.93f, 0.96f), pants = new Color(0.12f, 0.12f, 0.16f),
                 hair = new Color(0.12f, 0.10f, 0.09f), accent = new Color(0.78f, 0.1f, 0.15f), tie = true,
-                unlockCount = 2
+                company = "acme"
             },
             new CostumeDef
             {
                 id = "clown", title = "Party Clown", hint = "Bright wig. Maximum chaos.",
                 shirt = new Color(1f, 0.85f, 0.2f), pants = new Color(0.85f, 0.2f, 0.3f),
                 hair = new Color(0.25f, 0.85f, 0.5f), accent = new Color(0.9f, 0.2f, 0.2f), wig = true,
-                unlockCount = 2
+                standing = Standing.Spectacle, unlockCount = 2
             }
         };
 
@@ -114,6 +116,11 @@ namespace CorporateMeltdown.Core
         public static bool IsUnlocked(int index)
         {
             CostumeDef d = All[index];
+            if (!string.IsNullOrEmpty(d.company))
+            {
+                CompanyDefinition c = FindCompany(d.company);
+                return c != null && (CompanyDatabase.Instance.IsUnlocked(c) || Progress.IsCompanyDone(c.id));
+            }
             if (!string.IsNullOrEmpty(d.unlockCompany)) return Progress.IsCompanyDone(d.unlockCompany);
             if (d.unlockCount > 0) return CompaniesDone >= d.unlockCount;
             return true;
@@ -122,16 +129,49 @@ namespace CorporateMeltdown.Core
         public static string UnlockText(int index)
         {
             CostumeDef d = All[index];
+            if (!string.IsNullOrEmpty(d.company))
+            {
+                CompanyDefinition c = FindCompany(d.company);
+                return c != null ? "Opens with " + c.displayName : "Opens with its company";
+            }
             if (!string.IsNullOrEmpty(d.unlockCompany))
             {
-                CompanyDatabase db = CompanyDatabase.Instance;
-                if (db != null)
-                    foreach (CompanyDefinition c in db.companies)
-                        if (c != null && c.id == d.unlockCompany) return "Beat " + c.displayName;
-                return "Beat a company";
+                CompanyDefinition c = FindCompany(d.unlockCompany);
+                return c != null ? "Beat " + c.displayName : "Beat a company";
             }
             if (d.unlockCount > 0) return "Beat " + d.unlockCount + " companies";
             return "";
+        }
+
+        private static CompanyDefinition FindCompany(string id)
+        {
+            CompanyDatabase db = CompanyDatabase.Instance;
+            if (db == null) return null;
+            foreach (CompanyDefinition c in db.companies)
+                if (c != null && c.id == id) return c;
+            return null;
+        }
+
+        /// <summary>Костюм, в котором в этой компании свои, или -1.</summary>
+        public static int ForCompany(CompanyDefinition company)
+        {
+            if (company == null) return -1;
+            for (int i = 0; i < All.Length; i++)
+                if (All[i].company == company.id) return i;
+            return -1;
+        }
+
+        /// <summary>Открыт, но игрок ещё не видел его в гардеробе.</summary>
+        public static bool IsNew(int index)
+        {
+            return index > 0 && IsUnlocked(index) && PlayerPrefs.GetInt("costume_seen_" + All[index].id, 0) == 0;
+        }
+
+        public static void MarkAllSeen()
+        {
+            for (int i = 0; i < All.Length; i++)
+                if (IsNew(i)) PlayerPrefs.SetInt("costume_seen_" + All[i].id, 1);
+            PlayerPrefs.Save();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

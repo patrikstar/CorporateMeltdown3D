@@ -14,6 +14,10 @@ namespace CorporateMeltdown.Core
         private static int closedFrame = -1;
 
         private bool open;
+        private readonly bool[] isNew = new bool[Costumes.All.Length];
+
+        /// <summary>В гардеробе есть костюм, которого игрок ещё не видел.</summary>
+        public static bool HasNew => active != null && System.Array.IndexOf(active.isNew, true) >= 0;
 
         public static bool IsOpen => active != null && active.open;
         public static bool BlocksPause => IsOpen || closedFrame == Time.frameCount;
@@ -26,6 +30,7 @@ namespace CorporateMeltdown.Core
         private void OnEnable()
         {
             active = this;
+            RefreshNew();
             GameInput.Tapped += OnTapped;
             ApartmentFlow.WardrobeRequested += Open;
         }
@@ -47,6 +52,13 @@ namespace CorporateMeltdown.Core
         {
             open = false;
             closedFrame = Time.frameCount;
+            Costumes.MarkAllSeen();
+            RefreshNew();
+        }
+
+        private void RefreshNew()
+        {
+            for (int i = 0; i < isNew.Length; i++) isNew[i] = Costumes.IsNew(i);
         }
 
         private void Update()
@@ -111,14 +123,41 @@ namespace CorporateMeltdown.Core
             Rect p = Panel;
             Color accent = new Color(0.9f, 0.6f, 1f);
             UiKit.PanelOutlined(p, new Color(0.08f, 0.09f, 0.13f, 0.96f), new Color(accent.r, accent.g, accent.b, 0.55f), 3f, H * 0.025f);
-            UiKit.Text(new Rect(p.x + H * 0.03f, p.y + H * 0.012f, p.width * 0.6f, H * 0.055f), "WARDROBE", Mathf.RoundToInt(H * 0.04f), accent, TextAnchor.MiddleLeft);
+            UiKit.Text(new Rect(p.x + H * 0.03f, p.y + H * 0.012f, H * 0.25f, H * 0.055f), "WARDROBE", Mathf.RoundToInt(H * 0.04f), accent, TextAnchor.MiddleLeft);
 
             Rect done = DoneRect;
             UiKit.PanelOutlined(done, new Color(0.2f, 0.65f, 0.35f), new Color(1f, 1f, 1f, 0.25f), 2f, done.height * 0.35f);
             UiKit.Text(done, "DONE", Mathf.RoundToInt(H * 0.03f), Color.white);
 
             int selected = Costumes.Selected;
-            for (int i = 0; i < Costumes.All.Length; i++) DrawCard(CostumeCard(i), i, i == selected);
+            CompanyDefinition job = ApartmentFlow.Target;
+            int fits = Costumes.ForCompany(job);
+
+            // Что выбранный костюм даёт на завтрашней работе.
+            float infoX = p.x + H * 0.29f;
+            UiKit.Text(new Rect(infoX, p.y + H * 0.012f, done.x - H * 0.02f - infoX, H * 0.055f), Disguise.Describe(Costumes.All[selected], job),
+                Mathf.RoundToInt(H * 0.023f), selected == fits ? FitColor : new Color(0.82f, 0.85f, 0.92f), TextAnchor.MiddleLeft, false, true);
+
+            for (int i = 0; i < Costumes.All.Length; i++)
+            {
+                Rect card = CostumeCard(i);
+                DrawCard(card, i, i == selected);
+                if (i == fits) DrawBadge(card, "FOR THIS JOB", FitColor);
+                else if (isNew[i]) DrawBadge(card, "NEW", new Color(1f, 0.85f, 0.3f));
+            }
+        }
+
+        private static readonly Color FitColor = new Color(0.45f, 1f, 0.55f);
+
+        /// <summary>Плашка на верхней кромке карточки.</summary>
+        private static void DrawBadge(Rect card, string text, Color color)
+        {
+            float H = Screen.height;
+            int fs = Mathf.RoundToInt(H * 0.016f);
+            float w = UiKit.Measure(text, fs).x + fs * 1.4f;
+            var r = new Rect(card.center.x - w * 0.5f, card.y - H * 0.013f, w, H * 0.026f);
+            UiKit.PanelOutlined(r, new Color(0.07f, 0.08f, 0.12f, 1f), color, 2f, r.height * 0.45f);
+            UiKit.Text(r, text, fs, color);
         }
 
         private static void DrawCard(Rect r, int i, bool selected)

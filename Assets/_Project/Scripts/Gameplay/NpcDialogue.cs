@@ -1,4 +1,5 @@
 using UnityEngine;
+using CorporateMeltdown.Core;
 
 namespace CorporateMeltdown.Gameplay
 {
@@ -43,14 +44,15 @@ namespace CorporateMeltdown.Gameplay
             if (speech != null) speech.Hide();
         }
 
-        public void SayScold(float seconds)
+        /// <summary>Ругает игрока, а если он здесь свой (костюм этой компании), здоровается.</summary>
+        public void SayScold(NpcRole role, float seconds)
         {
-            if (scoldPhrases == null || scoldPhrases.Length == 0) return;
-            Say(scoldPhrases[Random.Range(0, scoldPhrases.Length)], seconds);
+            string line = Disguise.PickLine(role, scoldPhrases, Disguise.IsWelcome ? 1f : 0.6f);
+            if (line != null) Say(line, seconds);
         }
 
         /// <summary>Если игрок рядом, иногда говорит случайную фразу. allowed = false, когда NPC не до разговоров.</summary>
-        public void TryChatter(Transform target, bool allowed)
+        public void TryChatter(NpcRole role, Transform target, bool allowed)
         {
             if (!allowed || chatterPhrases == null || chatterPhrases.Length == 0 || target == null) return;
             if (Time.time < nextChatter || IsSpeaking) return;
@@ -59,7 +61,8 @@ namespace CorporateMeltdown.Gameplay
             d.y = 0f;
             if (d.magnitude > chatterRadius) return;
 
-            Say(chatterPhrases[Random.Range(0, chatterPhrases.Length)], 2.2f);
+            string line = Disguise.PickLine(role, chatterPhrases, 0.6f);
+            if (line != null) Say(line, 2.2f);
             nextChatter = Time.time + Random.Range(chatterCooldown * 0.7f, chatterCooldown * 1.4f);
         }
     }

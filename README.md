@@ -17,10 +17,11 @@ A comedic stealth-puzzle game for Android, built with Unity 6 and URP. You sneak
 - **Plan at home.** Between jobs you return to your apartment, where you study the office plan, pack up to two items, change costume and build virus drives on your computer.
 - **Prank the office.** Banana peels, wet floors, salty coffee, a pulled server cable, falling boxes, a runaway conveyor, a fire alarm, a mad printer, memes in the investor slides, fake emails from the boss, a glued chair, an air horn, a spiked water cooler, silly announcements, swapped shipping labels, a forklift joyride, thrown pallets, a hijacked teleprompter, a studio wind machine, blinding spotlights, data theft and a virus attack. Each one moves the stock price.
 - **Drive.** At the airport you can take a baggage tug: hook up carts, ram mountains of suitcases, knock people down like pins and send loose carts rolling into a crowd. The engine is loud, so security comes to look.
+- **Dress for the job.** Your outfit is your role. In the right one the boss greets you and guards notice you only up close. In the wrong one you stand out, and guards spot you from farther away.
 - **Stay out of sight.** The boss, the secretary and security notice you when you walk in front of them, but they can't see through walls. You have three lives.
 - **Pick your moment.** Each working day has its own random schedule of meetings, presentations and other events. A prank at the right time multiplies the damage.
 
-There are five companies to take down, **Startup Garage** (warm-up), **ACME Corp** (full-size office), **Big Box Logistics** (warehouse with a forklift to drive), **Newsflash TV** (news studio that goes live on air) and **Delay Airways** (airport terminal with a tug to drive), plus an interactive tutorial. Beating them unlocks new costumes.
+There are five companies to take down, **Startup Garage** (warm-up), **ACME Corp** (full-size office), **Big Box Logistics** (warehouse with a forklift to drive), **Newsflash TV** (news studio that goes live on air) and **Delay Airways** (airport terminal with a tug to drive), plus an interactive tutorial. Each company opens a matching outfit in the wardrobe.
 
 ## Technical highlights
 

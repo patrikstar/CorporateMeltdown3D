@@ -42,6 +42,13 @@ namespace CorporateMeltdown.Gameplay
             Apply();
         }
 
+        private void Start()
+        {
+            // На уровне компании один раз говорим, за кого игрока здесь принимают.
+            if (GameManager.Instance != null && Disguise.Current != Standing.Neutral)
+                PlayerController.Notify(Disguise.Describe(Costumes.All[Costumes.Selected], GameSession.Current));
+        }
+
         private void OnDisable()
         {
             Costumes.Changed -= Apply;
@@ -63,6 +70,7 @@ namespace CorporateMeltdown.Gameplay
         public void Apply()
         {
             if (parts == null) return;
+            Disguise.Refresh();
             CostumeDef d = Costumes.All[Costumes.Selected];
 
             Tint(mats[(int)CostumeRole.Shirt], d.shirt);
