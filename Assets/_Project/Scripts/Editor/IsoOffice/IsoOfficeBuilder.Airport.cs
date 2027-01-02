@@ -55,7 +55,7 @@ namespace CorporateMeltdown.EditorTools
             new Vector3(-14.5f, 0f, 1f), new Vector3(0.5f, 0f, -0.5f), new Vector3(13.5f, 0f, 1.8f)
         };
 
-        [MenuItem("CorporateMeltdown/Build Airport Scene")]
+        [MenuItem("CorporateMeltdown/Scenes/Build Airport Scene")]
         public static void BuildAirport()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
