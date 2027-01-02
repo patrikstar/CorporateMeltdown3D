@@ -228,7 +228,7 @@ namespace CorporateMeltdown.Core
             if (list.Count == 0)
             {
                 UiKit.Text(new Rect(0f, H * 0.4f, Screen.width, H * 0.1f),
-                    "No companies yet. Run CorporateMeltdown > Scenes > Build ALL Scenes.", Mathf.RoundToInt(H * 0.035f),
+                    "No companies yet. Run CorporateMeltdown > Build ALL Scenes.", Mathf.RoundToInt(H * 0.035f),
                     new Color(1f, 0.6f, 0.5f), TextAnchor.MiddleCenter, false);
                 return;
             }

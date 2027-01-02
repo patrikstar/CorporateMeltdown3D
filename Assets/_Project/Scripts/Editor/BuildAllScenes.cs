@@ -7,7 +7,7 @@ namespace CorporateMeltdown.EditorTools
     /// <summary>One command that rebuilds all game scenes and updates Always Included Shaders.</summary>
     public static class BuildAllScenes
     {
-        [MenuItem("CorporateMeltdown/Scenes/Build ALL Scenes %#&b")]
+        [MenuItem("CorporateMeltdown/Build ALL Scenes %#&b")]
         public static void Run()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
